@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useMemo, useState } from "react";
+import { createContext, useContext, useEffect, useMemo, useRef, useState } from "react";
 import type { Session, User } from "@supabase/supabase-js";
 import { isSupabaseConfigured, supabase } from "../services/supabase";
 import { api } from "../services/api";
@@ -32,6 +32,7 @@ const authUnavailable = () => new Error("Authentication is temporarily unavailab
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [session, setSession] = useState<Session | null>(null);
+  const otpBindingRef = useRef<{ phone: string; messageId?: number; binding: string } | null>(null);
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
@@ -71,10 +72,14 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       },
       async sendOtp(phone: string): Promise<SendOtpResult> {
         try {
-          const response = await api.post<{ success: boolean; message_id?: number }>(
-            "/api/auth/send-otp",
+          const response = await api.post<{ success: boolean; message_id?: number; otp_binding?: string }>(
+            "/api/rishte/auth/send-otp",
             { phone },
           );
+          // Daanyam's send-otp signs phone + message_id; verify-otp checks it.
+          otpBindingRef.current = response.data.otp_binding
+            ? { phone, messageId: response.data.message_id, binding: response.data.otp_binding }
+            : null;
           return { error: null, message_id: response.data.message_id, status: response.status };
         } catch (err) {
           const status = (err as { response?: { status?: number } }).response?.status;
@@ -92,8 +97,17 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         if (!supabase) return { error: authUnavailable() };
         try {
           const response = await api.post<{ success: boolean; token_hash: string; email: string }>(
-            "/api/auth/verify-otp",
-            { phone, otp, message_id: messageId },
+            "/api/rishte/auth/verify-otp",
+            {
+              phone,
+              otp,
+              message_id: messageId,
+              ...(otpBindingRef.current
+                && otpBindingRef.current.phone === phone
+                && otpBindingRef.current.messageId === messageId
+                ? { otp_binding: otpBindingRef.current.binding }
+                : {}),
+            },
           );
           const tokenHash = response.data?.token_hash;
           if (!tokenHash) {

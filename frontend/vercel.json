@@ -41,7 +41,7 @@
           "value": "(?i).*(facebookexternalhit|facebot|twitterbot|whatsapp|telegrambot|linkedinbot|slackbot|discordbot|pinterest|googlebot|bingbot|duckduckbot|applebot|yandexbot|baiduspider).*"
         }
       ],
-      "destination": "https://rishte-api.daanyam.in/api/shares/:token/og"
+      "destination": "https://daanyam.in/api/rishte/shares/:token/og"
     },
     {
       "source": "/(.*)",

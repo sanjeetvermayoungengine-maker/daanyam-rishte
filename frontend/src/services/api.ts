@@ -1,7 +1,7 @@
 import axios from "axios";
 import { supabase } from "./supabase";
 
-const defaultApiUrl = "http://localhost:3000";
+const defaultApiUrl = "https://daanyam.in";
 const parsedTimeout = Number(import.meta.env.VITE_API_TIMEOUT);
 const apiTimeoutMs = Number.isFinite(parsedTimeout) && parsedTimeout > 0 ? parsedTimeout : 30_000;
 
@@ -11,7 +11,7 @@ export const api = axios.create({
 });
 
 function isAuthRoute(url: string | undefined): boolean {
-  return typeof url === "string" && url.includes("/api/auth/");
+  return typeof url === "string" && (url.includes("/auth/send-otp") || url.includes("/auth/verify-otp"));
 }
 
 api.interceptors.request.use(async (config) => {

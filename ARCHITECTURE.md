@@ -4,6 +4,11 @@ This document is the source of truth for the intended system architecture. For s
 
 ## Status
 
+> **December 2026:** the backend moved into the Daanyam app (`daanyam-webapp`, routes under
+> `https://daanyam.in/api/rishte`, Daanyam's Supabase and phone OTP). The Cloud Run service,
+> `rishte-api.daanyam.in` and the separate Supabase project below are retired. The rest of
+> this document describes the original design.
+
 The repository currently contains a React/Vite frontend and a Node.js/Express backend. The backend exposes `GET /api/health`; the database, storage, authentication, sharing, and production hardening described below are the launch target and should be verified before being marked complete.
 
 ## Launch Target
