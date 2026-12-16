@@ -30,6 +30,12 @@ if (!fs.existsSync(templatePath)) {
 
 const template = fs.readFileSync(templatePath, "utf8");
 
+// Keep an untouched SPA shell for app routes (/onboarding, /share/:token, …).
+// dist/index.html is overwritten below with the prerendered landing page, and
+// `cleanUrls` makes a rewrite to "/index.html" 404 on Vercel, so app routes
+// are rewritten to this file instead (see vercel.json).
+fs.writeFileSync(path.join(distDir, "spa.html"), template, "utf8");
+
 // ─── Load routes manifest via TS → JS transpile ───────────────────────────
 // We can't `import` TypeScript directly from a Node script without a loader.
 // Instead, we use esbuild (already a dev-dep) to transpile routes.ts on the
