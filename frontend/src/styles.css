@@ -2101,3 +2101,26 @@ main {
     justify-content: space-between;
   }
 }
+
+
+/* Next steps under a shared biodata (receiving family). */
+.shared-next-steps {
+  margin-top: 2rem;
+  padding: 1.5rem;
+  border: 1px solid var(--color-border);
+  border-radius: 1rem;
+  background: var(--color-surface);
+  display: grid;
+  gap: 1rem;
+}
+
+.shared-next-steps h2 {
+  margin: 0.25rem 0 0.5rem;
+  font-size: 1.4rem;
+}
+
+.shared-next-steps__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
