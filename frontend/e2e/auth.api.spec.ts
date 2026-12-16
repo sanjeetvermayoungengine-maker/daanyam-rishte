@@ -13,7 +13,7 @@ import { apiUrl, testOtp, testPhone } from "./fixtures";
  */
 test.describe("auth API (test-phone bypass)", () => {
   test("send-otp accepts the test phone and returns a message_id", async ({ request }) => {
-    const res = await request.post(`${apiUrl}/api/auth/send-otp`, {
+    const res = await request.post(`${apiUrl}/api/rishte/auth/send-otp`, {
       data: { phone: testPhone },
     });
     expect(res.status(), await res.text()).toBe(200);
@@ -23,13 +23,13 @@ test.describe("auth API (test-phone bypass)", () => {
   });
 
   test("verify-otp with the fixed OTP returns a token_hash", async ({ request }) => {
-    const send = await request.post(`${apiUrl}/api/auth/send-otp`, {
+    const send = await request.post(`${apiUrl}/api/rishte/auth/send-otp`, {
       data: { phone: testPhone },
     });
     expect(send.status()).toBe(200);
     const { message_id } = await send.json();
 
-    const verify = await request.post(`${apiUrl}/api/auth/verify-otp`, {
+    const verify = await request.post(`${apiUrl}/api/rishte/auth/verify-otp`, {
       data: { phone: testPhone, otp: testOtp, message_id },
     });
     expect(verify.status(), await verify.text()).toBe(200);
@@ -41,12 +41,12 @@ test.describe("auth API (test-phone bypass)", () => {
   });
 
   test("verify-otp rejects a wrong OTP for a test phone", async ({ request }) => {
-    const send = await request.post(`${apiUrl}/api/auth/send-otp`, {
+    const send = await request.post(`${apiUrl}/api/rishte/auth/send-otp`, {
       data: { phone: testPhone },
     });
     const { message_id } = await send.json();
 
-    const verify = await request.post(`${apiUrl}/api/auth/verify-otp`, {
+    const verify = await request.post(`${apiUrl}/api/rishte/auth/verify-otp`, {
       data: { phone: testPhone, otp: "999999", message_id },
     });
     expect(verify.status()).toBe(400);

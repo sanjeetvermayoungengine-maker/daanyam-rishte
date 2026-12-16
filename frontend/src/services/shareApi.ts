@@ -65,40 +65,40 @@ export async function createShareApi(input: {
   permissions?: Partial<SharePermissions>;
   bioData: BioDataState;
 }) {
-  const response = await api.post<{ share: ShareApiRecord }>("/api/shares", input);
+  const response = await api.post<{ share: ShareApiRecord }>("/api/rishte/shares", input);
   return normalizeShareRecord(response.data.share);
 }
 
 export async function listSharesApi() {
-  const response = await api.get<{ shares: ShareApiRecord[] }>("/api/shares");
+  const response = await api.get<{ shares: ShareApiRecord[] }>("/api/rishte/shares");
   return response.data.shares.map(normalizeShareRecord);
 }
 
 export async function listSharePresetsApi() {
-  const response = await api.get<{ presets: SharePresetDefinition[] }>("/api/shares/presets");
+  const response = await api.get<{ presets: SharePresetDefinition[] }>("/api/rishte/shares/presets");
   return response.data.presets;
 }
 
 export async function fetchShareAnalyticsSummaryApi() {
-  const response = await api.get<{ summary: ShareAnalyticsSummary }>("/api/shares/analytics/summary");
+  const response = await api.get<{ summary: ShareAnalyticsSummary }>("/api/rishte/shares/analytics/summary");
   return response.data.summary;
 }
 
 export async function updateSharePermissionsApi(shareId: string, permissions: SharePermissions) {
-  const response = await api.patch<{ share: ShareApiRecord }>(`/api/shares/${shareId}/permissions`, {
+  const response = await api.patch<{ share: ShareApiRecord }>(`/api/rishte/shares/${shareId}/permissions`, {
     permissions,
   });
   return normalizeShareRecord(response.data.share);
 }
 
 export async function revokeShareApi(shareId: string) {
-  const response = await api.patch<{ share: ShareApiRecord }>(`/api/shares/${shareId}/revoke`);
+  const response = await api.patch<{ share: ShareApiRecord }>(`/api/rishte/shares/${shareId}/revoke`);
   return normalizeShareRecord(response.data.share);
 }
 
 export async function fetchPublicShareByToken(token: string): Promise<PublicShareResponse> {
   try {
-    const response = await api.get<PublicShareResponse>(`/api/shares/${token}`);
+    const response = await api.get<PublicShareResponse>(`/api/rishte/shares/${token}`);
     return {
       ...response.data,
       share: normalizeShareRecord(response.data.share),

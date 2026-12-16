@@ -58,13 +58,15 @@ export function Step4Horoscope() {
     setLocationSearchError("");
   };
 
-  const handleSelectLocation = (location: ResolvedBirthPlace) => {
+  const handleSelectLocation = (location: ResolvedBirthPlace & { timezone?: string }) => {
+    const { timezone, ...place } = location;
     dispatch(updateHoroscope({
-      birthPlace: location.displayName,
-      selectedBirthPlaceLabel: location.displayName,
-      birthLatitude: String(location.latitude),
-      birthLongitude: String(location.longitude),
-      birthLocation: location
+      birthPlace: place.displayName,
+      selectedBirthPlaceLabel: place.displayName,
+      birthLatitude: String(place.latitude),
+      birthLongitude: String(place.longitude),
+      birthLocation: place,
+      ...(timezone ? { birthTimezone: timezone } : {})
     }));
     setComputeMessage("");
     setLocationSearchError("");
@@ -195,7 +197,7 @@ export function Step4Horoscope() {
     dispatch(setHoroscopeComputationLoading());
 
     try {
-      const kundli = await generateKundliApi({
+      const { kundli, manglik } = await generateKundliApi({
         dob: horoscope.dob,
         birthTime: horoscope.birthTime,
         birthPlace: horoscope.birthPlace,
@@ -207,6 +209,10 @@ export function Step4Horoscope() {
       });
 
       dispatch(setHoroscopeComputationSuccess(kundli));
+      if (manglik) {
+        // Calculated from the birth chart; the family can still override it below.
+        dispatch(updateHoroscope({ marsDosha: manglik.status }));
+      }
     } catch (error) {
       dispatch(setHoroscopeComputationError(resolveGenerationError(error)));
     }
@@ -401,6 +407,9 @@ export function Step4Horoscope() {
 
         <fieldset className="segmented-field">
           <legend>Mars Dosha</legend>
+          {horoscope.computedKundli.status === "ready" ? (
+            <p className="muted-text">Filled in from the birth chart by Daanyam. Change it only if your family pandit says otherwise.</p>
+          ) : null}
           {(["yes", "no", "unknown"] as MarsDosha[]).map((option) => (
             <label key={option} className={horoscope.marsDosha === option ? "segment segment--active" : "segment"}>
               <input
