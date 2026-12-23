@@ -5,32 +5,22 @@ existing test scaffolding to extend.
 
 ## Where to test
 
-| Environment | Frontend | Backend (`VITE_API_URL`) | Bypass active? |
+| Environment | Frontend | Backend (`VITE_API_URL`) | Test login? |
 | --- | --- | --- | --- |
-| Production | `https://rishte.daanyam.in` | `rishte-api` Cloud Run | No (do not test here) |
-| Preview / staging | `https://rishte-preview.daanyam.in` (or any `daanyam-rishte-*.vercel.app` preview pointed at the preview API) | `rishte-api-preview` Cloud Run | Yes |
-| Local dev | `http://localhost:5173` | `http://localhost:3000` | Yes if `TEST_PHONES` is set in `backend/.env` |
+| Production | `https://rishte.daanyam.in` | `https://daanyam.in` | No (real SMS, do not test here) |
+| Staging | `https://rishte-preview.daanyam.in` (branch `staging`) | `https://rishte-api-preview.daanyam.in` (daanyam-webapp branch `rishte-staging`) | Yes |
 
-Use **preview only**. Production has BulkSMSPlans wired live and a real
-Supabase project — bug reports filed there can't be distinguished from real
-user traffic.
+Since Dec 2026 Rishte runs on Daanyam's backend and login (`/api/rishte/*` in
+daanyam-webapp, Daanyam's Supabase). The old Cloud Run API and the
+`deploy-rishte-preview.sh` allowlist below are retired.
 
 ## Logging in (no real SMS needed)
 
-The preview backend has an env-gated bypass: phones in the `TEST_PHONES`
-allowlist skip BulkSMSPlans and accept a fixed OTP (`TEST_OTP`).
-
-Default preview allowlist (set by `deploy-rishte-preview.sh`):
-
-```
-9000000001
-9000000002
-9000000003
-9000000004
-9000000005
-```
-
-Default OTP: `000000`
+Staging accepts one test phone, `9000000001`, with a fixed code set in
+daanyam-webapp's `rishte-staging` Vercel environment (`TEST_OTP_PHONE` /
+`TEST_OTP_CODE`; ask Sanjeet for the code). Production never accepts it.
+To refresh staging, merge `main` into `staging` here and `main` into
+`rishte-staging` in daanyam-webapp.
 
 **One phone per tester.** Each phone maps to one Supabase user, so two
 testers sharing a number will collide on shared state (saved biodata,
