@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link, Navigate } from "react-router-dom";
+import { Link, Navigate, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../auth/AuthContext";
 import { ShareModal } from "../components/ShareModal";
 import { TemplateViewModern } from "../components/TemplateView_Modern";
@@ -88,7 +88,11 @@ const sampleBioData: BioDataState = {
 export function BioDataPreview() {
   const bioData = useAppSelector((state) => state.bioData);
   const { session, isLoading } = useAuth();
-  const [isShareOpen, setIsShareOpen] = useState(false);
+  const location = useLocation();
+  const navigate = useNavigate();
+  // The last biodata step comes straight here to share.
+  const arrivedToShare = Boolean((location.state as { openShare?: boolean } | null)?.openShare);
+  const [isShareOpen, setIsShareOpen] = useState(arrivedToShare);
   const isSamplePreview = !hasStartedBioData(bioData);
   const previewData = isSamplePreview ? sampleBioData : bioData;
 
@@ -97,6 +101,14 @@ export function BioDataPreview() {
   // to /onboarding rather than exposing the data.
   if (!isLoading && !session && !isSamplePreview) {
     return <Navigate to="/onboarding" replace />;
+  }
+
+  function closeShare() {
+    setIsShareOpen(false);
+    if (arrivedToShare) {
+      // Otherwise a reload would open the dialog again.
+      navigate("/preview", { replace: true, state: null });
+    }
   }
 
   function renderTemplate() {
@@ -141,7 +153,7 @@ export function BioDataPreview() {
       </div>
 
       {!isSamplePreview ? (
-        <ShareModal isOpen={isShareOpen} onClose={() => setIsShareOpen(false)} source="preview_page" />
+        <ShareModal isOpen={isShareOpen} onClose={closeShare} source="preview_page" />
       ) : null}
     </section>
   );

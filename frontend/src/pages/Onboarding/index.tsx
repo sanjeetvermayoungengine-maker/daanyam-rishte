@@ -14,7 +14,7 @@ const FLOW = ["language", "role", "dharm", "auth", "form", "done"];
 
 export function Onboarding() {
   const dispatch = useDispatch();
-  const { currentStep, language, role, dharm, isAuthenticated } = useSelector(
+  const { currentStep, language, role, dharm, isAuthenticated, googleReturn } = useSelector(
     (state: RootState) => state.onboarding
   );
 
@@ -22,6 +22,8 @@ export function Onboarding() {
   useEffect(() => {
     if (startTracked.current) return;
     startTracked.current = true;
+    // Coming back from Google continues the same onboarding.
+    if (googleReturn) return;
     track("rishte_onboarding_started", { source: getOnboardingSource() });
   }, []);
 

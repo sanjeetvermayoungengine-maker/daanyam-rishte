@@ -37,7 +37,7 @@ export function Step6Review() {
         has_kundli: Boolean(bioData.horoscope.computedKundli.result),
       });
       setIsSaving(false);
-      navigate("/preview");
+      navigate("/preview", { state: { openShare: true } });
     }, 450);
   };
 

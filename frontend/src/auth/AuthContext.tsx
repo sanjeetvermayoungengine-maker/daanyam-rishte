@@ -22,7 +22,7 @@ type AuthContextValue = {
   session: Session | null;
   isLoading: boolean;
   isConfigured: boolean;
-  signInWithGoogle: () => Promise<void>;
+  signInWithGoogle: () => Promise<{ error: Error | null }>;
   sendOtp: (phone: string) => Promise<SendOtpResult>;
   verifyOtp: (phone: string, otp: string, messageId: number) => Promise<VerifyOtpResult>;
   signOut: () => Promise<void>;
@@ -75,7 +75,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       isConfigured: isSupabaseConfigured(),
       async signInWithGoogle() {
         if (!supabase) {
-          return;
+          return { error: authUnavailable() };
         }
         markGoogleLoginPending();
         const { error } = await supabase.auth.signInWithOAuth({
@@ -85,6 +85,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         if (error) {
           clearGoogleLoginPending();
         }
+        return { error };
       },
       async sendOtp(phone: string): Promise<SendOtpResult> {
         try {

@@ -1,8 +1,19 @@
 import { configureStore } from "@reduxjs/toolkit";
 import { bioDataReducer, defaultBioDataState, type BioDataState } from "./bioDataSlice";
-import { onboardingReducer } from "./onboardingSlice";
+import { defaultOnboardingState, onboardingReducer, type Language } from "./onboardingSlice";
 
 const storageKey = "rishta:biodata-state";
+const languageKey = "rishte:language";
+
+/** Kept so the WhatsApp message still uses the family's language after a reload. */
+function loadLanguage(): Language | null {
+  try {
+    const value = window.localStorage.getItem(languageKey);
+    return value === "english" || value === "hindi" || value === "tamil" ? value : null;
+  } catch {
+    return null; // No window (prerender) or storage blocked.
+  }
+}
 
 function loadBioDataState(): BioDataState {
   if (typeof window === "undefined") {
@@ -68,7 +79,8 @@ export const store = configureStore({
     onboarding: onboardingReducer
   },
   preloadedState: {
-    bioData: loadBioDataState()
+    bioData: loadBioDataState(),
+    onboarding: { ...defaultOnboardingState, language: loadLanguage() }
   }
 });
 
@@ -77,6 +89,10 @@ if (typeof window !== "undefined") {
     const state = store.getState().bioData;
     const { shares: _ignoredShares, ...draftOnly } = state;
     window.localStorage.setItem(storageKey, JSON.stringify(draftOnly));
+    const { language } = store.getState().onboarding;
+    if (language) {
+      window.localStorage.setItem(languageKey, language);
+    }
   });
 }
 

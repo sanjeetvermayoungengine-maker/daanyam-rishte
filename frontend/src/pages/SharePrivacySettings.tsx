@@ -3,6 +3,7 @@ import { track } from "../analytics/analytics";
 import { useAuth } from "../auth/AuthContext";
 import { ShareModal } from "../components/ShareModal";
 import { SharePermissionToggle } from "../components/SharePermissionToggle";
+import { WhatsAppShareButton } from "../components/WhatsAppShareButton";
 import {
   fetchShareAnalyticsSummaryApi,
   listSharesApi,
@@ -23,6 +24,7 @@ import {
 } from "../services/shareService";
 import type { SharePermissions } from "../store/bioDataSlice";
 import { describeHoroscopeSharing, normalizeSharePermissions } from "../utils/sharePermissions";
+import { describeWhatReceiverSees } from "../utils/shareMessage";
 import { formatDisplayDate, getPublicShareUrl } from "../utils/formHelpers";
 
 const permissionLabels = [
@@ -314,6 +316,13 @@ export function SharePrivacySettings() {
                     {shareStatus === "revoked" ? "Revoked" : shareStatus === "expired" ? "Expired" : "Active"}
                   </span>
                 </div>
+
+                {shareStatus === "active" ? (
+                  <>
+                    <p className="share-visibility">{describeWhatReceiverSees(share.permissions)}</p>
+                    <WhatsAppShareButton link={getPublicShareUrl(share.token)} />
+                  </>
+                ) : null}
 
                 <div className="share-link-row">
                   <input readOnly value={getPublicShareUrl(share.token)} aria-label="Share link" />
