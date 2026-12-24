@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import type { RootState } from "../../store";
 import { setCurrentStep } from "../../store/onboardingSlice";
-import { updatePersonalDetails } from "../../store/bioDataSlice";
+import { updateFamily, updateHoroscope, updatePersonalDetails } from "../../store/bioDataSlice";
 import {
   BackButton,
   Heading,
@@ -28,6 +28,11 @@ export function FormScreen() {
 
   const [fullName, setFullName] = useState(bioData.personalDetails.fullName);
   const [dob, setDob] = useState(bioData.personalDetails.dob);
+  const [city, setCity] = useState(bioData.family.location);
+  const [fatherName, setFatherName] = useState(bioData.family.fatherName);
+  const [motherName, setMotherName] = useState(bioData.family.motherName);
+  const [community, setCommunity] = useState(bioData.personalDetails.caste);
+  const [gotra, setGotra] = useState(bioData.horoscope.gotra);
   const [activeSection, setActiveSection] = useState("personal");
 
   const isParent = role === "parent";
@@ -40,8 +45,12 @@ export function FormScreen() {
         updatePersonalDetails({
           fullName,
           dob,
+          caste: community,
         })
       );
+      // The biodata has one city field, "Location / City" on the family step.
+      dispatch(updateFamily({ location: city, fatherName, motherName }));
+      dispatch(updateHoroscope({ gotra }));
       dispatch(setCurrentStep("done"));
       window.scrollTo({ top: 0, behavior: "instant" });
     }
@@ -153,6 +162,8 @@ export function FormScreen() {
               <input
                 type="text"
                 placeholder="e.g. Mumbai, Maharashtra"
+                value={city}
+                onChange={(e) => setCity(e.target.value)}
                 className="w-full border-0 border-b border-slate-300 bg-transparent pb-3 pt-3 font-dm outline-none transition-colors focus:border-amber-600"
               />
             </div>
@@ -168,6 +179,8 @@ export function FormScreen() {
               <input
                 type="text"
                 placeholder="e.g. Rakesh Sharma"
+                value={fatherName}
+                onChange={(e) => setFatherName(e.target.value)}
                 className="w-full border-0 border-b border-slate-300 bg-transparent pb-3 pt-3 font-dm outline-none transition-colors focus:border-amber-600"
               />
             </div>
@@ -179,6 +192,8 @@ export function FormScreen() {
               <input
                 type="text"
                 placeholder="e.g. Sunita Sharma"
+                value={motherName}
+                onChange={(e) => setMotherName(e.target.value)}
                 className="w-full border-0 border-b border-slate-300 bg-transparent pb-3 pt-3 font-dm outline-none transition-colors focus:border-amber-600"
               />
             </div>
@@ -194,6 +209,8 @@ export function FormScreen() {
               <input
                 type="text"
                 placeholder="e.g. Brahmin (Saraswat)"
+                value={community}
+                onChange={(e) => setCommunity(e.target.value)}
                 className="w-full border-0 border-b border-slate-300 bg-transparent pb-3 pt-3 font-dm outline-none transition-colors focus:border-amber-600"
               />
             </div>
@@ -205,6 +222,8 @@ export function FormScreen() {
               <input
                 type="text"
                 placeholder="e.g. Kashyap"
+                value={gotra}
+                onChange={(e) => setGotra(e.target.value)}
                 className="w-full border-0 border-b border-slate-300 bg-transparent pb-3 pt-3 font-dm outline-none transition-colors focus:border-amber-600"
               />
             </div>
