@@ -61,8 +61,8 @@ export type ShareAnalyticsSummary = {
 };
 
 /**
- * Returns a copy of the biodata with its photos shrunk for sharing. The
- * draft in the browser keeps the full-size photos.
+ * Returns a copy of the biodata with its photos shrunk for sharing, in case
+ * the draft still holds a large photo from an older version of the app.
  */
 export async function prepareBioDataForShare(
   bioData: BioDataState,

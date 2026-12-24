@@ -5,7 +5,7 @@ import { createLocalPhoto, reencodePhotoFile } from "../services/uploadService";
 
 const MAX_PHOTOS = 6;
 const allowedTypes = ["image/jpeg", "image/png"];
-const maxBytes = 5 * 1024 * 1024;
+const maxBytes = 15 * 1024 * 1024;
 
 export function PhotoUploader() {
   const dispatch = useAppDispatch();
@@ -21,11 +21,10 @@ export function PhotoUploader() {
     }
 
     if (file.size > maxBytes) {
-      setError("Each photo must be smaller than 5MB.");
+      setError("Each photo must be smaller than 15MB.");
       return;
     }
 
-    setError("");
     setProgress(25);
 
     try {
@@ -40,23 +39,24 @@ export function PhotoUploader() {
     }
   };
 
-  const handleFiles = (files: FileList | File[]) => {
+  const handleFiles = async (files: File[]) => {
     const remaining = MAX_PHOTOS - photos.items.length;
     if (remaining <= 0) {
       setError("You can upload up to 6 photos.");
       return;
     }
 
-    Array.from(files)
-      .slice(0, remaining)
-      .forEach((file) => {
-        void readFile(file);
-      });
+    setError("");
+
+    // One at a time: six large camera photos decoded together can run a phone out of memory.
+    for (const file of files.slice(0, remaining)) {
+      await readFile(file);
+    }
   };
 
   const handleDrop = (event: DragEvent<HTMLDivElement>) => {
     event.preventDefault();
-    handleFiles(event.dataTransfer.files);
+    void handleFiles(Array.from(event.dataTransfer.files));
   };
 
   const handleDragOver = (event: DragEvent<HTMLDivElement>) => {
@@ -74,7 +74,7 @@ export function PhotoUploader() {
           +
         </div>
         <h3>Add profile photos</h3>
-        <p>Drag photos here or choose JPG/PNG files up to 5MB each.</p>
+        <p>Drag photos here or choose JPG/PNG files up to 15MB each.</p>
         <button className="button button--primary" type="button" onClick={() => inputRef.current?.click()}>
           Choose photos
         </button>
@@ -85,9 +85,10 @@ export function PhotoUploader() {
           accept="image/png,image/jpeg"
           multiple
           onChange={(event) => {
-            if (event.target.files) {
-              handleFiles(event.target.files);
-            }
+            const files = Array.from(event.target.files ?? []);
+            // Clear the input, or choosing a photo again after deleting it does nothing.
+            event.target.value = "";
+            void handleFiles(files);
           }}
         />
       </div>

@@ -5,6 +5,7 @@ import { startAnalytics } from "./analytics/analytics";
 import { takeGoogleReturn } from "./auth/googleReturn";
 import { store } from "./store";
 import { resumeAfterGoogle } from "./store/onboardingSlice";
+import { shrinkDraftPhotos } from "./store/shrinkDraftPhotos";
 import "./styles.css";
 
 const rootElement = document.getElementById("root");
@@ -19,6 +20,8 @@ const googleReturn = takeGoogleReturn();
 if (googleReturn) {
   store.dispatch(resumeAfterGoogle(googleReturn));
 }
+
+void shrinkDraftPhotos();
 
 createRoot(rootElement).render(
   <React.StrictMode>
