@@ -102,7 +102,7 @@ export function PublicBioDataView() {
           <p className="eyebrow">Shared biodata</p>
           <h1>{bioData.personalDetails.fullName || "Biodata"}</h1>
           <p className="muted-text">
-            Shared for {share.recipient}. Access expires {formatDisplayDate(share.expiryDate)}.
+            Access expires {formatDisplayDate(share.expiryDate)}.
           </p>
         </div>
         {share.permissions.viewContact && bioData.personalDetails.email ? (

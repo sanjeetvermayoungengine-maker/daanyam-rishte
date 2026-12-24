@@ -25,7 +25,7 @@ function renderShare() {
 function shareWithoutKundli(shareType: ShareType, template: TemplateId, horoscope: Partial<BioDataState["horoscope"]> = {}) {
   const permissions = getSharePresetPermissions(shareType);
   fetchPublicShareByToken.mockResolvedValue({
-    share: { recipient: "Test family", shareType, permissions, expiryDate: "2099-01-01" },
+    share: { shareType, permissions, expiryDate: "2099-01-01" },
     bioData: {
       ...defaultBioDataState,
       template,
@@ -56,6 +56,29 @@ describe("shared biodata with no kundli", () => {
     renderShare();
     expect(await screen.findByText(/has not added a kundli yet/)).toBeTruthy();
     expect(screen.queryByText(/detailed kundli/i)).toBeNull();
+  });
+});
+
+describe("the sender's own notes about a link", () => {
+  const notes = { recipient: "Private recipient note", label: "Private label note" };
+
+  it.each([
+    ["family", notes],
+    ["horoscope_only", notes],
+    ["family", {}],
+    ["horoscope_only", {}],
+  ] as const)("stay off a %s link when the server sends %o", async (shareType, sent) => {
+    const permissions = getSharePresetPermissions(shareType);
+    fetchPublicShareByToken.mockResolvedValue({
+      share: { ...sent, shareType, permissions, expiryDate: "2099-01-01" },
+      bioData: {
+        ...defaultBioDataState,
+        personalDetails: { ...defaultBioDataState.personalDetails, fullName: "Test Person", dob: "1996-02-03" },
+      },
+    });
+    renderShare();
+    expect(await screen.findByText("Access expires 01 Jan 2099.")).toBeTruthy();
+    expect(document.documentElement.outerHTML).not.toMatch(/Private (recipient|label) note|Shared for|undefined/);
   });
 });
 

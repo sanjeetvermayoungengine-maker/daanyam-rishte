@@ -6,8 +6,11 @@ import { shrinkPhotoDataUrlForShare } from "./uploadService";
 
 export type ShareApiRecord = ShareRecord;
 
+/** What a family opening the link gets. The sender's own notes are not for them. */
+export type PublicShareRecord = Omit<ShareApiRecord, "recipient" | "label">;
+
 export type PublicShareResponse = {
-  share: ShareApiRecord;
+  share: PublicShareRecord;
   bioData: BioDataState;
 };
 
