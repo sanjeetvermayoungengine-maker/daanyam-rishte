@@ -1,8 +1,8 @@
 import { configureStore } from "@reduxjs/toolkit";
 import { bioDataReducer, defaultBioDataState, type BioDataState } from "./bioDataSlice";
+import { draftStorageKey, saveDraft } from "./draftStorage";
 import { defaultOnboardingState, onboardingReducer, type Language } from "./onboardingSlice";
 
-const storageKey = "rishta:biodata-state";
 const languageKey = "rishte:language";
 
 /** Kept so the WhatsApp message still uses the family's language after a reload. */
@@ -21,7 +21,7 @@ function loadBioDataState(): BioDataState {
   }
 
   try {
-    const storedValue = window.localStorage.getItem(storageKey);
+    const storedValue = window.localStorage.getItem(draftStorageKey);
     if (!storedValue) {
       return defaultBioDataState;
     }
@@ -85,13 +85,26 @@ export const store = configureStore({
 });
 
 if (typeof window !== "undefined") {
+  let savedBioData = store.getState().bioData;
+  let savedLanguage = store.getState().onboarding.language;
+
+  // Nothing in here may throw: an error in a store listener surfaces in
+  // whichever click caused the change, and that used to stop the Next button.
   store.subscribe(() => {
-    const state = store.getState().bioData;
-    const { shares: _ignoredShares, ...draftOnly } = state;
-    window.localStorage.setItem(storageKey, JSON.stringify(draftOnly));
-    const { language } = store.getState().onboarding;
-    if (language) {
-      window.localStorage.setItem(languageKey, language);
+    const { bioData, onboarding } = store.getState();
+
+    if (bioData !== savedBioData) {
+      savedBioData = bioData;
+      saveDraft(bioData);
+    }
+
+    if (onboarding.language && onboarding.language !== savedLanguage) {
+      savedLanguage = onboarding.language;
+      try {
+        window.localStorage.setItem(languageKey, onboarding.language);
+      } catch {
+        // Only the WhatsApp message language is lost, and only after a reload.
+      }
     }
   });
 }

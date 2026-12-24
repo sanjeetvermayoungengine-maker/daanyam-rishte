@@ -263,6 +263,15 @@ const bioDataSlice = createSlice({
         state.photos.primaryPhotoId = action.payload;
       }
     },
+    /** Swaps in smaller copies. A photo removed in the meantime stays removed. */
+    replacePhotoUrls(state, action: PayloadAction<Array<Pick<BioPhoto, "id" | "url">>>) {
+      action.payload.forEach(({ id, url }) => {
+        const photo = state.photos.items.find((item) => item.id === id);
+        if (photo) {
+          photo.url = url;
+        }
+      });
+    },
     updateFamily(state, action: PayloadAction<Partial<Omit<FamilyDetails, "siblings">>>) {
       state.family = {
         ...state.family,
@@ -416,6 +425,7 @@ export const {
   markShareAccessed,
   removePhoto,
   removeSibling,
+  replacePhotoUrls,
   resetBioData,
   resetForm,
   revokeShare,

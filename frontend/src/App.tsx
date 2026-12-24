@@ -4,6 +4,7 @@ import { BrowserRouter, Navigate, Route, Routes, useLocation } from "react-route
 import { trackPageview } from "./analytics/analytics";
 import { AuthProvider } from "./auth/AuthContext";
 import { Header } from "./components/Header";
+import { StorageFullNotice } from "./components/StorageFullNotice";
 import { OTPVerify } from "./components/OTPVerify";
 import { BioDataPreview } from "./pages/BioDataPreview";
 import { Home } from "./pages/Home";
@@ -47,6 +48,7 @@ function AppContent() {
   return (
     <div className="app-shell">
       {showHeader && <Header />}
+      <StorageFullNotice />
       <main>
         <Routes>
           {/* Public landing page — has its own nav */}
