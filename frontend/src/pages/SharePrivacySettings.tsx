@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { track } from "../analytics/analytics";
 import { useAuth } from "../auth/AuthContext";
+import { Illustration } from "../components/Illustration";
 import { ShareModal } from "../components/ShareModal";
 import { SharePermissionToggle } from "../components/SharePermissionToggle";
 import { WhatsAppShareButton } from "../components/WhatsAppShareButton";
@@ -146,11 +147,24 @@ export function SharePrivacySettings() {
         <div>
           <p className="eyebrow">Sharing</p>
           <h1>Share & Privacy</h1>
-          <p className="muted-text">Create links, set visibility, and revoke access when needed.</p>
         </div>
         <button className="button button--primary" type="button" onClick={() => setIsShareOpen(true)}>
-          Create New Share
+          Create new share
         </button>
+      </div>
+
+      {/* An empty page has its own picture, so this one waits for the first link. */}
+      <div className={shares.length ? "share-privacy" : undefined}>
+        {shares.length ? (
+          <Illustration
+            name="privacy"
+            alt="A mother hands an envelope through her front door while a curious neighbour tries to see it"
+            sizes="(max-width: 720px) 210px, 300px"
+          />
+        ) : null}
+        <p className="share-privacy__line">
+          Only people with the link can open your biodata, and you can end a link at any time.
+        </p>
       </div>
 
       {analyticsSummary ? (
@@ -350,7 +364,7 @@ export function SharePrivacySettings() {
                   <SharePermissionToggle
                     id="viewHoroscopeDasha"
                     label="Dasha summary"
-                    description="Expose the dasha timeline without the full chart."
+                    description="Show the dasha without the full kundli."
                     checked={share.permissions.viewHoroscopeDasha}
                     disabled={!share.permissions.viewHoroscopeSummary || share.permissions.viewDetailedKundli}
                     onChange={(permissionId, checked) => updatePermission(share.id, permissionId, checked)}
@@ -358,7 +372,7 @@ export function SharePrivacySettings() {
                   <SharePermissionToggle
                     id="viewDetailedKundli"
                     label="Full kundli"
-                    description="Lagna, pada, dasha, and engine output."
+                    description="The whole kundli, with lagna, pada and dasha."
                     checked={share.permissions.viewDetailedKundli}
                     onChange={(permissionId, checked) => updatePermission(share.id, permissionId, checked)}
                   />
@@ -428,10 +442,15 @@ export function SharePrivacySettings() {
         </div>
       ) : (
         <div className="empty-state">
+          <Illustration
+            className="empty-state__picture"
+            name="chairs"
+            alt="Two empty cane chairs and two glasses of tea on a verandah"
+          />
           <h2>No shares yet</h2>
           <p>Create a share link when your biodata is ready for a recipient.</p>
           <button className="button button--primary" type="button" onClick={() => setIsShareOpen(true)}>
-            Create Share
+            Create share
           </button>
         </div>
       )) : null}

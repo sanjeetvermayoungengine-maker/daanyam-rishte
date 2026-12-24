@@ -138,7 +138,7 @@ export function BioDataPreview() {
         </div>
         <div className="toolbar-actions">
           <Link className="button button--secondary" to="/biodata/personal">
-            {isSamplePreview ? "Create Yours" : "Edit"}
+            {isSamplePreview ? "Create yours" : "Edit"}
           </Link>
           {!isSamplePreview ? (
             <button className="button button--primary" type="button" onClick={() => setIsShareOpen(true)}>

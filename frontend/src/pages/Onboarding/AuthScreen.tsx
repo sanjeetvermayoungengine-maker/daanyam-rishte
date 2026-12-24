@@ -190,11 +190,7 @@ export function AuthScreen() {
             <button
               disabled={!phoneValid || isSending}
               onClick={onSendOtp}
-              className={`w-full rounded-none border-0 px-6 py-4 font-dm text-sm font-black uppercase tracking-[0.18em] transition-all duration-180 ${
-                phoneValid && !isSending
-                  ? "cursor-pointer bg-slate-900 text-amber-50 hover:bg-red-900"
-                  : "cursor-not-allowed bg-slate-900 text-amber-50 opacity-32"
-              }`}
+              className="button button--primary w-full"
             >
               {isSending ? t.sending : t.send_otp}
             </button>
@@ -209,7 +205,7 @@ export function AuthScreen() {
 
             <button
               onClick={onGoogle}
-              className="flex w-full items-center justify-center gap-3 border border-slate-300 bg-amber-50 px-6 py-3 font-dm font-bold text-slate-900 transition-colors hover:border-amber-600/50"
+              className="button button--secondary w-full gap-3"
             >
               <svg width="18" height="18" viewBox="0 0 24 24">
                 <path
@@ -255,7 +251,7 @@ export function AuthScreen() {
                   maxLength={1}
                   className="font-cormorant h-16 w-12 border-0 border-b-2 bg-transparent text-center text-2xl font-semibold outline-none transition-colors"
                   style={{
-                    borderColor: d ? "#B8860B" : "rgba(28,25,22,0.18)",
+                    borderColor: d ? "var(--color-accent)" : "var(--ink-200)",
                   }}
                 />
               ))}
@@ -270,11 +266,7 @@ export function AuthScreen() {
             <button
               disabled={!otpComplete || isVerifying}
               onClick={verify}
-              className={`w-full rounded-none border-0 px-6 py-4 font-dm text-sm font-black uppercase tracking-[0.18em] transition-all duration-180 ${
-                otpComplete && !isVerifying
-                  ? "cursor-pointer bg-slate-900 text-amber-50 hover:bg-red-900"
-                  : "cursor-not-allowed bg-slate-900 text-amber-50 opacity-32"
-              }`}
+              className="button button--primary w-full"
             >
               {isVerifying ? t.verifying : t.verify_continue}
             </button>
@@ -285,7 +277,7 @@ export function AuthScreen() {
                   setPhase("phone");
                   setError(null);
                 }}
-                className="mt-3 border-0 bg-none px-0 py-3 text-xs font-bold uppercase tracking-widest text-slate-500 transition-colors hover:text-slate-900"
+                className="text-button mt-3 min-h-[44px] items-center text-sm"
               >
                 {t.change_number}
               </button>

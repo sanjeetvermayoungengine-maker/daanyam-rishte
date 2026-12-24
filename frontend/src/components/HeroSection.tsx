@@ -17,7 +17,7 @@ export function HeroSection({ hasDraft, hasPublished }: HeroSectionProps) {
         </p>
         <div className="hero-actions">
           <Link className="button button--primary" to="/biodata/personal">
-            {hasDraft ? "Continue Biodata" : "Create My Biodata"}
+            {hasDraft ? "Continue biodata" : "Create my biodata"}
           </Link>
           <Link className="button button--secondary" to="/preview">
             {hasPublished ? "View My Biodata" : "Preview Draft"}

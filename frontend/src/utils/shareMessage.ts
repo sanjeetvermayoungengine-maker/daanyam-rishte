@@ -1,5 +1,6 @@
-import type { SharePermissions } from "../store/bioDataSlice";
+import type { HoroscopeDetails, SharePermissions } from "../store/bioDataSlice";
 import type { Language } from "../store/onboardingSlice";
+import { getBirthPlaceLabel, getComputedKundli } from "./horoscope";
 import { normalizeSharePermissions } from "./sharePermissions";
 
 /** Holds only the link: no name, birth details, caste, income or contact details. */
@@ -15,8 +16,22 @@ export function getWhatsAppUrl(message: string): string {
   return `https://wa.me/?text=${encodeURIComponent(message)}`;
 }
 
-/** One line saying what the receiver will see. Pass hasPhotos when it is known. */
-export function describeWhatReceiverSees(input: Partial<SharePermissions>, hasPhotos = true): string {
+/** What there is to share when no kundli was made: only what the family typed. */
+function listTypedHoroscope(horoscope: HoroscopeDetails, withBirthDetails: boolean): string[] {
+  return [
+    withBirthDetails && horoscope.birthTime ? "birth time" : "",
+    withBirthDetails && getBirthPlaceLabel(horoscope) ? "birth place" : "",
+    horoscope.gotra ? "gotra" : "",
+    horoscope.marsDosha ? "Mars dosha" : "",
+  ].filter(Boolean);
+}
+
+/** One line saying what the receiver will see. Pass hasPhotos and horoscope when they are known. */
+export function describeWhatReceiverSees(
+  input: Partial<SharePermissions>,
+  hasPhotos = true,
+  horoscope?: HoroscopeDetails
+): string {
   const permissions = normalizeSharePermissions(input);
   const shown: string[] = [];
   const hidden: string[] = [];
@@ -24,7 +39,13 @@ export function describeWhatReceiverSees(input: Partial<SharePermissions>, hasPh
   (permissions.viewBasic ? shown : hidden).push("personal and family details, with date of birth and income");
   if (hasPhotos) (permissions.viewPhotos ? shown : hidden).push("photos");
 
-  if (permissions.viewDetailedKundli) {
+  if (horoscope && !getComputedKundli(horoscope)) {
+    if (permissions.viewHoroscopeSummary) {
+      shown.push(...listTypedHoroscope(horoscope, permissions.viewHoroscopeBirthDetails));
+    } else if (listTypedHoroscope(horoscope, true).length) {
+      hidden.push("horoscope");
+    }
+  } else if (permissions.viewDetailedKundli) {
     shown.push("full kundli with birth time and place");
   } else if (permissions.viewHoroscopeSummary) {
     const extras = [

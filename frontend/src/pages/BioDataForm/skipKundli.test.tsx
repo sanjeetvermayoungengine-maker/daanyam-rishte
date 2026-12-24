@@ -8,6 +8,7 @@ const generateKundliApi = vi.hoisted(() => vi.fn());
 vi.mock("../../services/kundliApi", () => ({ generateKundliApi }));
 vi.mock("../../services/geocodingApi", () => ({ searchBirthPlacesApi: async () => [] }));
 
+import { TemplateViewSplit } from "../../components/TemplateView_Split";
 import { store } from "../../store";
 import { resetBioData, setTemplate, updateHoroscope, updatePersonalDetails } from "../../store/bioDataSlice";
 import { Step4Horoscope } from "./Step4_Horoscope";
@@ -33,6 +34,13 @@ function renderAt(path: string) {
     </Provider>
   );
 }
+
+it("shows the Split design on the review step", () => {
+  store.dispatch(setTemplate("split"));
+  renderAt("/biodata/review");
+  const split = render(<TemplateViewSplit bioData={store.getState().bioData} />).container.innerHTML;
+  expect(document.querySelector(".review-preview")?.innerHTML).toBe(split);
+});
 
 describe("Skip for now", () => {
   it("moves on without a kundli, keeps what was typed and invents nothing", () => {
@@ -80,7 +88,7 @@ describe("Skip for now", () => {
       renderAt("/biodata/review");
       expect(screen.getAllByText("Test Person").length).toBeGreaterThan(0);
       fireEvent.click(screen.getByRole("checkbox"));
-      fireEvent.click(screen.getByRole("button", { name: "Create My Biodata" }));
+      fireEvent.click(screen.getByRole("button", { name: "Create my biodata" }));
       await waitFor(() => expect(screen.getByText("preview page")).toBeTruthy());
     }
   );

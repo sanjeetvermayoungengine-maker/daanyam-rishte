@@ -24,7 +24,7 @@ export const STRINGS = {
     sending: "Sending...",
     otp_sent_prefix: "We sent a 6-digit code to",
     verifying: "Verifying...",
-    verify_continue: "Verify & Continue",
+    verify_continue: "Verify and continue",
     change_number: "Change number",
     or: "or",
     google: "Continue with Google",
@@ -50,7 +50,11 @@ export const STRINGS = {
     field_community: "Community",
     field_gotra: "Gotra",
     form_save_hint: "Add full name & date of birth to save.",
-    finish: "Save Biodata",
+    finish: "Save biodata",
+    success_eyebrow: "Saved",
+    success_heading: (name: string) => `${name}'s basics are saved.`,
+    success_sub: "Next, add photos, family and birth details. Then choose a design and share it.",
+    dashboard: "Go to dashboard",
   },
   hindi: {
     appTag: "सुंदर बायोडेटा बनाइए",
@@ -102,6 +106,10 @@ export const STRINGS = {
     field_gotra: "गोत्र",
     form_save_hint: "सहेजने के लिए पूरा नाम और जन्म तिथि दर्ज करें।",
     finish: "बायोडेटा सहेजें",
+    success_eyebrow: "सहेजा गया",
+    success_heading: (name: string) => `${name} की मुख्य जानकारी सहेज ली गई है।`,
+    success_sub: "अब फ़ोटो, परिवार और जन्म की जानकारी जोड़ें। फिर डिज़ाइन चुनें और साझा करें।",
+    dashboard: "डैशबोर्ड पर जाएँ",
   },
   tamil: {
     appTag: "அழகான பயோடேட்டா",
@@ -153,6 +161,10 @@ export const STRINGS = {
     field_gotra: "கோத்திரம்",
     form_save_hint: "சேமிக்க முழு பெயர் மற்றும் பிறந்த தேதி சேர்க்கவும்.",
     finish: "பயோடேட்டாவை சேமிக்கவும்",
+    success_eyebrow: "சேமிக்கப்பட்டது",
+    success_heading: (name: string) => `${name}: அடிப்படை விவரங்கள் சேமிக்கப்பட்டன.`,
+    success_sub: "அடுத்து புகைப்படங்கள், குடும்பம், பிறப்பு விவரங்களைச் சேர்க்கவும். பிறகு வடிவமைப்பைத் தேர்ந்தெடுத்துப் பகிரவும்.",
+    dashboard: "டாஷ்போர்டுக்குச் செல்லவும்",
   },
 };
 

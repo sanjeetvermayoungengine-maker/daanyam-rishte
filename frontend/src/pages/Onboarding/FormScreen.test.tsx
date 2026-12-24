@@ -47,7 +47,7 @@ describe("sign-up form", () => {
     type("e.g. Kashyap", "Kashyap");
     openTab(/Personal/);
     expect((screen.getByPlaceholderText("e.g. Mumbai, Maharashtra") as HTMLInputElement).value).toBe("Nashik");
-    fireEvent.click(screen.getByRole("button", { name: /Save Biodata/ }));
+    fireEvent.click(screen.getByRole("button", { name: /Save biodata/ }));
 
     const personal = show(<Step1PersonalDetails />);
     expect(valueOf(personal, "fullName")).toBe("Asha Testwala");
@@ -67,7 +67,7 @@ describe("sign-up form", () => {
     const form = show(<FormScreen />);
     type("e.g. Priya Sharma", "Asha Testwala");
     fireEvent.change(form.querySelector('input[type="date"]')!, { target: { value: "1996-02-03" } });
-    fireEvent.click(screen.getByRole("button", { name: /Save Biodata/ }));
+    fireEvent.click(screen.getByRole("button", { name: /Save biodata/ }));
     expect(store.getState().bioData.horoscope.gotra).toBe("Kashyap");
   });
 });

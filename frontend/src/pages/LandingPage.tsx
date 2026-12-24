@@ -608,8 +608,8 @@ export function LandingPage() {
                     <polyline points="22 4 12 14.01 9 11.01" />
                   </svg>
                 ),
-                title: "Verified profiles",
-                desc: "Real families. No fake profiles, no bots, no automated matching from our side.",
+                title: "No public profiles",
+                desc: "Your biodata isn't listed or searchable. Only people with your link can open it.",
                 delay: "lp-d1",
               },
               {
