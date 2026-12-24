@@ -274,6 +274,13 @@ export function AuthScreen() {
       <p className="font-cormorant mt-9 text-center text-xs italic leading-relaxed text-slate-500">
         {t.legal}
       </p>
+
+      {/* Notice of the analytics change to the privacy policy. Remove 30 days after release. */}
+      <p className="mt-2 text-center text-sm text-slate-600">
+        <a href="/privacy" target="_blank" rel="noopener" className="inline-block py-2 underline">
+          {t.privacy_updated}
+        </a>
+      </p>
     </div>
   );
 }

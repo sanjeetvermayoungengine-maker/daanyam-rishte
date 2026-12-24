@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { track } from "../analytics/analytics";
 import { useAuth } from "../auth/AuthContext";
 import { ShareModal } from "../components/ShareModal";
 import { SharePermissionToggle } from "../components/SharePermissionToggle";
@@ -89,6 +90,7 @@ export function SharePrivacySettings() {
   }, [isConfigured, user]);
 
   const copyShareLink = async (id: string, token: string) => {
+    track("rishte_share_sent", { channel: "copy" });
     const link = getPublicShareUrl(token);
 
     if (navigator.clipboard) {

@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import type { SharePermissions, ShareRecord, ShareSource, ShareType } from "../store/bioDataSlice";
 import { useAppSelector } from "../store/hooks";
+import { track } from "../analytics/analytics";
 import { useAuth } from "../auth/AuthContext";
 import { createShareApi } from "../services/shareApi";
 import {
@@ -155,6 +156,7 @@ export function ShareModal({
       return;
     }
 
+    track("rishte_share_sent", { channel: "copy" });
     const link = getPublicShareUrl(createdShare.token);
 
     if (navigator.clipboard) {
@@ -194,6 +196,7 @@ export function ShareModal({
         permissions,
         bioData,
       });
+      track("rishte_share_created", { share_type: share.shareType });
       setCreatedShare(share);
       onShareCreated?.(share);
       resetForm();

@@ -2,6 +2,8 @@ import { createContext, useContext, useEffect, useMemo, useRef, useState } from 
 import type { Session, User } from "@supabase/supabase-js";
 import { isSupabaseConfigured, supabase } from "../services/supabase";
 import { api } from "../services/api";
+import { track } from "../analytics/analytics";
+import { clearGoogleLoginPending, consumeGoogleLoginPending, markGoogleLoginPending } from "../analytics/googleLoginMarker";
 import { store } from "../store";
 import { resetBioData } from "../store/bioDataSlice";
 
@@ -41,12 +43,22 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       return;
     }
 
+    // Google sign-in leaves the site and comes back. The marker is consumed on
+    // first use, so repeated SIGNED_IN events (e.g. on tab focus) count once.
+    const countGoogleLogin = (nextSession: Session | null) => {
+      if (nextSession && consumeGoogleLoginPending()) {
+        track("rishte_login_completed", { method: "google" });
+      }
+    };
+
     void supabase.auth.getSession().then(({ data }) => {
+      countGoogleLogin(data.session);
       setSession(data.session);
       setIsLoading(false);
     });
 
     const { data } = supabase.auth.onAuthStateChange((_event, nextSession) => {
+      countGoogleLogin(nextSession);
       setSession(nextSession);
     });
 
@@ -65,10 +77,14 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         if (!supabase) {
           return;
         }
-        await supabase.auth.signInWithOAuth({
+        markGoogleLoginPending();
+        const { error } = await supabase.auth.signInWithOAuth({
           provider: "google",
           options: { redirectTo: window.location.origin },
         });
+        if (error) {
+          clearGoogleLoginPending();
+        }
       },
       async sendOtp(phone: string): Promise<SendOtpResult> {
         try {
@@ -113,6 +129,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           if (!tokenHash) {
             return { error: new Error("Login failed. Please try again.") };
           }
+          // An abandoned Google attempt must not also count this phone login.
+          clearGoogleLoginPending();
           const { error: verifyError } = await supabase.auth.verifyOtp({
             token_hash: tokenHash,
             type: "magiclink",
@@ -120,6 +138,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           if (verifyError) {
             return { error: new Error(verifyError.message || "Failed to establish session") };
           }
+          track("rishte_login_completed", { method: "phone_otp" });
           return { error: null };
         } catch (err) {
           const message = (err as { response?: { data?: { error?: string } } }).response?.data?.error

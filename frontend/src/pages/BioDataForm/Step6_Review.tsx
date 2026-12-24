@@ -4,6 +4,7 @@ import { StepIndicator } from "../../components/StepIndicator";
 import { TemplateViewModern } from "../../components/TemplateView_Modern";
 import { TemplateViewPremium } from "../../components/TemplateView_Premium";
 import { TemplateViewTraditional } from "../../components/TemplateView_Traditional";
+import { track } from "../../analytics/analytics";
 import { setCurrentStep, submitBioData } from "../../store/bioDataSlice";
 import { useAppDispatch, useAppSelector } from "../../store/hooks";
 
@@ -30,6 +31,11 @@ export function Step6Review() {
     setIsSaving(true);
     window.setTimeout(() => {
       dispatch(submitBioData(new Date().toISOString()));
+      track("rishte_biodata_completed", {
+        template: bioData.template,
+        has_photo: bioData.photos.items.length > 0,
+        has_kundli: Boolean(bioData.horoscope.computedKundli.result),
+      });
       setIsSaving(false);
       navigate("/preview");
     }, 450);

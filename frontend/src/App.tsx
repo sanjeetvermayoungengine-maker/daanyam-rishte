@@ -1,5 +1,7 @@
+import { useEffect } from "react";
 import { Provider } from "react-redux";
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from "react-router-dom";
+import { trackPageview } from "./analytics/analytics";
 import { AuthProvider } from "./auth/AuthContext";
 import { Header } from "./components/Header";
 import { OTPVerify } from "./components/OTPVerify";
@@ -36,6 +38,10 @@ function AppContent() {
   const location = useLocation();
   const showHeader =
     !HEADERLESS_EXACT_ROUTES.includes(location.pathname) && !isContentPath(location.pathname);
+
+  useEffect(() => {
+    trackPageview();
+  }, [location.pathname]);
 
   return (
     <div className="app-shell">
