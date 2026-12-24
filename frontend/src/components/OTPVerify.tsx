@@ -73,7 +73,7 @@ export function OTPVerify() {
             Back
           </button>
           <button className="button button--primary" type="button" disabled={!canSubmit} onClick={handleSubmit}>
-            Verify Number
+            Verify number
           </button>
         </div>
         <button

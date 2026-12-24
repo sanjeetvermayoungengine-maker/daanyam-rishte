@@ -15,6 +15,8 @@ import {
 } from "../services/shareService";
 import { formatDisplayDate, getPublicShareUrl } from "../utils/formHelpers";
 import { buildShareMessage, describeWhatReceiverSees } from "../utils/shareMessage";
+import { getComputedKundli } from "../utils/horoscope";
+import { Illustration } from "./Illustration";
 import { WhatsAppShareButton } from "./WhatsAppShareButton";
 import { Modal } from "./Modal";
 import { FormField } from "./FormField";
@@ -237,9 +239,15 @@ export function ShareModal({
       {createdShare ? (
         <>
           <div className="modal-body">
+            <Illustration
+              className="share-created__picture"
+              name="finished"
+              alt="A mother hugs her daughter while the father dances with a plate of jalebis"
+              sizes="210px"
+            />
             <div className="share-created">
               <h3>Link for: {createdShare.label || createdShare.recipient}</h3>
-              <p className="share-visibility">{describeWhatReceiverSees(createdShare.permissions, hasPhotos)}</p>
+              <p className="share-visibility">{describeWhatReceiverSees(createdShare.permissions, hasPhotos, bioData.horoscope)}</p>
               <WhatsAppShareButton link={getPublicShareUrl(createdShare.token)} />
               <div className="share-secondary-actions">
                 {typeof navigator.share === "function" ? (
@@ -257,10 +265,10 @@ export function ShareModal({
           </div>
           <div className="modal-actions">
             <button className="button button--secondary" type="button" onClick={createAnotherShare}>
-              Create Another
+              Create another
             </button>
             <a className="button button--secondary" href={getPublicShareUrl(createdShare.token)}>
-              Open Link
+              Open link
             </a>
             <button className="button button--secondary" type="button" onClick={handleClose}>
               Done
@@ -301,7 +309,7 @@ export function ShareModal({
               <small>Only you see this. It helps you tell your links apart.</small>
             </fieldset>
 
-            <p className="share-visibility">{describeWhatReceiverSees(permissions, hasPhotos)}</p>
+            <p className="share-visibility">{describeWhatReceiverSees(permissions, hasPhotos, bioData.horoscope)}</p>
             {error ? <p className="field-error" role="alert">{error}</p> : null}
 
             <details className="share-more">
@@ -350,7 +358,11 @@ export function ShareModal({
                   <div className="permission-toggle permission-toggle--stacked">
                     <span className="permission-toggle__copy">
                       <strong>Horoscope visibility</strong>
-                      <small>{describeHoroscopeSharing(permissions)}</small>
+                      <small>
+                        {getComputedKundli(bioData.horoscope)
+                          ? describeHoroscopeSharing(permissions)
+                          : "You have not made a kundli yet. Only the horoscope details you typed can be shared."}
+                      </small>
                     </span>
                   </div>
                   <SharePermissionToggle
@@ -371,7 +383,7 @@ export function ShareModal({
                   <SharePermissionToggle
                     id="viewHoroscopeDasha"
                     label="Dasha summary"
-                    description="Share the computed dasha timeline without the full kundli."
+                    description="Show the dasha without the full kundli."
                     checked={permissions.viewHoroscopeDasha}
                     disabled={!permissions.viewHoroscopeSummary || permissions.viewDetailedKundli}
                     onChange={updatePermission}
@@ -379,7 +391,7 @@ export function ShareModal({
                   <SharePermissionToggle
                     id="viewDetailedKundli"
                     label="Full kundli"
-                    description="Expose detailed kundli fields such as lagna, pada, and engine output."
+                    description="Show the whole kundli, with lagna, pada and dasha."
                     checked={permissions.viewDetailedKundli}
                     onChange={updatePermission}
                   />

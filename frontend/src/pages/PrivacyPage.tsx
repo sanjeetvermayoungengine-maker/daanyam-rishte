@@ -26,7 +26,7 @@ export function PrivacyPage() {
 
       <Section title="Who we are">
         <p>
-          Rishte is operated by Daanyam (referred to as "we", "us", or "our"). We provide a private marriage biodata creation and sharing platform at <strong>rishte.daanyam.in</strong>. Our contact address is <a href="mailto:hello@daanyam.in" style={{ color: "#B8860B" }}>hello@daanyam.in</a>.
+          Rishte is operated by Daanyam (referred to as "we", "us", or "our"). We provide a private marriage biodata creation and sharing platform at <strong>rishte.daanyam.in</strong>. Our contact address is <a href="mailto:hello@daanyam.in" style={{ color: "var(--gold-800)" }}>hello@daanyam.in</a>.
         </p>
       </Section>
 
@@ -81,7 +81,7 @@ export function PrivacyPage() {
           <li style={{ marginBottom: 8 }}><strong>Restrict</strong> or object to processing.</li>
           <li style={{ marginBottom: 8 }}><strong>Portability</strong> — export your biodata as PDF.</li>
         </ul>
-        <p>To exercise any of these rights, email <a href="mailto:hello@daanyam.in" style={{ color: "#B8860B" }}>hello@daanyam.in</a>. We will respond within 7 business days.</p>
+        <p>To exercise any of these rights, email <a href="mailto:hello@daanyam.in" style={{ color: "var(--gold-800)" }}>hello@daanyam.in</a>. We will respond within 7 business days.</p>
       </Section>
 
       <Section title="Analytics">
@@ -104,7 +104,7 @@ export function PrivacyPage() {
 
       <Section title="Contact">
         <p>
-          Questions about this policy? <Link to="/contact" style={{ color: "#B8860B" }}>Contact us</Link> or email <a href="mailto:hello@daanyam.in" style={{ color: "#B8860B" }}>hello@daanyam.in</a>.
+          Questions about this policy? <Link to="/contact" style={{ color: "var(--gold-800)" }}>Contact us</Link> or email <a href="mailto:hello@daanyam.in" style={{ color: "var(--gold-800)" }}>hello@daanyam.in</a>.
         </p>
       </Section>
     </section>

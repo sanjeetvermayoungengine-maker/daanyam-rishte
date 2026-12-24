@@ -3,6 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { StepIndicator } from "../../components/StepIndicator";
 import { TemplateViewModern } from "../../components/TemplateView_Modern";
 import { TemplateViewPremium } from "../../components/TemplateView_Premium";
+import { TemplateViewSplit } from "../../components/TemplateView_Split";
 import { TemplateViewTraditional } from "../../components/TemplateView_Traditional";
 import { track } from "../../analytics/analytics";
 import { setCurrentStep, submitBioData } from "../../store/bioDataSlice";
@@ -86,7 +87,7 @@ export function Step6Review() {
               disabled={!confirmed || isSaving}
               onClick={handleSubmit}
             >
-              {isSaving ? "Creating..." : "Create My Biodata"}
+              {isSaving ? "Creating..." : "Create my biodata"}
             </button>
           </div>
         </aside>
@@ -96,6 +97,8 @@ export function Step6Review() {
             <TemplateViewModern bioData={bioData} />
           ) : bioData.template === "premium" ? (
             <TemplateViewPremium bioData={bioData} />
+          ) : bioData.template === "split" ? (
+            <TemplateViewSplit bioData={bioData} />
           ) : (
             <TemplateViewTraditional bioData={bioData} />
           )}

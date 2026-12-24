@@ -76,7 +76,7 @@ export function PhotoUploader() {
         <h3>Add profile photos</h3>
         <p>Drag photos here or choose JPG/PNG files up to 5MB each.</p>
         <button className="button button--primary" type="button" onClick={() => inputRef.current?.click()}>
-          Choose Photos
+          Choose photos
         </button>
         <input
           ref={inputRef}

@@ -172,6 +172,39 @@ button.section-tab--active {
   margin: 0;
 }
 
+/* ── Sharing ── */
+/* 210px wide is 140px tall, so "Share on WhatsApp" stays on a phone screen. */
+.share-created__picture {
+  margin: 0 auto;
+  max-width: 210px;
+}
+
+.share-privacy {
+  align-items: center;
+  display: grid;
+  gap: 8px 24px;
+  grid-template-columns: minmax(0, 300px) minmax(0, 1fr);
+}
+
+.share-privacy__line {
+  line-height: 1.6;
+  margin: 0 0 24px;
+}
+
+.share-privacy .share-privacy__line {
+  font-size: 1.1rem;
+  margin: 0;
+}
+
+.empty-state__picture {
+  margin: 0 auto 12px;
+  max-width: 360px;
+}
+
+.empty-state__picture ~ .button {
+  margin-top: 16px;
+}
+
 /* ── Guide pages ── */
 .content-picture {
   margin: 0 auto 28px;
@@ -193,6 +226,17 @@ button.section-tab--active {
   .birth-time-help .illustration {
     margin: 0 auto;
     max-width: 300px;
+  }
+
+  .share-privacy {
+    grid-template-columns: 1fr;
+    margin-bottom: 20px;
+    text-align: center;
+  }
+
+  .share-privacy .illustration {
+    margin: 0 auto;
+    max-width: 210px;
   }
 
   .home-families {

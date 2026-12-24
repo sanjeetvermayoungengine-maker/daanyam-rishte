@@ -100,7 +100,7 @@ export function Step3Family() {
         <div className="subsection-header">
           <h2>Siblings</h2>
           <button className="button button--secondary" type="button" onClick={() => dispatch(addSibling())}>
-            Add Sibling
+            Add sibling
           </button>
         </div>
 

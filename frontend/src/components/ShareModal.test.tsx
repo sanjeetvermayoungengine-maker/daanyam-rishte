@@ -42,3 +42,11 @@ it("uses a typed name instead of the quick choice", async () => {
   await createLink();
   expect(createShareApi.mock.calls[0][0].recipient).toBe("Example family");
 });
+
+it("shows the picture only once the link is ready, and promises no kundli when there is none", async () => {
+  expect(document.querySelector(".illustration")).toBeNull();
+  expect(screen.getByText(/They will see/).textContent).not.toMatch(/kundli/i);
+  await createLink();
+  expect(screen.getByAltText(/father dances/)).toBeTruthy();
+  expect(screen.getByText(/They will see/).textContent).not.toMatch(/kundli/i);
+});
