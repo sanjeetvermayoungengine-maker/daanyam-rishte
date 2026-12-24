@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { track } from "../analytics/analytics";
 import { PublicHoroscopeCard } from "../components/PublicHoroscopeCard";
 import { Link, useParams } from "react-router-dom";
 import { TemplateViewModern } from "../components/TemplateView_Modern";
@@ -29,10 +30,20 @@ function SharedBiodataNextSteps({ name }: { name: string }) {
         </p>
       </div>
       <div className="shared-next-steps__actions">
-        <a className="button button--primary" href={DAANYAM_MATCH_URL} target="_blank" rel="noopener">
+        <a
+          className="button button--primary"
+          href={DAANYAM_MATCH_URL}
+          target="_blank"
+          rel="noopener"
+          onClick={() => track("rishte_match_clicked", { placement: "next_steps" })}
+        >
           Check the match on Daanyam
         </a>
-        <Link className="button button--secondary" to={CREATE_BIODATA_URL}>
+        <Link
+          className="button button--secondary"
+          to={CREATE_BIODATA_URL}
+          onClick={() => track("rishte_create_own_clicked", { placement: "next_steps" })}
+        >
           Make your child's biodata, free
         </Link>
       </div>
@@ -58,6 +69,7 @@ export function PublicBioDataView() {
     void fetchPublicShareByToken(token)
       .then((data) => {
         setResult(data);
+        track("rishte_shared_biodata_opened", { share_type: data.share.shareType });
       })
       .catch((error: PublicShareError) => {
         setErrorCode(error.code);

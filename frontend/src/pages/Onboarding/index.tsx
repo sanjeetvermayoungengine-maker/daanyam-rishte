@@ -1,6 +1,7 @@
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { useSelector, useDispatch } from "react-redux";
 import type { RootState } from "../../store";
+import { getOnboardingSource, track } from "../../analytics/analytics";
 import { LanguageScreen } from "./LanguageScreen";
 import { RoleScreen } from "./RoleScreen";
 import { DharmScreen } from "./DharmScreen";
@@ -16,6 +17,13 @@ export function Onboarding() {
   const { currentStep, language, role, dharm, isAuthenticated } = useSelector(
     (state: RootState) => state.onboarding
   );
+
+  const startTracked = useRef(false);
+  useEffect(() => {
+    if (startTracked.current) return;
+    startTracked.current = true;
+    track("rishte_onboarding_started", { source: getOnboardingSource() });
+  }, []);
 
   // Redirect to login if user hasn't gone through onboarding
   useEffect(() => {

@@ -21,7 +21,7 @@ export function PrivacyPage() {
         Privacy Policy
       </h1>
       <p className="muted-text" style={{ marginBottom: 40 }}>
-        Last updated: 1 May 2026 · Applies to rishte.daanyam.in
+        Last updated: 24 December 2026 · Applies to rishte.daanyam.in
       </p>
 
       <Section title="Who we are">
@@ -34,8 +34,9 @@ export function PrivacyPage() {
         <p style={{ marginBottom: 12 }}>When you use Rishte, we may collect:</p>
         <ul style={{ paddingLeft: 20, marginBottom: 12 }}>
           <li style={{ marginBottom: 8 }}><strong>Biodata information</strong> — name, date of birth, religion, caste, gotra, horoscope details (birth time &amp; place, rashi, nakshatra), family names and occupations, education, profession, income, photos, and contact details. You provide this voluntarily to create your biodata.</li>
-          <li style={{ marginBottom: 8 }}><strong>Account information</strong> — your phone number, used for OTP-based login via Supabase Auth. We do not store passwords.</li>
+          <li style={{ marginBottom: 8 }}><strong>Account information</strong> — your phone number, or your Google account's name and email if you sign in with Google. We do not store passwords.</li>
           <li style={{ marginBottom: 8 }}><strong>Usage data</strong> — which share links have been opened and when, to provide view-tracking features you explicitly enable.</li>
+          <li style={{ marginBottom: 8 }}><strong>Anonymous usage statistics</strong> — which pages are opened and a few actions: starting, signing in, finishing a biodata, creating or sending a link, opening a shared biodata, and tapping "check the match" or "make your own". With these we record the type of share link, the template chosen, whether a photo or kundli was added (yes or no), the sign-in method, basic browser and device type, and the site or campaign that brought you here. We never include names, phone numbers, emails, photos, birth details, recipient names or anything else written in a biodata. Private share links are removed before anything is sent.</li>
           <li style={{ marginBottom: 8 }}><strong>Device &amp; browser data</strong> — standard server logs (IP address, user agent, timestamps) retained for up to 30 days for security purposes.</li>
         </ul>
         <p>We do not use third-party advertising trackers, social media pixels, or behavioural profiling tools.</p>
@@ -48,6 +49,7 @@ export function PrivacyPage() {
           <li style={{ marginBottom: 8 }}>Authenticate your account via OTP.</li>
           <li style={{ marginBottom: 8 }}>Generate horoscope details using Daanyam's Vedic astrology engine.</li>
           <li style={{ marginBottom: 8 }}>Show you view-tracking information for your own share links.</li>
+          <li style={{ marginBottom: 8 }}>Count how many families create, share and open biodatas, so we can improve Rishte.</li>
         </ul>
         <p style={{ marginTop: 12 }}>We never sell, rent, or share your personal data with third parties for marketing purposes.</p>
       </Section>
@@ -60,7 +62,7 @@ export function PrivacyPage() {
 
       <Section title="Sensitive data">
         <p>
-          Biodata for marriage purposes necessarily includes sensitive personal information: religion, caste, date of birth, birth place and time, and family details. We store this data encrypted at rest in Supabase (hosted on AWS, EU region). We do not process this data for profiling, matching, or any purpose beyond the features you explicitly use. You have the right to delete your account and all associated data at any time by contacting us.
+          Biodata for marriage purposes necessarily includes sensitive personal information: religion, caste, date of birth, birth place and time, and family details. We store this data encrypted at rest in Supabase (hosted on AWS in Tokyo, Japan). We do not process this data for profiling, matching, or any purpose beyond the features you explicitly use. You have the right to delete your account and all associated data at any time by contacting us.
         </p>
       </Section>
 
@@ -82,9 +84,15 @@ export function PrivacyPage() {
         <p>To exercise any of these rights, email <a href="mailto:hello@daanyam.in" style={{ color: "#B8860B" }}>hello@daanyam.in</a>. We will respond within 7 business days.</p>
       </Section>
 
-      <Section title="Cookies">
+      <Section title="Analytics">
         <p>
-          We use one essential cookie: the Supabase authentication session token. We do not use advertising cookies, analytics cookies, or any third-party tracking cookies.
+          We use PostHog, on its EU servers, for these statistics. PostHog sets no cookies and saves nothing on your device. The two small items we keep in your browser for these statistics are listed under Cookies and browser storage. PostHog uses a random ID that is forgotten when you close or reload the page, so it cannot recognise you on a later visit. We do not record your screen, track every click, or connect these statistics to your account. As with any website request, your IP address reaches PostHog; we have set it not to store the address or use it to find your location.
+        </p>
+      </Section>
+
+      <Section title="Cookies and browser storage">
+        <p>
+          We do not use advertising, analytics or third-party tracking cookies. Your browser stores your sign-in session and your biodata draft, so you stay signed in and don't lose your work. Until you close the tab, it also keeps the campaign that first brought you here and, during Google sign-in, a short marker that sign-in has started. We use those last two items only for the statistics above.
         </p>
       </Section>
 
