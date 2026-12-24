@@ -16,6 +16,9 @@ type EventProperties = {
   rishte_shared_biodata_opened: { share_type: string };
   rishte_match_clicked: { placement: string };
   rishte_create_own_clicked: { placement: string };
+  // Never add the score, a dosha or a birth detail to these two.
+  rishte_match_submitted: { placement: string };
+  rishte_match_result_viewed: { placement: string };
 };
 
 const UTM_KEYS = ["utm_source", "utm_medium", "utm_campaign"] as const;

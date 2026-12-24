@@ -59,6 +59,34 @@ describe("shared biodata with no kundli", () => {
   });
 });
 
+describe("the match check", () => {
+  const birth = { dob: "1994-07-11", birthTime: "05:47", birthLatitude: "26.9", birthLongitude: "75.7" };
+
+  it("is offered above the next steps when the horoscope is shared", async () => {
+    shareWithoutKundli("family", "traditional", birth);
+    renderShare();
+    const form = await screen.findByRole("region", { name: "Kundli match" });
+    const next = screen.getByRole("complementary", { name: "Next steps" });
+    expect(form.compareDocumentPosition(next) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Check the match" })).toBeTruthy();
+  });
+
+  it("says what is missing instead of showing the form, and keeps today's button", async () => {
+    shareWithoutKundli("family", "traditional", { ...birth, birthTime: "" });
+    renderShare();
+    expect(await screen.findByText(/Test's biodata doesn't have the birth time yet/)).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Check the match" })).toBeNull();
+    expect(screen.getByRole("link", { name: "Check the match on Daanyam" })).toBeTruthy();
+  });
+
+  it("keeps today's button when the horoscope is hidden", async () => {
+    shareWithoutKundli("private", "traditional", birth);
+    renderShare();
+    expect(await screen.findByRole("link", { name: "Check the match on Daanyam" })).toBeTruthy();
+    expect(screen.queryByRole("region", { name: "Kundli match" })).toBeNull();
+  });
+});
+
 describe("the sender's own notes about a link", () => {
   const notes = { recipient: "Private recipient note", label: "Private label note" };
 

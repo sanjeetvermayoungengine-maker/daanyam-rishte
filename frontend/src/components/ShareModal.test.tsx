@@ -1,8 +1,9 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { Provider } from "react-redux";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { store } from "../store";
+import { updateHoroscope } from "../store/bioDataSlice";
 import { setLanguage } from "../store/onboardingSlice";
 import { ShareModal } from "./ShareModal";
 
@@ -23,6 +24,20 @@ const createLink = async () => {
   fireEvent.click(screen.getByRole("button", { name: "Create link" }));
   return screen.findByRole("link", { name: "Share on WhatsApp" });
 };
+
+it("tells the sender about the match check only when the link allows it", () => {
+  const note = () => screen.queryByText(/They can also check the kundli match/);
+  expect(note()).toBeNull();
+  act(() => {
+    store.dispatch(updateHoroscope({ dob: "1994-07-11", birthTime: "05:47", birthLatitude: "26.9", birthLongitude: "75.7" }));
+  });
+  expect(note()).toBeTruthy();
+  fireEvent.click(screen.getByLabelText(/Horoscope summary/));
+  expect(note()).toBeNull();
+  act(() => {
+    store.dispatch(updateHoroscope({ dob: "", birthTime: "", birthLatitude: "", birthLongitude: "" }));
+  });
+});
 
 it("reaches WhatsApp in two taps, with the Family preset and contact details hidden", async () => {
   store.dispatch(setLanguage("hindi"));

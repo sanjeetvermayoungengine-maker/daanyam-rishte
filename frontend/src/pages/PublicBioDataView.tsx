@@ -3,12 +3,14 @@ import { track } from "../analytics/analytics";
 import { Illustration } from "../components/Illustration";
 import { PublicHoroscopeCard } from "../components/PublicHoroscopeCard";
 import { CREATE_BIODATA_URL, SharedBiodataNextSteps } from "../components/SharedBiodataNextSteps";
+import { SharedMatchCheck } from "../components/SharedMatchCheck";
 import { Link, useParams } from "react-router-dom";
 import { TemplateViewModern } from "../components/TemplateView_Modern";
 import { TemplateViewPremium } from "../components/TemplateView_Premium";
 import { TemplateViewSplit } from "../components/TemplateView_Split";
 import { TemplateViewTraditional } from "../components/TemplateView_Traditional";
 import { fetchPublicShareByToken, type PublicShareError, type PublicShareResponse } from "../services/shareApi";
+import { getMissingBirthDetails } from "../utils/matchCheck";
 import { getHoroscopeAccessLevel } from "../utils/sharePermissions";
 import { formatDisplayDate } from "../utils/formHelpers";
 
@@ -74,6 +76,9 @@ export function PublicBioDataView() {
   const { share, bioData } = result;
   const horoscopeAccess = getHoroscopeAccessLevel(share.permissions);
   const canShowTemplate = share.permissions.viewBasic;
+  const firstName = (bioData.personalDetails?.fullName ?? "").split(" ")[0] ?? "";
+  // A summary-only link hides these details, so there only the server can tell.
+  const showsBirthDetails = horoscopeAccess === "detailed" && share.permissions.viewHoroscopeBirthDetails;
 
   function renderTemplate() {
     const props = {
@@ -125,8 +130,17 @@ export function PublicBioDataView() {
         </div>
       )}
 
-      {canShowTemplate || horoscopeAccess !== "none" ? (
-        <SharedBiodataNextSteps name={(bioData.personalDetails?.fullName ?? "").split(" ")[0] ?? ""} />
+      {token && horoscopeAccess !== "none" ? (
+        <SharedMatchCheck
+          key={token}
+          token={token}
+          name={firstName}
+          missing={
+            showsBirthDetails ? getMissingBirthDetails(bioData.horoscope, bioData.personalDetails?.dob ?? "") : []
+          }
+        />
+      ) : canShowTemplate ? (
+        <SharedBiodataNextSteps name={firstName} />
       ) : null}
     </section>
   );

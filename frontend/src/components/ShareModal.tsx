@@ -20,6 +20,7 @@ import { Modal } from "./Modal";
 import { FormField } from "./FormField";
 import { SharePermissionToggle } from "./SharePermissionToggle";
 import { describeHoroscopeSharing, normalizeSharePermissions } from "../utils/sharePermissions";
+import { describeMatchCheck } from "../utils/matchCheck";
 
 type ShareModalProps = {
   isOpen: boolean;
@@ -75,6 +76,7 @@ export function ShareModal({
   const [createdShare, setCreatedShare] = useState<ShareRecord | null>(null);
   const [copyStatus, setCopyStatus] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const matchCheck = describeMatchCheck(permissions, bioData.horoscope, bioData.personalDetails.dob);
 
   const resolveCreateShareError = (error: unknown) => {
     if (!isConfigured) {
@@ -303,6 +305,7 @@ export function ShareModal({
 
             <p className="share-visibility">{describeWhatReceiverSees(permissions, hasPhotos)}</p>
             {error ? <p className="field-error" role="alert">{error}</p> : null}
+            {matchCheck ? <p className="share-match-note">{matchCheck}</p> : null}
 
             <details className="share-more">
               <summary>More options</summary>
