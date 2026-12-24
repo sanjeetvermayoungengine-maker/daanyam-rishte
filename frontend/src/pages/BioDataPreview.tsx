@@ -32,7 +32,7 @@ const sampleBioData: BioDataState = {
     motherName: "Sunita Sharma",
     fatherOccupation: "Chartered Accountant",
     motherOccupation: "Homemaker",
-    siblings: [{ id: "sample-sibling-1", name: "Aman Sharma", occupation: "Consultant" }],
+    siblings: [{ id: "sample-sibling-1", name: "Aman Sharma", occupation: "Consultant", relation: "brother", maritalStatus: "married" }],
     familyType: "Nuclear",
     location: "Mumbai",
   },
@@ -54,6 +54,9 @@ const sampleBioData: BioDataState = {
       confidence: 0.7,
     },
     gotra: "Bharadwaj",
+    motherGotra: "Kashyap",
+    dadiGotra: "Vashishtha",
+    naniGotra: "Kaushik",
     marsDosha: "no",
     computedKundli: {
       status: "ready",

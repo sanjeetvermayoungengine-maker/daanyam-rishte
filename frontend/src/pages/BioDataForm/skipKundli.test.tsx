@@ -46,13 +46,13 @@ describe("Skip for now", () => {
   it("moves on without a kundli, keeps what was typed and invents nothing", () => {
     renderAt("/biodata/horoscope");
     fireEvent.change(screen.getByLabelText(/Birth Place/), { target: { value: "Nashik" } });
-    fireEvent.change(screen.getByLabelText(/Gotra/), { target: { value: "Kashyap" } });
+    expect(screen.queryByLabelText(/Gotra/i)).toBeNull(); // Asked once, on the Family step.
     fireEvent.click(screen.getByRole("button", { name: "Skip for now" }));
 
     expect(screen.getByText("template step")).toBeTruthy();
     const { horoscope, currentStep } = store.getState().bioData;
     expect(currentStep).toBe(5);
-    expect(horoscope).toMatchObject({ dob: "1996-02-03", birthPlace: "Nashik", gotra: "Kashyap", birthTime: "" });
+    expect(horoscope).toMatchObject({ dob: "1996-02-03", birthPlace: "Nashik", birthTime: "" });
     expect(horoscope.computedKundli.result).toBeNull();
     expect(generateKundliApi).not.toHaveBeenCalled();
   });

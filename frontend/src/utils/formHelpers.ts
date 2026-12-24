@@ -1,5 +1,5 @@
 import { differenceInYears, format, parseISO } from "date-fns";
-import type { BioDataState, BioPhoto } from "../store/bioDataSlice";
+import type { BioDataState, BioPhoto, Sibling } from "../store/bioDataSlice";
 
 export const stepRoutes = [
   "/biodata/personal",
@@ -39,6 +39,18 @@ export function getPrimaryPhoto(state: BioDataState): BioPhoto | undefined {
     state.photos.items.find((photo) => photo.id === state.photos.primaryPhotoId) ??
     state.photos.items[0]
   );
+}
+
+function describeSibling({ name, relation, occupation, maritalStatus }: Sibling) {
+  const married = maritalStatus === "married" ? "married" : maritalStatus === "not_married" ? "not married" : "";
+  const text = [name, relation, occupation, married].filter(Boolean).join(", ");
+  // A name is shown as typed; without one the line starts with "Sister" or "Married".
+  return name ? text : text.charAt(0).toUpperCase() + text.slice(1);
+}
+
+/** "Aman, brother, Consultant, married · Sister, married". Empty when nothing is filled in. */
+export function describeSiblings(siblings: Sibling[]) {
+  return siblings.map(describeSibling).filter(Boolean).join(" · ");
 }
 
 export function getPublicShareUrl(token: string) {

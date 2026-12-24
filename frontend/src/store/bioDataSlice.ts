@@ -43,6 +43,9 @@ export interface Sibling {
   id: string;
   name: string;
   occupation: string;
+  /** Empty or missing until the family picks one; we never assume either. */
+  relation?: "" | "brother" | "sister";
+  maritalStatus?: "" | "married" | "not_married";
 }
 
 export interface FamilyDetails {
@@ -83,6 +86,13 @@ export interface HoroscopeDetails {
   birthTimezone: string;
   birthLocation: ResolvedBirthPlace | null;
   gotra: string;
+  /**
+   * By birth. Kept here and not in family, so they follow the horoscope setting
+   * on a shared link. Missing on links shared before we asked for them.
+   */
+  motherGotra?: string;
+  dadiGotra?: string;
+  naniGotra?: string;
   marsDosha: MarsDosha;
   computedKundli: {
     status: KundliComputationStatus;
@@ -168,6 +178,9 @@ const defaultHoroscope: HoroscopeDetails = {
   birthTimezone: "Asia/Kolkata",
   birthLocation: null,
   gotra: "",
+  motherGotra: "",
+  dadiGotra: "",
+  naniGotra: "",
   marsDosha: "",
   computedKundli: {
     status: "idle",

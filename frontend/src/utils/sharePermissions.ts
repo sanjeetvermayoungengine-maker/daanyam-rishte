@@ -93,6 +93,15 @@ export function getHoroscopeSectionTitle(horoscope: HoroscopeDetails, accessLeve
   return accessLevel === "detailed" ? "Detailed Kundli" : "Horoscope Summary";
 }
 
+function listGotraFields(horoscope: HoroscopeDetails) {
+  return [
+    { label: "Gotra", value: horoscope.gotra },
+    { label: "Mother's Gotra", value: horoscope.motherGotra ?? "" },
+    { label: "Dadi's Gotra", value: horoscope.dadiGotra ?? "" },
+    { label: "Nani's Gotra", value: horoscope.naniGotra ?? "" },
+  ];
+}
+
 export function getHoroscopeFieldsForAccess(
   horoscope: HoroscopeDetails,
   accessLevel: HoroscopeAccessLevel
@@ -105,7 +114,7 @@ export function getHoroscopeFieldsForAccess(
     return [
       { label: "Rashi", value: getHoroscopeField(horoscope, "rashi") },
       { label: "Nakshatra", value: getHoroscopeField(horoscope, "nakshatra") },
-      { label: "Gotra", value: horoscope.gotra },
+      ...listGotraFields(horoscope),
       { label: "Mars Dosha", value: horoscope.marsDosha },
       { label: "Dasha", value: getHoroscopeField(horoscope, "dashaSummary") },
       { label: "Birth Time", value: horoscope.birthTime },
@@ -118,7 +127,7 @@ export function getHoroscopeFieldsForAccess(
     { label: "Nakshatra", value: getHoroscopeField(horoscope, "nakshatra") },
     { label: "Lagna", value: getHoroscopeField(horoscope, "lagna") },
     { label: "Pada", value: getHoroscopeField(horoscope, "pada") },
-    { label: "Gotra", value: horoscope.gotra },
+    ...listGotraFields(horoscope),
     { label: "Mars Dosha", value: horoscope.marsDosha },
     { label: "Birth Time", value: horoscope.birthTime },
     { label: "Birth Place", value: getBirthPlaceLabel(horoscope) },

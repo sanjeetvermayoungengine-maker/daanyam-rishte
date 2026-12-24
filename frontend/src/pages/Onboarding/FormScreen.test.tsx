@@ -7,7 +7,6 @@ import { store } from "../../store";
 import { resetBioData, updateHoroscope } from "../../store/bioDataSlice";
 import { Step1PersonalDetails } from "../BioDataForm/Step1_PersonalDetails";
 import { Step3Family } from "../BioDataForm/Step3_Family";
-import { Step4Horoscope } from "../BioDataForm/Step4_Horoscope";
 import { FormScreen } from "./FormScreen";
 
 beforeEach(() => {
@@ -58,8 +57,7 @@ describe("sign-up form", () => {
     expect(valueOf(family, "location")).toBe("Nashik");
     expect(valueOf(family, "fatherName")).toBe("Ravi Testwala");
     expect(valueOf(family, "motherName")).toBe("Meena Testwala");
-
-    expect(valueOf(show(<Step4Horoscope />), "gotra")).toBe("Kashyap");
+    expect(valueOf(family, "gotra")).toBe("Kashyap");
   });
 
   it("keeps answers already in the biodata when they are not changed", () => {

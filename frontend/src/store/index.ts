@@ -1,9 +1,10 @@
 import { configureStore } from "@reduxjs/toolkit";
 import { bioDataReducer, defaultBioDataState, type BioDataState } from "./bioDataSlice";
 import { draftStorageKey, saveDraft } from "./draftStorage";
-import { defaultOnboardingState, onboardingReducer, type Language } from "./onboardingSlice";
+import { defaultOnboardingState, onboardingReducer, type Language, type Role } from "./onboardingSlice";
 
 const languageKey = "rishte:language";
+const roleKey = "rishte:role";
 
 /** Kept so the WhatsApp message still uses the family's language after a reload. */
 function loadLanguage(): Language | null {
@@ -12,6 +13,16 @@ function loadLanguage(): Language | null {
     return value === "english" || value === "hindi" || value === "tamil" ? value : null;
   } catch {
     return null; // No window (prerender) or storage blocked.
+  }
+}
+
+/** Kept so the form still says "your child's" after a reload. */
+function loadRole(): Role | null {
+  try {
+    const value = window.localStorage.getItem(roleKey);
+    return value === "self" || value === "parent" ? value : null;
+  } catch {
+    return null;
   }
 }
 
@@ -80,13 +91,14 @@ export const store = configureStore({
   },
   preloadedState: {
     bioData: loadBioDataState(),
-    onboarding: { ...defaultOnboardingState, language: loadLanguage() }
+    onboarding: { ...defaultOnboardingState, language: loadLanguage(), role: loadRole() }
   }
 });
 
 if (typeof window !== "undefined") {
   let savedBioData = store.getState().bioData;
   let savedLanguage = store.getState().onboarding.language;
+  let savedRole = store.getState().onboarding.role;
 
   // Nothing in here may throw: an error in a store listener surfaces in
   // whichever click caused the change, and that used to stop the Next button.
@@ -104,6 +116,15 @@ if (typeof window !== "undefined") {
         window.localStorage.setItem(languageKey, onboarding.language);
       } catch {
         // Only the WhatsApp message language is lost, and only after a reload.
+      }
+    }
+
+    if (onboarding.role && onboarding.role !== savedRole) {
+      savedRole = onboarding.role;
+      try {
+        window.localStorage.setItem(roleKey, onboarding.role);
+      } catch {
+        // The form falls back to labels that fit either case.
       }
     }
   });

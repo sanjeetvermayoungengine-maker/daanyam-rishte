@@ -1,5 +1,5 @@
 import type { BioDataState } from "../store/bioDataSlice";
-import { formatDisplayDate, getAgeFromDob, getPrimaryPhoto } from "../utils/formHelpers";
+import { describeSiblings, formatDisplayDate, getAgeFromDob, getPrimaryPhoto } from "../utils/formHelpers";
 import { getHoroscopeFieldsForAccess, getHoroscopeSectionTitle, type HoroscopeAccessLevel } from "../utils/sharePermissions";
 
 type TemplateViewProps = {
@@ -101,7 +101,7 @@ export function TemplateViewSplit({
 }: TemplateViewProps) {
   const primaryPhoto = getPrimaryPhoto(bioData);
   const age = getAgeFromDob(bioData.personalDetails.dob);
-  const siblings = bioData.family.siblings.filter((s) => s.name || s.occupation);
+  const siblings = describeSiblings(bioData.family.siblings);
   const horoscopeFields = getHoroscopeFieldsForAccess(bioData.horoscope, horoscopeAccess);
 
   return (
@@ -292,14 +292,7 @@ export function TemplateViewSplit({
                 .join(" · ")
             }
           />
-          {siblings.length > 0 && (
-            <Field
-              label="Siblings"
-              value={siblings
-                .map((s) => [s.name, s.occupation].filter(Boolean).join(", "))
-                .join(" · ")}
-            />
-          )}
+          {siblings ? <Field label="Siblings" value={siblings} /> : null}
         </div>
 
         {/* Horoscope */}
