@@ -270,12 +270,6 @@ export function Step4Horoscope() {
             helperText="Leave this as it is for a birth in India."
             onChange={(value) => updateField("birthTimezone", value)}
           />
-          <FormField
-            label="Gotra"
-            name="gotra"
-            value={horoscope.gotra}
-            onChange={(value) => updateField("gotra", value)}
-          />
         </div>
 
         <section className="birthplace-lookup" aria-live="polite">

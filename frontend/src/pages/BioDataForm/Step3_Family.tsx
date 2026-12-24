@@ -2,6 +2,7 @@ import { FormEvent, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { FamilyMemberField } from "../../components/FamilyMemberField";
 import { FormField } from "../../components/FormField";
+import { GotraFields } from "../../components/GotraFields";
 import { StepIndicator } from "../../components/StepIndicator";
 import {
   addSibling,
@@ -45,7 +46,7 @@ export function Step3Family() {
         <div className="section-heading">
           <p className="eyebrow">Family</p>
           <h1>Family background</h1>
-          <p className="muted-text">Add parents, siblings, and home location.</p>
+          <p className="muted-text">Add parents, gotras, siblings, and home location.</p>
         </div>
 
         <div className="form-grid form-grid--two">
@@ -96,6 +97,8 @@ export function Step3Family() {
             onChange={(value) => updateField("location", value)}
           />
         </div>
+
+        <GotraFields />
 
         <div className="subsection-header">
           <h2>Siblings</h2>

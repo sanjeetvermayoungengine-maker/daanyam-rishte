@@ -16,12 +16,17 @@ export function getWhatsAppUrl(message: string): string {
   return `https://wa.me/?text=${encodeURIComponent(message)}`;
 }
 
+function describeGotras(horoscope: HoroscopeDetails): string {
+  if (horoscope.motherGotra || horoscope.dadiGotra || horoscope.naniGotra) return "family gotras";
+  return horoscope.gotra ? "gotra" : "";
+}
+
 /** What there is to share when no kundli was made: only what the family typed. */
 function listTypedHoroscope(horoscope: HoroscopeDetails, withBirthDetails: boolean): string[] {
   return [
     withBirthDetails && horoscope.birthTime ? "birth time" : "",
     withBirthDetails && getBirthPlaceLabel(horoscope) ? "birth place" : "",
-    horoscope.gotra ? "gotra" : "",
+    describeGotras(horoscope),
     horoscope.marsDosha ? "Mars dosha" : "",
   ].filter(Boolean);
 }
@@ -55,6 +60,12 @@ export function describeWhatReceiverSees(
     shown.push(extras.length ? `horoscope summary with ${extras.join(" and ")}` : "horoscope summary");
   } else {
     hidden.push("horoscope");
+  }
+
+  // The list above already names the gotras when there is no kundli.
+  if (horoscope && getComputedKundli(horoscope) && permissions.viewHoroscopeSummary) {
+    const gotras = describeGotras(horoscope);
+    if (gotras) shown.push(gotras);
   }
   (permissions.viewContact ? shown : hidden).push("phone and email");
 
