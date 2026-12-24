@@ -95,3 +95,22 @@ export function findClearBirthPlaceMatch(
 
   return matches.find((match) => tokenizeDisplayName(match.displayName).includes(normalizedQuery)) ?? null;
 }
+
+/**
+ * Drops birthplace matches that would look identical in the picker (same
+ * name, region and state), keeping the first, highest-ranked one. The
+ * geocoder can return the same city twice from different sources.
+ */
+export function dedupeBirthPlaceMatches<T extends ResolvedBirthPlace>(matches: T[]): T[] {
+  const seen = new Set<string>();
+  return matches.filter((match) => {
+    const key = [match.displayName, match.region ?? "", match.state ?? "", match.country]
+      .map((part) => part.trim().toLowerCase())
+      .join("|");
+    if (seen.has(key)) {
+      return false;
+    }
+    seen.add(key);
+    return true;
+  });
+}

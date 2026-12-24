@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { findClearBirthPlaceMatch, tryResolveSharedLocation } from "./locationInput";
+import { dedupeBirthPlaceMatches, findClearBirthPlaceMatch, tryResolveSharedLocation } from "./locationInput";
 
 describe("locationInput", () => {
   it("extracts coordinates from a Google Maps style share link", () => {
@@ -47,5 +47,27 @@ describe("locationInput", () => {
     ]);
 
     expect(result?.displayName).toBe("New Delhi, Delhi, India");
+  });
+});
+
+describe("dedupeBirthPlaceMatches", () => {
+  it("keeps the first of two matches that would look identical in the picker", () => {
+    const delhi = {
+      displayName: "New Delhi, Delhi, India",
+      latitude: 28.6139,
+      longitude: 77.209,
+      country: "India",
+      region: null,
+      state: "Delhi",
+      confidence: null
+    };
+    const result = dedupeBirthPlaceMatches([
+      delhi,
+      { ...delhi, latitude: 28.61, longitude: 77.2 },
+      { ...delhi, displayName: "Delhi Cantonment, Delhi, India" }
+    ]);
+
+    expect(result).toHaveLength(2);
+    expect(result[0]).toBe(delhi);
   });
 });
