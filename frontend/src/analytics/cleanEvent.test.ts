@@ -56,6 +56,19 @@ describe("cleanEvent", () => {
     expect(out?.properties).toEqual({ $geoip_disable: true, $host: HOST, template: "modern", has_photo: true });
   });
 
+  it("strips birth details and results from the match events", () => {
+    for (const name of ["rishte_match_submitted", "rishte_match_result_viewed"]) {
+      const out = cleanEvent(event({
+        placement: "shared_biodata", date: "1996-02-23", time: "18:52", latitude: 24.75, birth: { place: "Example" },
+        total: 26.5, nadiDosha: true, manglik: "one", verdict: "A good match", $current_url: `${ORIGIN}/share/${TOKEN}`,
+      }, name), HOST);
+      expect(out?.properties).toEqual({
+        $geoip_disable: true, $host: HOST, placement: "shared_biodata",
+        $current_url: `${ORIGIN}/share/:token`, $pathname: "/share/:token",
+      });
+    }
+  });
+
   it("drops events that are not on the list", () => {
     for (const name of ["$autocapture", "$exception", "$snapshot", "$identify", "$pageleave", "$web_vitals"]) {
       expect(cleanEvent(event({}, name), HOST)).toBeNull();
