@@ -92,7 +92,7 @@ export function PrivacyPage() {
 
       <Section title="Cookies and browser storage">
         <p>
-          We do not use advertising, analytics or third-party tracking cookies. Your browser stores your sign-in session and your biodata draft, so you stay signed in and don't lose your work. Until you close the tab, it also keeps the campaign that first brought you here and, during Google sign-in, a short marker that sign-in has started. We use those last two items only for the statistics above.
+          We do not use advertising, analytics or third-party tracking cookies. Your browser stores your sign-in session, your biodata draft and your chosen language, so you stay signed in and don't lose your work. During Google sign-in it also keeps your language, role and dharm choices in the open tab, so you return to the same step; they are removed when you return. Until you close the tab, it also keeps the campaign that first brought you here and, during Google sign-in, a short marker that sign-in has started. We use the campaign and the marker only for the statistics above.
         </p>
       </Section>
 

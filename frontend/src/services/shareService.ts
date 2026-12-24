@@ -119,7 +119,7 @@ const sharePresetMetadata: Record<ShareType, Omit<SharePresetDefinition, "shareT
   }
 };
 
-export const defaultShareType: ShareType = "prospect";
+export const defaultShareType: ShareType = "family";
 
 export const defaultSharePermissions: SharePermissions = normalizeSharePermissions(sharePresetMap[defaultShareType]);
 

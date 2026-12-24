@@ -1,4 +1,5 @@
 import { createSlice, type PayloadAction } from "@reduxjs/toolkit";
+import type { GoogleReturn } from "../auth/googleReturn";
 
 export type Language = "english" | "hindi" | "tamil";
 export type Role = "self" | "parent";
@@ -13,9 +14,11 @@ export interface OnboardingState {
   isAuthenticated: boolean;
   currentStep: OnboardingStep;
   completed: boolean;
+  /** Set when this page load is a return from Google sign-in. */
+  googleReturn: GoogleReturn["result"] | null;
 }
 
-const defaultOnboardingState: OnboardingState = {
+export const defaultOnboardingState: OnboardingState = {
   language: null,
   role: null,
   dharm: null,
@@ -23,6 +26,7 @@ const defaultOnboardingState: OnboardingState = {
   isAuthenticated: false,
   currentStep: "language",
   completed: false,
+  googleReturn: null,
 };
 
 const onboardingSlice = createSlice({
@@ -50,6 +54,12 @@ const onboardingSlice = createSlice({
     setCompleted(state, action: PayloadAction<boolean>) {
       state.completed = action.payload;
     },
+    resumeAfterGoogle(state, action: PayloadAction<GoogleReturn>) {
+      const { result, ...choices } = action.payload;
+      Object.assign(state, choices);
+      state.googleReturn = result;
+      state.currentStep = "auth";
+    },
     resetOnboarding() {
       return defaultOnboardingState;
     },
@@ -64,6 +74,7 @@ export const {
   setAuthenticated,
   setCurrentStep,
   setCompleted,
+  resumeAfterGoogle,
   resetOnboarding,
 } = onboardingSlice.actions;
 

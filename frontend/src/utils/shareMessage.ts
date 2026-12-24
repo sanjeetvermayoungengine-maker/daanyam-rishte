@@ -1,0 +1,42 @@
+import type { SharePermissions } from "../store/bioDataSlice";
+import type { Language } from "../store/onboardingSlice";
+import { normalizeSharePermissions } from "./sharePermissions";
+
+/** Holds only the link: no name, birth details, caste, income or contact details. */
+export function buildShareMessage(link: string, language: Language | null): string {
+  if (language === "hindi") {
+    return `नमस्ते,\n\nहम आपके परिवार के साथ विवाह के लिए एक बायोडाटा साझा कर रहे हैं। आप इसे यहाँ देख सकते हैं:\n${link}\n\nयह एक निजी लिंक है। आपके उत्तर की प्रतीक्षा रहेगी।`;
+  }
+  return `Namaste,\n\nWe are sharing a marriage biodata with your family. You can see it here:\n${link}\n\nThis is a private link. We look forward to hearing from you.`;
+}
+
+/** Opens WhatsApp with the message ready; the sender then picks the chat. */
+export function getWhatsAppUrl(message: string): string {
+  return `https://wa.me/?text=${encodeURIComponent(message)}`;
+}
+
+/** One line saying what the receiver will see. Pass hasPhotos when it is known. */
+export function describeWhatReceiverSees(input: Partial<SharePermissions>, hasPhotos = true): string {
+  const permissions = normalizeSharePermissions(input);
+  const shown: string[] = [];
+  const hidden: string[] = [];
+
+  (permissions.viewBasic ? shown : hidden).push("personal and family details, with date of birth and income");
+  if (hasPhotos) (permissions.viewPhotos ? shown : hidden).push("photos");
+
+  if (permissions.viewDetailedKundli) {
+    shown.push("full kundli with birth time and place");
+  } else if (permissions.viewHoroscopeSummary) {
+    const extras = [
+      permissions.viewHoroscopeBirthDetails ? "birth time and place" : "",
+      permissions.viewHoroscopeDasha ? "dasha" : "",
+    ].filter(Boolean);
+    shown.push(extras.length ? `horoscope summary with ${extras.join(" and ")}` : "horoscope summary");
+  } else {
+    hidden.push("horoscope");
+  }
+  (permissions.viewContact ? shown : hidden).push("phone and email");
+
+  const seen = `They will see: ${shown.length ? shown.join("; ") : "nothing yet"}.`;
+  return hidden.length ? `${seen} Hidden: ${hidden.join("; ")}.` : seen;
+}
