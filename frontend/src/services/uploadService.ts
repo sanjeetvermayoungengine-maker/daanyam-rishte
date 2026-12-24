@@ -41,7 +41,10 @@ function scaleDimensions(width: number, height: number, maxDimension: number) {
   };
 }
 
-/** Draws a decoded photo as a JPEG at the size we store and share. Null when the browser has no canvas. */
+/**
+ * Draws a decoded photo as a JPEG at the size we store and share. Null when it
+ * fails, so callers never swap a real photo for an empty one.
+ */
 function encodePhotoAsJpeg(image: HTMLImageElement): string | null {
   const { width, height } = scaleDimensions(image.naturalWidth, image.naturalHeight, SHARE_PHOTO_MAX_DIMENSION);
   const canvas = document.createElement("canvas");
@@ -58,7 +61,9 @@ function encodePhotoAsJpeg(image: HTMLImageElement): string | null {
   context.fillRect(0, 0, width, height);
   context.drawImage(image, 0, 0, width, height);
 
-  return canvas.toDataURL("image/jpeg", SHARE_PHOTO_JPEG_QUALITY);
+  // Short of memory, a browser returns "data:," here instead of throwing.
+  const dataUrl = canvas.toDataURL("image/jpeg", SHARE_PHOTO_JPEG_QUALITY);
+  return dataUrl.startsWith("data:image/jpeg") ? dataUrl : null;
 }
 
 export function reencodePhotoFile(file: File): Promise<string> {

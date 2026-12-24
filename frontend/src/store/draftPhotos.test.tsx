@@ -5,7 +5,7 @@ import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { StorageFullNotice } from "../components/StorageFullNotice";
 import { Step2Photos } from "../pages/BioDataForm/Step2_Photos";
-import { shrinkStoredPhotoDataUrl } from "../services/uploadService";
+import { shrinkPhotoDataUrlForShare, shrinkStoredPhotoDataUrl } from "../services/uploadService";
 import { store } from "./index";
 import { addPhoto, removePhoto, resetBioData, updatePersonalDetails, type BioPhoto } from "./bioDataSlice";
 import { draftStorageKey } from "./draftStorage";
@@ -102,6 +102,33 @@ describe("photos in the saved draft", () => {
     });
     expect(() => store.dispatch(updatePersonalDetails({ fullName: "Asha" }))).not.toThrow();
     expect(screen.queryByText(fullMessage)).toBeNull();
+  });
+});
+
+describe("when the browser cannot encode a photo", () => {
+  beforeEach(() => {
+    vi.spyOn(HTMLCanvasElement.prototype, "toDataURL").mockReturnValue("data:,");
+  });
+
+  it("keeps the photos of an old draft as they are, saved and shared", async () => {
+    const jpeg = "data:image/jpeg;base64,OLD";
+    const png = "data:image/png;base64,OLD";
+    store.dispatch(addPhoto(photo("a", jpeg)));
+    store.dispatch(addPhoto(photo("b", png)));
+
+    await shrinkDraftPhotos();
+
+    expect(savedDraft().photos.items.map((item: BioPhoto) => item.url)).toEqual([jpeg, png]);
+    expect(await shrinkPhotoDataUrlForShare(jpeg)).toBe(jpeg);
+  });
+
+  it("shows an error for a new upload and adds nothing", async () => {
+    const page = openPhotosStep();
+    const files = [new File(["x"], "p.jpg", { type: "image/jpeg" })];
+    fireEvent.change(page.querySelector('input[type="file"]')!, { target: { files } });
+
+    expect(await screen.findByText("Could not read this photo. Try a different file.")).toBeTruthy();
+    expect(store.getState().bioData.photos.items).toHaveLength(0);
   });
 });
 
