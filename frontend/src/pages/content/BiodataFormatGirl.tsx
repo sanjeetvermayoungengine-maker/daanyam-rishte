@@ -37,6 +37,7 @@ export function BiodataFormatGirl() {
     <>
       <SEOHead route={route} jsonLd={[faqPageJsonLd(FAQS)]} />
       <ContentLayout
+        picture="height"
         heading="Biodata Format for Marriage for Girl"
         subheading="A complete sample biodata format for brides — sections, sample text, photo guidance, and a free template you can use in 5 minutes."
         breadcrumbs={[

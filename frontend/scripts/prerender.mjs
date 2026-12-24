@@ -118,11 +118,6 @@ function applyMeta(html, route) {
  * Uses dynamic import of React + ReactDOMServer from node_modules.
  */
 async function renderRouteHTML(route) {
-  // Skip prerendering the homepage body — it's the existing SPA landing page
-  // with interactive bits (audience switcher, scroll triggers). Leave it to
-  // client render; we still get the meta tags injected from the meta block.
-  if (route.path === "/") return "";
-
   // Import compiled content pages registry
   const { renderContentRoute } = await loadContentRenderer();
   try {

@@ -7,15 +7,13 @@ import {
   BackButton,
   Heading,
   SubLine,
-  Eyebrow,
-  Ornament,
 } from "./OnboardingComponents";
 import { getStrings } from "./strings";
 
 const DHARMS: Record<string, { color: string; symbol: string }> = {
-  hindu: { color: "#C9A030", symbol: "ॐ" },
-  jain: { color: "#2A6B60", symbol: "卐" },
-  sikh: { color: "#7A1418", symbol: "ੴ" },
+  hindu: { color: "var(--gold-600)", symbol: "ॐ" },
+  jain: { color: "var(--color-secondary)", symbol: "卐" },
+  sikh: { color: "var(--color-primary)", symbol: "ੴ" },
 };
 
 export function FormScreen() {
@@ -99,25 +97,15 @@ export function FormScreen() {
           <button
             key={s}
             onClick={() => setActiveSection(s)}
-            className={`flex-shrink-0 rounded-none border-0 px-4 py-2.5 text-xs font-black uppercase tracking-widest transition-all ${
-              activeSection === s
-                ? "bg-slate-900 text-amber-50"
-                : "bg-transparent text-slate-500"
-            }`}
+            className={activeSection === s ? "section-tab section-tab--active" : "section-tab"}
           >
-            <span className="font-cormorant italic text-amber-600 mr-2">
-              {s === "personal" ? "I." : s === "family" ? "II." : "III."}
-            </span>
             {s === "personal" ? t.section_personal : s === "family" ? t.section_family : t.section_lineage}
           </button>
         ))}
       </div>
 
       <div
-        className="border border-slate-200 bg-amber-50 p-8 mb-6"
-        style={{
-          borderTop: `3px solid linear-gradient(90deg, #B8860B 0%, #7A1418 50%, #B8860B 100%)`,
-        }}
+        className="mb-6 rounded-2xl border border-slate-200 bg-white p-8"
       >
         {activeSection === "personal" && (
           <div className="space-y-7">
@@ -217,11 +205,7 @@ export function FormScreen() {
       <button
         disabled={!canSave}
         onClick={handleNext}
-        className={`w-full rounded-none border-0 px-6 py-4 font-dm text-sm font-black uppercase tracking-[0.18em] transition-all duration-180 ${
-          canSave
-            ? "cursor-pointer bg-slate-900 text-amber-50 hover:bg-red-900"
-            : "cursor-not-allowed bg-slate-900 text-amber-50 opacity-32"
-        }`}
+        className="button button--primary w-full"
       >
         {t.finish}
       </button>

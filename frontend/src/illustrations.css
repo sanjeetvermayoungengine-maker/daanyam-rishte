@@ -1,0 +1,201 @@
+/* Pictures and the screens built around them. Rules: docs/design/README.md.
+   The grain edge is part of each file, so a picture never gets a box, border,
+   radius or shadow. */
+
+.illustration {
+  display: block;
+  height: auto;
+  max-width: 100%;
+  width: 100%;
+}
+
+/* ── Homepage ── */
+.home-hero-picture {
+  padding-bottom: 56px;
+  position: relative;
+  width: min(100%, 460px, calc((100vh - 170px) * 0.8));
+}
+
+/* Over the rug and the table leg, clear of every face and the dog. */
+.home-hero-picture .lp-biodata-card {
+  bottom: 0;
+  position: absolute;
+  right: 2%;
+  width: 47%;
+}
+
+.home-families {
+  display: grid;
+  gap: 12px;
+  justify-items: center;
+  margin-top: 64px;
+  text-align: center;
+}
+
+.home-families .illustration {
+  max-width: 640px;
+}
+
+.home-families p {
+  color: var(--color-text);
+  font-family: var(--font-display);
+  font-size: clamp(1.35rem, 3vw, 1.75rem);
+  line-height: 1.3;
+  margin: 0;
+  max-width: 30ch;
+}
+
+/* ── Sign-up choices ── */
+button.choice {
+  background: var(--color-surface);
+  border: 1.5px solid var(--ink-200);
+  border-radius: var(--radius-lg);
+  color: var(--color-text);
+  cursor: pointer;
+  position: relative;
+  transition: border-color 140ms ease, box-shadow 140ms ease;
+}
+
+button.choice:hover {
+  border-color: var(--color-accent);
+}
+
+button.choice--selected,
+button.choice--selected:hover {
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 1.5px var(--color-primary);
+}
+
+.choice__tick {
+  align-items: center;
+  background: var(--color-primary);
+  border-radius: 50%;
+  color: #fff;
+  display: flex;
+  height: 24px;
+  justify-content: center;
+  position: absolute;
+  right: 8px;
+  top: 8px;
+  width: 24px;
+}
+
+.role-choices {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.role-choices .choice {
+  align-content: start;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  padding: 8px 10px 14px;
+  text-align: center;
+}
+
+.role-choices .choice > * {
+  min-width: 0;
+}
+
+/* Tamil words are long, so let them shrink a little and wrap. */
+.role-choices h3 {
+  font-size: clamp(1.1rem, 5vw, 1.5rem);
+  overflow-wrap: anywhere;
+}
+
+.role-choices p {
+  overflow-wrap: anywhere;
+}
+
+.role-choices .illustration {
+  margin: 0 auto;
+  max-width: 200px;
+}
+
+/* On the corner of the card, clear of the faces. */
+.role-choices .choice__tick {
+  right: -8px;
+  top: -8px;
+}
+
+button.section-tab {
+  background: transparent;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  color: var(--color-muted);
+  flex-shrink: 0;
+  font-size: var(--text-sm);
+  font-weight: 700;
+  min-height: 44px;
+  padding: 8px 12px;
+}
+
+button.section-tab--active {
+  border-bottom-color: var(--color-primary);
+  color: var(--color-primary);
+}
+
+/* ── Birth details ── */
+.birth-time-help {
+  align-items: center;
+  display: grid;
+  gap: 8px 24px;
+  grid-template-columns: minmax(0, 300px) minmax(0, 1fr);
+  margin: 16px 0 24px;
+}
+
+.birth-time-help p {
+  line-height: 1.6;
+  margin: 0;
+}
+
+/* ── Shared biodata page ── */
+.next-steps-picture {
+  align-items: center;
+  display: grid;
+  gap: 16px 32px;
+  grid-template-columns: minmax(0, 380px) minmax(0, 1fr);
+}
+
+.link-ended {
+  display: grid;
+  gap: 12px;
+  justify-items: center;
+}
+
+.link-ended .illustration {
+  max-width: 420px;
+}
+
+.link-ended p {
+  margin: 0;
+}
+
+/* ── Guide pages ── */
+.content-picture {
+  margin: 0 auto 28px;
+  max-width: 560px;
+}
+
+@media (max-width: 900px) {
+  .home-hero-picture {
+    width: min(100%, 440px);
+  }
+}
+
+@media (max-width: 720px) {
+  .birth-time-help,
+  .next-steps-picture {
+    grid-template-columns: 1fr;
+  }
+
+  .birth-time-help .illustration {
+    margin: 0 auto;
+    max-width: 300px;
+  }
+
+  .home-families {
+    margin-top: 40px;
+  }
+}

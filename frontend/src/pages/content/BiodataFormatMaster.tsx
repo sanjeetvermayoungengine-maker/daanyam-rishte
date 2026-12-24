@@ -42,6 +42,7 @@ export function BiodataFormatMaster() {
     <>
       <SEOHead route={route} jsonLd={[faqPageJsonLd(FAQS)]} />
       <ContentLayout
+        picture="height"
         heading="Marriage Biodata Format — The Complete Guide"
         subheading="A modern, family-friendly biodata format with sample text, templates, and the privacy controls Indian families actually need."
         breadcrumbs={[{ label: "Biodata Format" }]}

@@ -1,5 +1,5 @@
 import type { HoroscopeDetails, SharePermissions, ShareRecord } from "../store/bioDataSlice";
-import { getBirthPlaceLabel, getHoroscopeField } from "./horoscope";
+import { getBirthPlaceLabel, getComputedKundli, getHoroscopeField } from "./horoscope";
 
 export type HoroscopeAccessLevel = "none" | "summary" | "detailed";
 
@@ -82,6 +82,15 @@ export function describeHoroscopeSharing(permissions: Partial<SharePermissions> 
   }
 
   return extras.length ? `Summary + ${extras.join(" + ")}` : "Summary only";
+}
+
+/** A family can share without a kundli, so only call it one when it is there. */
+export function getHoroscopeSectionTitle(horoscope: HoroscopeDetails, accessLevel: HoroscopeAccessLevel) {
+  if (!getComputedKundli(horoscope)) {
+    return "Horoscope";
+  }
+
+  return accessLevel === "detailed" ? "Detailed Kundli" : "Horoscope Summary";
 }
 
 export function getHoroscopeFieldsForAccess(

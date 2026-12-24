@@ -37,6 +37,7 @@ export function KundliMilan() {
     <>
       <SEOHead route={route} jsonLd={[faqPageJsonLd(FAQS)]} />
       <ContentLayout
+        picture="kundli-milan"
         heading="Kundli Milan for Marriage — The Complete Guide"
         subheading="What kundli milan is, how the 36 gunas of Ashtakoot work, what scores mean, and how to check compatibility — explained simply."
         breadcrumbs={[{ label: "Kundli Milan" }]}

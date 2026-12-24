@@ -37,6 +37,7 @@ export function KundliMilanManglik() {
     <>
       <SEOHead route={route} jsonLd={[faqPageJsonLd(FAQS)]} />
       <ContentLayout
+        picture="kundli-milan"
         heading="Manglik Dosha in Marriage — Effects, Types &amp; Remedies"
         subheading="A clear, balanced guide to Manglik dosha — what it actually is, when it matters, when it's cancelled, and what remedies traditional astrology offers."
         breadcrumbs={[

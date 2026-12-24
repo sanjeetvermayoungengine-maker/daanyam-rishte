@@ -32,6 +32,7 @@ export function BiodataFormatGujarati() {
     <>
       <SEOHead route={route} jsonLd={[faqPageJsonLd(FAQS)]} />
       <ContentLayout
+        picture="height"
         heading="Gujarati Biodata for Marriage — ગુજરાતી લગ્ન બાયોડેટા"
         subheading="A complete Gujarati biodata sample with gnati, kuldevi, native place, and the cultural details Gujarati families actually look for."
         breadcrumbs={[

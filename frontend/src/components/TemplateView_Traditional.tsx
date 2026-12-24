@@ -1,6 +1,6 @@
 import type { BioDataState } from "../store/bioDataSlice";
 import { formatDisplayDate, getAgeFromDob, getPrimaryPhoto } from "../utils/formHelpers";
-import { getHoroscopeFieldsForAccess, type HoroscopeAccessLevel } from "../utils/sharePermissions";
+import { getHoroscopeFieldsForAccess, getHoroscopeSectionTitle, type HoroscopeAccessLevel } from "../utils/sharePermissions";
 
 type TemplateViewProps = {
   bioData: BioDataState;
@@ -322,7 +322,7 @@ export function TemplateViewTraditional({
         <>
           <GoldDivider />
           <div style={{ marginTop: 4, marginBottom: 12, fontSize: 9, fontWeight: 900, letterSpacing: "0.14em", textTransform: "uppercase", color: "#b42318" }}>
-            {horoscopeAccess === "detailed" ? "Detailed Kundli" : "Horoscope Summary"}
+            {getHoroscopeSectionTitle(bioData.horoscope, horoscopeAccess)}
           </div>
           <div
             style={{

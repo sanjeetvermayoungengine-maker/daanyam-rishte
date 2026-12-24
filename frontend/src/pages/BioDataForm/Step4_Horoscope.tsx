@@ -1,6 +1,7 @@
 import { FormEvent, useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { FormField } from "../../components/FormField";
+import { Illustration } from "../../components/Illustration";
 import { StepIndicator } from "../../components/StepIndicator";
 import { searchBirthPlacesApi } from "../../services/geocodingApi";
 import { generateKundliApi } from "../../services/kundliApi";
@@ -52,7 +53,7 @@ export function Step4Horoscope() {
     setLocationCandidates([]);
     setLocationStatusMessage(
       sharedLocation
-        ? "Coordinates captured from the shared map link. You can still switch to a searched place if needed."
+        ? "We found the place from your map link. You can still search for another place."
         : ""
     );
     setLocationSearchError("");
@@ -70,7 +71,7 @@ export function Step4Horoscope() {
     }));
     setComputeMessage("");
     setLocationSearchError("");
-    setLocationStatusMessage("Birthplace locked with exact coordinates for kundli generation.");
+    setLocationStatusMessage("Birth place saved.");
   };
 
   useEffect(() => {
@@ -112,30 +113,18 @@ export function Step4Horoscope() {
           setLocationCandidates(matches.length > 1 ? matches : []);
         } else {
           setLocationCandidates(matches);
-          setLocationStatusMessage(matches.length > 0 ? "Choose the closest birthplace match." : "");
+          setLocationStatusMessage(matches.length > 0 ? "Choose the closest place from this list." : "");
 
           if (matches.length === 0) {
             setLocationSearchError("We couldn't find that place yet. Try a broader city, district, landmark, or hospital name.");
           }
         }
-      } catch (error) {
+      } catch {
         if (cancelled) {
           return;
         }
 
-        if (typeof error === "object" && error && "response" in error) {
-          const response = (error as { response?: { data?: unknown } }).response;
-          const data = response?.data;
-
-          if (typeof data === "object" && data && "error" in data && typeof data.error === "string") {
-            setLocationSearchError(data.error);
-          } else {
-            setLocationSearchError("We could not search birthplaces right now. Please try again.");
-          }
-        } else {
-          setLocationSearchError("We could not search birthplaces right now. Please try again.");
-        }
-
+        setLocationSearchError("We could not search for places right now. Please try again.");
         setLocationCandidates([]);
         setLocationStatusMessage("");
       } finally {
@@ -156,29 +145,35 @@ export function Step4Horoscope() {
     setSubmitted(true);
     setComputeMessage("");
 
-    if (isInvalid) {
+    if (isInvalid || !computed) {
+      setComputeMessage(
+        isInvalid
+          ? "Fill in the birth details above and create the kundli, or tap Skip for now and add them later."
+          : "Create the kundli to continue, or tap Skip for now and add it later."
+      );
       return;
     }
 
-    if (!computed) {
-      setComputeMessage("Generate the kundli once so you can review the computed horoscope before continuing.");
-      return;
-    }
+    goToTemplate();
+  };
 
+  // Moves on without a kundli. Everything typed so far stays in the draft, and
+  // empty fields stay empty: we never guess a birth time.
+  const goToTemplate = () => {
     dispatch(setCurrentStep(5));
     navigate("/biodata/template");
   };
 
   const resolveGenerationError = (error: unknown) => {
     if (typeof error === "object" && error && "response" in error) {
-      const response = (error as { response?: { data?: unknown } }).response;
-      const data = response?.data;
-      if (typeof data === "object" && data && "error" in data && typeof data.error === "string") {
-        return data.error;
+      const response = (error as { response?: { status?: number } }).response;
+      // Server messages are written for developers, so say it in our own words.
+      if (response?.status === 400 || response?.status === 422) {
+        return "Please check the birth date, time and place, then try again.";
       }
     }
 
-    return "We could not generate the kundli right now. Please review the birth details and try again.";
+    return "We could not create the kundli right now. Please try again, or skip it for now.";
   };
 
   const handleGenerateKundli = async () => {
@@ -190,7 +185,7 @@ export function Step4Horoscope() {
     }
 
     if (!hasResolvedLocation) {
-      dispatch(setHoroscopeComputationError("Select a birthplace match before generating the kundli."));
+      dispatch(setHoroscopeComputationError("Choose the birth place from the list first."));
       return;
     }
 
@@ -225,8 +220,17 @@ export function Step4Horoscope() {
         <div className="section-heading">
           <p className="eyebrow">Horoscope</p>
           <h1>Kundali details</h1>
-          <p className="muted-text">
-            Enter birth details, generate the kundli from the astro engine, and review the computed output.
+          <p className="muted-text">Add the birth details and we will make the kundli for you.</p>
+        </div>
+
+        <div className="birth-time-help">
+          <Illustration
+            name="birth-time"
+            alt="A mother searches a steel trunk of baby clothes and old papers while her daughter finds her baby socks"
+            sizes="300px"
+          />
+          <p>
+            Families usually find the birth time on the birth certificate, in hospital papers or on an old kundli.
           </p>
         </div>
 
@@ -263,7 +267,7 @@ export function Step4Horoscope() {
             label="Birth Timezone"
             name="birthTimezone"
             value={horoscope.birthTimezone}
-            helperText="Defaults to Asia/Kolkata for this sprint."
+            helperText="Leave this as it is for a birth in India."
             onChange={(value) => updateField("birthTimezone", value)}
           />
           <FormField
@@ -276,7 +280,7 @@ export function Step4Horoscope() {
 
         <section className="birthplace-lookup" aria-live="polite">
           <div className="birthplace-lookup__header">
-            <p className="eyebrow">Birthplace Lookup</p>
+            <p className="eyebrow">Birth place</p>
             {isSearchingLocations ? <span className="status-pill status-pill--muted">Searching</span> : null}
           </div>
 
@@ -288,13 +292,10 @@ export function Step4Horoscope() {
           {hasResolvedLocation ? (
             <div className="location-selection">
               <strong>{resolvedBirthPlace}</strong>
-              <span>
-                {horoscope.birthLatitude}, {horoscope.birthLongitude}
-              </span>
             </div>
           ) : (
             <p className="muted-text">
-              We'll keep suggestions here while you type and only lock the coordinates once you choose a clear match.
+              Places will show here as you type. Tap the right one.
             </p>
           )}
 
@@ -310,12 +311,7 @@ export function Step4Horoscope() {
                     onClick={() => handleSelectLocation(location)}
                   >
                     <strong>{location.displayName}</strong>
-                    <span>
-                      {[location.state, location.country].filter(Boolean).join(", ") || "Location match"}
-                    </span>
-                    <span>
-                      {location.confidence !== null ? `Confidence ${Math.round(location.confidence * 100)}%` : "Confidence unavailable"}
-                    </span>
+                    <span>{[location.state, location.country].filter(Boolean).join(", ")}</span>
                   </button>
                 );
               })}
@@ -330,25 +326,22 @@ export function Step4Horoscope() {
             disabled={horoscope.computedKundli.status === "loading"}
             onClick={() => void handleGenerateKundli()}
           >
-            {horoscope.computedKundli.status === "loading" ? "Generating..." : "Generate Kundli"}
+            {horoscope.computedKundli.status === "loading" ? "Creating the kundli..." : "Create kundli"}
           </button>
-          <p className="field-helper">
-            Kundli generation runs through the Rishte backend and uses the confirmed birthplace coordinates.
-          </p>
         </div>
 
         <section className="kundli-result-card" aria-live="polite">
           <div className="kundli-result-card__header">
             <div>
-              <p className="eyebrow">Computed Result</p>
-              <h2>Astro engine output</h2>
+              <p className="eyebrow">Kundli</p>
+              <h2>Rashi, nakshatra and lagna</h2>
             </div>
             <span className={`status-pill ${computed ? "" : "status-pill--muted"}`}>
               {horoscope.computedKundli.status === "loading"
-                ? "Generating"
+                ? "Creating"
                 : computed
                   ? "Ready"
-                  : "Not generated"}
+                  : "Not created yet"}
             </span>
           </div>
 
@@ -381,10 +374,7 @@ export function Step4Horoscope() {
                 </div>
               </div>
               <div className="kundli-result-meta">
-                <p><strong>Dasha summary:</strong> {computed.dashaSummary ?? "Not returned by the engine for this chart."}</p>
-                <p>
-                  <strong>Engine:</strong> {computed.engine.engineSemanticVersion ?? "unknown"} · schema {computed.engine.schemaVersion ?? "unknown"}
-                </p>
+                <p><strong>Dasha:</strong> {computed.dashaSummary ?? "Not available for this kundli."}</p>
               </div>
               {/* Cross-link to Daanyam — opportunity to get the full kundli with the user already in horoscope context */}
               <p className="muted-text" style={{ marginTop: 12, fontSize: 13 }}>
@@ -400,7 +390,7 @@ export function Step4Horoscope() {
             </>
           ) : (
             <p className="muted-text">
-              Computed kundli values will appear here after generation. Raw birth inputs stay editable above.
+              The kundli will show here once you create it. You can change the birth details above at any time.
             </p>
           )}
         </section>
@@ -435,6 +425,11 @@ export function Step4Horoscope() {
           >
             Back
           </button>
+          {!computed ? (
+            <button className="button button--secondary" type="button" onClick={goToTemplate}>
+              Skip for now
+            </button>
+          ) : null}
           <button className="button button--primary" type="submit" disabled={submitted && (isInvalid || !computed)}>
             Next
           </button>

@@ -32,6 +32,7 @@ export function KundliMilanAshtakoot() {
     <>
       <SEOHead route={route} jsonLd={[faqPageJsonLd(FAQS)]} />
       <ContentLayout
+        picture="kundli-milan"
         heading="Ashtakoot Matching — The 8 Koots &amp; 36 Gunas Explained"
         subheading="A complete breakdown of the 8 koots in Ashtakoot Milan — what each one measures, how points are awarded, and what scores mean for marriage compatibility."
         breadcrumbs={[

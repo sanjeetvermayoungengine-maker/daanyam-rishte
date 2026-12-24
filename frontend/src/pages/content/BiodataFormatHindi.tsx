@@ -32,6 +32,7 @@ export function BiodataFormatHindi() {
     <>
       <SEOHead route={route} jsonLd={[faqPageJsonLd(FAQS)]} />
       <ContentLayout
+        picture="height"
         heading="विवाह बायोडाटा फॉर्मेट — Hindi Marriage Biodata Format"
         subheading="हिंदी में विवाह बायोडाटा का संपूर्ण नमूना — कौन से क्षेत्र शामिल करें, क्या लिखें, और एक सुंदर टेम्पलेट जो आप 5 मिनट में बना सकते हैं।"
         breadcrumbs={[

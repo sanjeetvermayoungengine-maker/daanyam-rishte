@@ -11,7 +11,7 @@
  */
 
 export const SITE_ORIGIN = "https://rishte.daanyam.in";
-export const DEFAULT_OG_IMAGE = `${SITE_ORIGIN}/og-image.png`;
+export const DEFAULT_OG_IMAGE = `${SITE_ORIGIN}/illustrations/card-home.jpg`;
 
 export type SeoRoute = {
   /** URL path beginning with "/" — e.g. "/biodata-format/boy" */
