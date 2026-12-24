@@ -22,7 +22,7 @@ export function normalizeSharePermissions(input?: Partial<SharePermissions> | nu
   };
 }
 
-export function normalizeShareRecord(record: ShareRecord): ShareRecord {
+export function normalizeShareRecord<T extends Pick<ShareRecord, "permissions">>(record: T): T {
   return {
     ...record,
     permissions: normalizeSharePermissions(record.permissions),
