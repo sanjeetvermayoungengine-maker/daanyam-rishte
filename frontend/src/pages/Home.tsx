@@ -30,7 +30,7 @@ export function Home() {
       <div className="dashboard-grid">
         <article className="summary-card">
           <span className="summary-card__label">Biodata status</span>
-          <strong>{bioData.submittedAt ? "Published" : hasDraft ? "Draft in progress" : "Not started"}</strong>
+          <strong>{bioData.submittedAt ? "Ready" : hasDraft ? "Not finished" : "Not started"}</strong>
           <p>
             {bioData.submittedAt
               ? `Created on ${formatDisplayDate(bioData.submittedAt.slice(0, 10))}`
@@ -48,7 +48,7 @@ export function Home() {
             {isConfigured && !user
               ? "Sign in with your phone number to manage private share links."
               : activeShares.length
-              ? "Manage recipients, access permissions, and expiry dates."
+              ? "See who has a link, what they can see and how long it works."
               : "Create share links after reviewing your biodata."}
           </p>
           <Link className="text-button" to="/shares">

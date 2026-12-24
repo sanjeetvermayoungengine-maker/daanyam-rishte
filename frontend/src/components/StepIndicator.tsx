@@ -4,7 +4,7 @@ type StepIndicatorProps = {
   label?: string;
 };
 
-const stepLabels = ["Personal", "Photos", "Family", "Kundli", "Template", "Review"];
+const stepLabels = ["Personal", "Photos", "Family", "Kundli", "Design", "Review"];
 
 export function StepIndicator({ current, total = 6, label }: StepIndicatorProps) {
   const percent = Math.min(100, Math.round((current / total) * 100));

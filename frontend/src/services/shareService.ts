@@ -1,43 +1,6 @@
 import type { SharePermissions, ShareRecord, ShareSource, ShareType } from "../store/bioDataSlice";
 import { normalizeSharePermissions } from "../utils/sharePermissions";
 
-export type SharePresetDefinition = {
-  shareType: ShareType;
-  label: string;
-  description: string;
-  defaultExpiryDays: number;
-  recommendedFor: string;
-  permissions: SharePermissions;
-};
-
-export const shareTypeOptions: Array<{ value: ShareType; label: string; description: string }> = [
-  {
-    value: "family",
-    label: "Family",
-    description: "High-trust sharing for close family review."
-  },
-  {
-    value: "prospect",
-    label: "Prospect",
-    description: "Balanced default for a potential match."
-  },
-  {
-    value: "broker",
-    label: "Broker",
-    description: "Broker-friendly preset with key horoscope context."
-  },
-  {
-    value: "private",
-    label: "Private",
-    description: "Starts with only basic details visible."
-  },
-  {
-    value: "horoscope_only",
-    label: "Horoscope Only",
-    description: "Only horoscope is shared by default."
-  }
-];
-
 const sharePresetMap: Record<ShareType, SharePermissions> = {
   family: {
     viewBasic: true,
@@ -86,38 +49,50 @@ const sharePresetMap: Record<ShareType, SharePermissions> = {
   }
 };
 
-const sharePresetMetadata: Record<ShareType, Omit<SharePresetDefinition, "shareType" | "permissions">> = {
-  family: {
-    label: "Family",
-    description: "High-trust sharing for close family review with full biodata and kundli.",
-    defaultExpiryDays: 45,
-    recommendedFor: "Parents, siblings, and close relatives."
-  },
-  prospect: {
-    label: "Prospect",
-    description: "Balanced default for a likely match without revealing sensitive horoscope data too early.",
-    defaultExpiryDays: 30,
-    recommendedFor: "Direct shares with a likely match or their family."
-  },
-  broker: {
-    label: "Broker",
-    description: "Designed for mediated introductions with summary-level horoscope access.",
-    defaultExpiryDays: 21,
-    recommendedFor: "Matchmakers, brokers, and delegated introductions."
-  },
-  private: {
-    label: "Private",
-    description: "Minimal sharing when you want to confirm interest before revealing more.",
-    defaultExpiryDays: 14,
-    recommendedFor: "Low-trust or early-stage conversations."
-  },
-  horoscope_only: {
-    label: "Horoscope Only",
-    description: "Share kundli details without the full biodata profile.",
-    defaultExpiryDays: 10,
-    recommendedFor: "Astrologers or compatibility-first review."
-  }
+const defaultExpiryDays: Record<ShareType, number> = {
+  family: 45,
+  prospect: 30,
+  broker: 21,
+  private: 14,
+  horoscope_only: 10
 };
+
+/** What a family sees for each saved share type. The first three can be chosen for a new link. */
+const shareAmountLabels: Record<ShareType, string> = {
+  family: "Everything except phone and email",
+  broker: "Biodata, with only a short horoscope",
+  horoscope_only: "Only the kundli",
+  prospect: "Biodata, without the horoscope",
+  private: "Biodata, without photos or horoscope"
+};
+
+export const shareAmountOptions = (["family", "broker", "horoscope_only"] as const).map((shareType) => ({
+  shareType,
+  label: shareAmountLabels[shareType],
+  days: defaultExpiryDays[shareType]
+}));
+
+export type ShareAmount = ShareType | "custom";
+
+/**
+ * How much a link really shows. The saved type is only where it started: the
+ * switches may have been changed since. Phone and email are a separate choice.
+ */
+export function getShareAmount(permissions: SharePermissions): ShareAmount {
+  const actual = normalizeSharePermissions(permissions);
+  const match = (Object.keys(sharePresetMap) as ShareType[]).find((shareType) => {
+    const preset = getSharePresetPermissions(shareType);
+    return (Object.keys(preset) as Array<keyof SharePermissions>).every(
+      (key) => key === "viewContact" || preset[key] === actual[key]
+    );
+  });
+  return match ?? "custom";
+}
+
+export function describeShareAmount(amount: ShareAmount, viewContact = false) {
+  if (amount === "custom") return "Your own choice";
+  return amount === "family" && viewContact ? "Everything, with phone and email" : shareAmountLabels[amount];
+}
 
 export const defaultShareType: ShareType = "family";
 
@@ -127,37 +102,14 @@ export function getSharePresetPermissions(shareType: ShareType): SharePermission
   return normalizeSharePermissions(sharePresetMap[shareType]);
 }
 
-export function listSharePresetDefinitions(): SharePresetDefinition[] {
-  return (Object.keys(sharePresetMap) as ShareType[]).map((shareType) => ({
-    shareType,
-    ...sharePresetMetadata[shareType],
-    permissions: getSharePresetPermissions(shareType),
-  }));
-}
-
-export function getSharePresetDefinition(shareType: ShareType): SharePresetDefinition {
-  return listSharePresetDefinitions().find((preset) => preset.shareType === shareType) ?? {
-    shareType,
-    label: formatShareTypeLabel(shareType),
-    description: "",
-    defaultExpiryDays: 30,
-    recommendedFor: "",
-    permissions: getSharePresetPermissions(shareType),
-  };
-}
-
 export function getPresetExpiryDate(shareType: ShareType, baseDate = new Date()) {
   const nextDate = new Date(baseDate);
-  nextDate.setDate(nextDate.getDate() + getSharePresetDefinition(shareType).defaultExpiryDays);
+  nextDate.setDate(nextDate.getDate() + defaultExpiryDays[shareType]);
   return nextDate.toISOString().slice(0, 10);
 }
 
-export function formatShareTypeLabel(shareType: ShareType) {
-  return shareTypeOptions.find((option) => option.value === shareType)?.label ?? shareType;
-}
-
 export type ShareStatusFilter = "all" | "active" | "revoked" | "expired";
-export type ShareTypeFilter = "all" | ShareType;
+export type ShareAmountFilter = "all" | ShareAmount;
 
 export function getShareStatus(share: Pick<ShareRecord, "status" | "expiryDate">, currentDate = new Date()): "active" | "revoked" | "expired" {
   if (share.status === "revoked") {
@@ -175,7 +127,7 @@ export function getShareStatus(share: Pick<ShareRecord, "status" | "expiryDate">
 export function filterShares(
   shares: ShareRecord[],
   statusFilter: ShareStatusFilter,
-  typeFilter: ShareTypeFilter,
+  amountFilter: ShareAmountFilter,
   currentDate = new Date()
 ) {
   return shares.filter((share) => {
@@ -183,7 +135,7 @@ export function filterShares(
       return false;
     }
 
-    if (typeFilter !== "all" && share.shareType !== typeFilter) {
+    if (amountFilter !== "all" && getShareAmount(share.permissions) !== amountFilter) {
       return false;
     }
 
