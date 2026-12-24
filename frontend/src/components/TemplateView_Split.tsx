@@ -1,6 +1,6 @@
 import type { BioDataState } from "../store/bioDataSlice";
 import { formatDisplayDate, getAgeFromDob, getPrimaryPhoto } from "../utils/formHelpers";
-import { getHoroscopeFieldsForAccess, type HoroscopeAccessLevel } from "../utils/sharePermissions";
+import { getHoroscopeFieldsForAccess, getHoroscopeSectionTitle, type HoroscopeAccessLevel } from "../utils/sharePermissions";
 
 type TemplateViewProps = {
   bioData: BioDataState;
@@ -305,7 +305,7 @@ export function TemplateViewSplit({
         {/* Horoscope */}
         {horoscopeFields.length > 0 && (
           <div style={{ display: "grid", gap: 8 }}>
-            <SectionLabel>{horoscopeAccess === "detailed" ? "Detailed Kundli" : "Horoscope Summary"}</SectionLabel>
+            <SectionLabel>{getHoroscopeSectionTitle(bioData.horoscope, horoscopeAccess)}</SectionLabel>
             <div
               style={{
                 display: "grid",

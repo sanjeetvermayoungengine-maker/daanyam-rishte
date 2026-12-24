@@ -32,6 +32,7 @@ export function KundliMilanNadiDosha() {
     <>
       <SEOHead route={route} jsonLd={[faqPageJsonLd(FAQS)]} />
       <ContentLayout
+        picture="kundli-milan"
         heading="Nadi Dosha in Kundli Milan — Meaning, Exceptions &amp; Remedies"
         subheading="What Nadi dosha actually is, why it carries the highest weight in Ashtakoot, when it's cancelled, and what to do if it appears in your kundli match."
         breadcrumbs={[

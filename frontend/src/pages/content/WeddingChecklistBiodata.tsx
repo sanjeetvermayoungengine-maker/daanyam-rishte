@@ -27,6 +27,7 @@ export function WeddingChecklistBiodata() {
     <>
       <SEOHead route={route} jsonLd={[faqPageJsonLd(FAQS)]} />
       <ContentLayout
+        picture="wedding-list"
         heading="How to Make a Marriage Biodata — Step-by-Step"
         subheading="A practical, 5-minute guide to creating a marriage biodata from scratch. What to gather, how to structure it, and how to share it safely."
         breadcrumbs={[

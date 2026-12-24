@@ -17,7 +17,7 @@ export function AboutPage() {
 
       <div style={{ lineHeight: 1.8, color: "#3a3028" }}>
         <p style={{ marginBottom: 20 }}>
-          Rishte is a product by <a href="https://daanyam.in" target="_blank" rel="noopener noreferrer" style={{ color: "#B8860B" }}>Daanyam</a>, a Vedic astrology and family-roots platform. We built Rishte because the way Indian families share biodatas today — WhatsApp PDFs, public matrimonial profiles, third-party brokers — strips away the dignity, privacy, and trust that every <em>रिश्ता</em> deserves.
+          Rishte is a product by <a href="https://daanyam.in" target="_blank" rel="noopener noreferrer" style={{ color: "var(--gold-800)" }}>Daanyam</a>, a Vedic astrology and family-roots platform. We built Rishte because the way Indian families share biodatas today — WhatsApp PDFs, public matrimonial profiles, third-party brokers — strips away the dignity, privacy, and trust that every <em>रिश्ता</em> deserves.
         </p>
 
         <p style={{ marginBottom: 20 }}>
@@ -29,7 +29,7 @@ export function AboutPage() {
         </p>
 
         <p style={{ marginBottom: 20 }}>
-          We are a small team based in India. If you have questions, feedback, or want to report an issue, please <Link to="/contact" style={{ color: "#B8860B" }}>contact us</Link>.
+          We are a small team based in India. If you have questions, feedback, or want to report an issue, please <Link to="/contact" style={{ color: "var(--gold-800)" }}>contact us</Link>.
         </p>
       </div>
     </section>

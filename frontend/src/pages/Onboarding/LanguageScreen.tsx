@@ -2,6 +2,7 @@ import { useDispatch, useSelector } from "react-redux";
 import type { RootState } from "../../store";
 import { setLanguage, setCurrentStep } from "../../store/onboardingSlice";
 import type { Language } from "../../store/onboardingSlice";
+import { ChoiceTick } from "./OnboardingComponents";
 
 const LANGUAGES: Record<Language, { native: string; label: string; sub: string }> = {
   english: {
@@ -35,7 +36,7 @@ export function LanguageScreen() {
   return (
     <div className="animate-fadeUp py-12 pb-16">
       <div className="mb-12 text-center">
-        <p className="mb-4 text-sm font-black uppercase tracking-widest text-amber-600">
+        <p className="mb-4 text-sm font-black uppercase tracking-widest text-amber-800">
           Welcome • स्वागत • வரவேற்கிறோம்
         </p>
         <h1 className="font-cormorant mb-6 text-5xl font-medium leading-tight tracking-tight text-slate-900">
@@ -67,12 +68,10 @@ export function LanguageScreen() {
           <button
             key={key}
             onClick={() => dispatch(setLanguage(key as Language))}
-            className={`transition-all duration-200 cursor-pointer rounded-none border border-slate-200 px-4 py-6 text-center hover:-translate-y-0.5 hover:border-amber-600/50 ${
-              language === key
-                ? "border-slate-900 bg-slate-900 text-amber-50"
-                : "bg-amber-50 text-slate-900"
-            }`}
+            aria-pressed={language === key}
+            className={`choice px-2 py-8 text-center ${language === key ? "choice--selected" : ""}`}
           >
+            {language === key && <ChoiceTick />}
             <div
               className={`font-cormorant mb-2 text-lg font-semibold leading-none ${
                 key === "english" ? "text-3xl" : "text-4xl"
@@ -80,11 +79,7 @@ export function LanguageScreen() {
             >
               {lang.native}
             </div>
-            <div
-              className={`text-xs font-bold uppercase tracking-widest ${
-                language === key ? "text-amber-50/55" : "text-slate-500"
-              }`}
-            >
+            <div className="text-xs font-bold text-slate-500">
               {lang.label}
             </div>
           </button>
@@ -94,11 +89,7 @@ export function LanguageScreen() {
       <button
         onClick={handleNext}
         disabled={!language}
-        className={`w-full rounded-none border-0 px-6 py-4 font-dm text-sm font-black uppercase tracking-[0.18em] transition-all duration-180 ${
-          language
-            ? "cursor-pointer bg-slate-900 text-amber-50 hover:bg-red-900"
-            : "cursor-not-allowed bg-slate-900 text-amber-50 opacity-32"
-        }`}
+        className="button button--primary w-full"
       >
         Continue
       </button>

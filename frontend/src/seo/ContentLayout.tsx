@@ -1,5 +1,14 @@
 import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
+import { Illustration, type IllustrationName } from "../components/Illustration";
+
+/** Pictures that break up a guide page. The mother wears a bindi in most of them, so Muslim and Sikh pages use `chairs`. */
+const GUIDE_PICTURES = {
+  "kundli-milan": "Two fathers on a park bench try to read a long horoscope scroll",
+  height: "A grandmother on a stool measures her grandson, who is standing on tiptoe",
+  "wedding-list": "A mother ticks a list that runs across the room as the father carries in boxes",
+  chairs: "Two empty cane chairs and two glasses of tea on a verandah",
+} satisfies Partial<Record<IllustrationName, string>>;
 
 type Crumb = { label: string; to?: string };
 
@@ -10,6 +19,8 @@ type ContentLayoutProps = {
   subheading?: string;
   /** Breadcrumb trail (rendered above the heading). */
   breadcrumbs?: Crumb[];
+  /** Optional picture below the heading. */
+  picture?: keyof typeof GUIDE_PICTURES;
   /** Page body. */
   children: ReactNode;
 };
@@ -21,7 +32,7 @@ type ContentLayoutProps = {
  * Deliberately does NOT depend on Auth/Redux so the page can be statically
  * prerendered and so the static HTML can be served to crawlers immediately.
  */
-export function ContentLayout({ heading, subheading, breadcrumbs, children }: ContentLayoutProps) {
+export function ContentLayout({ heading, subheading, breadcrumbs, picture, children }: ContentLayoutProps) {
   return (
     <div className="content-page">
       <header className="content-header">
@@ -70,6 +81,14 @@ export function ContentLayout({ heading, subheading, breadcrumbs, children }: Co
 
         <h1 className="content-heading">{heading}</h1>
         {subheading ? <p className="content-subheading">{subheading}</p> : null}
+        {picture ? (
+          <Illustration
+            name={picture}
+            alt={GUIDE_PICTURES[picture]}
+            sizes="(max-width: 600px) 92vw, 560px"
+            className="content-picture"
+          />
+        ) : null}
 
         <article className="content-article">{children}</article>
 

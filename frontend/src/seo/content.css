@@ -1,23 +1,23 @@
 /* ─── Rishte content page styles ─────────────────────────────────────────
  * Used by all public SEO content pages. Deliberately scoped under
  * `.content-page` so it doesn't bleed into the SPA's app shell.
- * Tokens kept close to the LandingPage styling (marigold + maroon).
+ * Colours, type and buttons come from the tokens in styles.css.
  * ──────────────────────────────────────────────────────────────────────── */
 
 .content-page {
-  --content-maroon: #7a1f2b;
-  --content-maroon-dark: #5d1620;
-  --content-marigold: #d97706;
-  --content-marigold-light: #f59e0b;
-  --content-ink: #1f1410;
-  --content-ink-soft: #4a3a32;
-  --content-paper: #fdfaf3;
-  --content-card: #ffffff;
-  --content-rule: #e8dfd0;
+  --content-maroon: var(--color-primary);
+  --content-maroon-dark: var(--crimson-800);
+  --content-marigold: var(--color-accent);
+  --content-marigold-light: var(--gold-200);
+  --content-ink: var(--color-text);
+  --content-ink-soft: var(--color-muted);
+  --content-paper: var(--color-bg);
+  --content-card: var(--color-surface);
+  --content-rule: var(--ink-100);
 
   background: var(--content-paper);
   color: var(--content-ink);
-  font-family: "Inter", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  font-family: var(--font-ui);
   line-height: 1.65;
   min-height: 100vh;
 }
@@ -55,13 +55,13 @@
   border-radius: 50%;
   background: var(--content-maroon);
   color: #fff;
-  font-family: "Noto Serif Devanagari", "Inter", serif;
+  font-family: var(--font-deva);
   font-weight: 600;
   font-size: 20px;
 }
 .content-brand__text strong {
   display: block;
-  font-family: "Playfair Display", "Cormorant Garamond", serif;
+  font-family: var(--font-display);
   font-size: 20px;
   line-height: 1;
 }
@@ -88,14 +88,14 @@
 }
 .content-nav__link:hover {
   color: var(--content-maroon);
-  background: rgba(122, 31, 43, 0.06);
+  background: rgba(122, 20, 24, 0.06);
 }
 .content-nav__cta {
   background: var(--content-maroon);
   color: #fff;
   text-decoration: none;
   padding: 9px 16px;
-  border-radius: 999px;
+  border-radius: var(--radius-md);
   font-weight: 600;
   font-size: 14px;
   margin-left: 6px;
@@ -133,7 +133,7 @@
   color: var(--content-maroon);
 }
 .content-heading {
-  font-family: "Playfair Display", "Cormorant Garamond", serif;
+  font-family: var(--font-display);
   font-size: clamp(28px, 5vw, 44px);
   line-height: 1.15;
   color: var(--content-ink);
@@ -150,7 +150,7 @@
   font-size: 17px;
 }
 .content-article h2 {
-  font-family: "Playfair Display", "Cormorant Garamond", serif;
+  font-family: var(--font-display);
   font-size: 28px;
   margin: 40px 0 16px;
   color: var(--content-ink);
@@ -173,19 +173,19 @@
 .content-article li {
   margin-bottom: 8px;
 }
-.content-article a {
+.content-article a:not(.content-crosslink__cta) {
   color: var(--content-maroon);
   text-decoration: underline;
   text-underline-offset: 3px;
 }
-.content-article a:hover {
+.content-article a:not(.content-crosslink__cta):hover {
   color: var(--content-maroon-dark);
 }
 .content-article blockquote {
   border-left: 3px solid var(--content-marigold);
   padding: 12px 18px;
   margin: 24px 0;
-  background: rgba(245, 158, 11, 0.06);
+  background: rgba(184, 134, 11, 0.06);
   border-radius: 0 8px 8px 0;
   font-style: italic;
   color: var(--content-ink-soft);
@@ -209,7 +209,7 @@
   vertical-align: top;
 }
 .content-article th {
-  background: rgba(122, 31, 43, 0.04);
+  background: rgba(122, 20, 24, 0.04);
   font-weight: 600;
 }
 .content-article code {
@@ -229,7 +229,7 @@
   box-shadow: 0 2px 8px rgba(31, 20, 16, 0.04);
 }
 .content-sample__heading {
-  font-family: "Playfair Display", serif;
+  font-family: var(--font-display);
   font-size: 18px;
   margin: 0 0 16px;
   color: var(--content-maroon);
@@ -260,7 +260,7 @@
   padding-top: 32px;
 }
 .content-faq__heading {
-  font-family: "Playfair Display", serif;
+  font-family: var(--font-display);
   font-size: 26px;
   margin: 0 0 20px;
 }
@@ -288,8 +288,8 @@
 
 /* ─── Daanyam cross-link card ─── */
 .content-crosslink {
-  background: linear-gradient(135deg, rgba(217, 119, 6, 0.08), rgba(122, 31, 43, 0.06));
-  border: 1px solid rgba(217, 119, 6, 0.2);
+  background: linear-gradient(135deg, rgba(184, 134, 11, 0.08), rgba(122, 20, 24, 0.06));
+  border: 1px solid rgba(184, 134, 11, 0.2);
   border-radius: 12px;
   padding: 24px;
   margin: 28px 0;
@@ -307,16 +307,16 @@
 }
 .content-crosslink__cta {
   display: inline-block;
-  background: var(--content-marigold);
+  background: var(--content-maroon);
   color: #fff;
-  padding: 9px 16px;
-  border-radius: 999px;
+  padding: 11px 18px;
+  border-radius: var(--radius-md);
   text-decoration: none;
   font-weight: 600;
   font-size: 14px;
 }
 .content-crosslink__cta:hover {
-  background: #b9620a;
+  background: var(--content-maroon-dark);
 }
 
 /* ─── Page CTA at bottom of every article ─── */
@@ -329,7 +329,7 @@
   text-align: center;
 }
 .content-cta__heading {
-  font-family: "Playfair Display", serif;
+  font-family: var(--font-display);
   font-size: 26px;
   margin: 0 0 12px;
   color: #fff;
@@ -342,22 +342,21 @@
 }
 .content-cta__button {
   display: inline-block;
-  background: var(--content-marigold);
-  color: #fff;
+  background: var(--content-paper);
+  color: var(--content-maroon);
   padding: 12px 28px;
-  border-radius: 999px;
+  border-radius: var(--radius-md);
   text-decoration: none;
   font-weight: 700;
   font-size: 16px;
-  box-shadow: 0 4px 12px rgba(217, 119, 6, 0.4);
 }
 .content-cta__button:hover {
-  background: #b9620a;
+  background: var(--ink-100);
 }
 
 /* ─── Footer ─── */
 .content-footer {
-  background: #1c1410;
+  background: var(--color-warm-dark);
   color: rgba(255, 255, 255, 0.75);
   padding: 40px 20px 24px;
   margin-top: 64px;
@@ -370,7 +369,7 @@
   gap: 32px;
 }
 .content-footer h3 {
-  font-family: "Playfair Display", serif;
+  font-family: var(--font-display);
   color: #fff;
   margin: 0 0 12px;
   font-size: 20px;

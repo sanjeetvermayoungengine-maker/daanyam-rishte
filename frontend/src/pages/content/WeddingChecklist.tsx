@@ -32,6 +32,7 @@ export function WeddingChecklist() {
     <>
       <SEOHead route={route} jsonLd={[faqPageJsonLd(FAQS)]} />
       <ContentLayout
+        picture="wedding-list"
         heading="The Complete Indian Wedding Checklist"
         subheading="A step-by-step planning guide from matchmaking and biodata exchange through the wedding day itself. What to do, in what order, and when."
         breadcrumbs={[{ label: "Wedding Checklist" }]}

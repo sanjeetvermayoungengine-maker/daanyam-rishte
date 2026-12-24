@@ -29,7 +29,7 @@ export function OnboardingHeader({
               className="text-lg font-semibold"
               style={{
                 fontFamily: "'Noto Serif Devanagari', serif",
-                color: "#B8860B",
+                color: "var(--color-accent)",
               }}
             >
               ऋ
@@ -71,7 +71,7 @@ export function OnboardingHeader({
                   height: 6,
                   borderRadius: 999,
                   background:
-                    i <= visibleIdx ? "#1C1916" : "rgba(28, 25, 22, 0.15)",
+                    i <= visibleIdx ? "var(--color-primary)" : "rgba(28, 25, 22, 0.15)",
                   transition:
                     "all 360ms cubic-bezier(0.4, 0, 0.2, 1)",
                 }}

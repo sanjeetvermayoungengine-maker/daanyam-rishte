@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
 import { track } from "../analytics/analytics";
+import { Illustration } from "../components/Illustration";
 import { PublicHoroscopeCard } from "../components/PublicHoroscopeCard";
+import { CREATE_BIODATA_URL, SharedBiodataNextSteps } from "../components/SharedBiodataNextSteps";
 import { Link, useParams } from "react-router-dom";
 import { TemplateViewModern } from "../components/TemplateView_Modern";
 import { TemplateViewPremium } from "../components/TemplateView_Premium";
@@ -9,47 +11,6 @@ import { TemplateViewTraditional } from "../components/TemplateView_Traditional"
 import { fetchPublicShareByToken, type PublicShareError, type PublicShareResponse } from "../services/shareApi";
 import { getHoroscopeAccessLevel } from "../utils/sharePermissions";
 import { formatDisplayDate } from "../utils/formHelpers";
-
-const DAANYAM_MATCH_URL =
-  "https://daanyam.in/kundli-matching?utm_source=rishte&utm_medium=shared_biodata&utm_campaign=check_match";
-const CREATE_BIODATA_URL = "/onboarding?utm_source=rishte&utm_medium=shared_biodata&utm_campaign=create_own";
-
-/**
- * The family who opens a shared biodata is deciding on a match. Offer the two
- * next steps: check the kundli match on Daanyam, and make their own biodata.
- */
-function SharedBiodataNextSteps({ name }: { name: string }) {
-  return (
-    <aside className="shared-next-steps" aria-label="Next steps">
-      <div>
-        <p className="eyebrow">Considering this rishta?</p>
-        <h2>Check the kundli match with your child</h2>
-        <p className="muted-text">
-          See the gun milan score out of 36, plus Manglik and Nadi dosha for {name || "this profile"} and your
-          child. It's free on Daanyam and takes a minute.
-        </p>
-      </div>
-      <div className="shared-next-steps__actions">
-        <a
-          className="button button--primary"
-          href={DAANYAM_MATCH_URL}
-          target="_blank"
-          rel="noopener"
-          onClick={() => track("rishte_match_clicked", { placement: "next_steps" })}
-        >
-          Check the match on Daanyam
-        </a>
-        <Link
-          className="button button--secondary"
-          to={CREATE_BIODATA_URL}
-          onClick={() => track("rishte_create_own_clicked", { placement: "next_steps" })}
-        >
-          Make your child's biodata, free
-        </Link>
-      </div>
-    </aside>
-  );
-}
 
 export function PublicBioDataView() {
   const { token } = useParams();
@@ -90,16 +51,20 @@ export function PublicBioDataView() {
   if (!result || errorCode) {
     return (
       <section className="page-shell page-shell--narrow">
-        <div className="empty-state">
-          <p className="eyebrow">Shared biodata</p>
+        <div className="empty-state link-ended">
+          <Illustration
+            name="chairs"
+            alt="Two empty cane chairs and two glasses of tea on a verandah"
+            sizes="(max-width: 480px) 80vw, 420px"
+          />
           <h1>{errorCode === "expired" ? "This link has expired" : "Share link unavailable"}</h1>
           <p>
             {errorCode === "revoked"
-              ? "The sender has revoked this share link."
+              ? "The sender has ended this link."
               : "Ask the sender for a fresh biodata link."}
           </p>
-          <Link className="button button--secondary" to="/">
-            Go Home
+          <Link className="button button--primary" to={CREATE_BIODATA_URL}>
+            Make your own biodata, free
           </Link>
         </div>
       </section>

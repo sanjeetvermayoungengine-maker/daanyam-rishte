@@ -32,6 +32,7 @@ export function BiodataFormatMuslim() {
     <>
       <SEOHead route={route} jsonLd={[faqPageJsonLd(FAQS)]} />
       <ContentLayout
+        picture="chairs"
         heading="Muslim Marriage Biodata Format — Nikah Biodata Sample"
         subheading="A respectful, complete Muslim marriage biodata format with sample text, sect/maslak guidance, and the deeni details families look for."
         breadcrumbs={[

@@ -32,6 +32,7 @@ export function BiodataFormatMarathi() {
     <>
       <SEOHead route={route} jsonLd={[faqPageJsonLd(FAQS)]} />
       <ContentLayout
+        picture="height"
         heading="Marathi Marriage Biodata Format — मराठी विवाह बायोडाटा"
         subheading="A complete Marathi marriage biodata sample with the fields Marathi families actually look for — gotra, kuldaivat, native place — plus modern presentation tips."
         breadcrumbs={[

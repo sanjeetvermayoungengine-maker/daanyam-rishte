@@ -18,7 +18,7 @@ export function ContactPage() {
       <div style={{ lineHeight: 1.8, color: "#3a3028" }}>
         <p style={{ marginBottom: 32 }}>
           Email us at{" "}
-          <a href="mailto:hello@daanyam.in" style={{ color: "#B8860B", fontWeight: 500 }}>
+          <a href="mailto:hello@daanyam.in" style={{ color: "var(--gold-800)", fontWeight: 500 }}>
             hello@daanyam.in
           </a>
           {" "}for any of the following:
@@ -35,7 +35,7 @@ export function ContactPage() {
             <div
               key={item.label}
               style={{
-                borderLeft: "3px solid #B8860B",
+                borderLeft: "3px solid var(--color-accent)",
                 paddingLeft: 16,
               }}
             >
@@ -46,7 +46,7 @@ export function ContactPage() {
         </div>
 
         <p style={{ color: "#6b5e52", fontSize: "0.9rem" }}>
-          Rishte is built by <a href="https://daanyam.in" target="_blank" rel="noopener noreferrer" style={{ color: "#B8860B" }}>Daanyam</a>.
+          Rishte is built by <a href="https://daanyam.in" target="_blank" rel="noopener noreferrer" style={{ color: "var(--gold-800)" }}>Daanyam</a>.
           We are a small team and we do not have a phone support line.
         </p>
       </div>

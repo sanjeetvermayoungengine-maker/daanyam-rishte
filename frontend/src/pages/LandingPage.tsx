@@ -1,5 +1,6 @@
-import { useEffect, useRef, useState } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
+import { Illustration } from "../components/Illustration";
 import "./LandingPage.css";
 
 /* ─── Types ─── */
@@ -22,8 +23,8 @@ const CONTENT: Record<Audience, AudienceContent> = {
         platform's.
       </>
     ),
-    ctaPrimary: "Create My Biodata",
-    ctaSecondary: "See a Sample ↓",
+    ctaPrimary: "Create my biodata",
+    ctaSecondary: "See a sample",
     trust: ["Free to start", "No ads or spam", "Your privacy, always"],
   },
   you: {
@@ -33,8 +34,8 @@ const CONTENT: Record<Audience, AudienceContent> = {
         horoscope, and contact details — share selectively, never publicly.
       </>
     ),
-    ctaPrimary: "Start My Biodata",
-    ctaSecondary: "See a Sample ↓",
+    ctaPrimary: "Start my biodata",
+    ctaSecondary: "See a sample",
     trust: [
       "Free to start",
       "You decide who sees what",
@@ -49,7 +50,7 @@ const CONTENT: Record<Audience, AudienceContent> = {
         per biodata.
       </>
     ),
-    ctaPrimary: "Explore Matchmaker Workspace →",
+    ctaPrimary: "Explore matchmaker workspace",
     ctaSecondary: "How it works",
     trust: [
       "Unlimited biodatas",
@@ -112,12 +113,12 @@ const SparrowMark = ({ size = 26, opacity = 0.88 }: { size?: number; opacity?: n
   <svg width={size} height={size} viewBox="0 0 30 30" fill="none">
     <path
       d="M15 3C11.5 3 8 5.8 8 9.5C8 12.2 9.8 14 11.5 15L7.5 23H11L13 19.2C13.6 19.4 14.3 19.5 15 19.5C18.6 19.5 21.5 16.5 21.5 13C21.5 9.5 18.8 5.5 15 3Z"
-      fill="#B8860B"
+      fill="var(--color-accent)"
       opacity={opacity}
     />
     <path
       d="M9.5 11C9.5 11 7 12.5 6 14.5"
-      stroke="#B8860B"
+      stroke="var(--color-accent)"
       strokeWidth="1.3"
       strokeLinecap="round"
       opacity="0.5"
@@ -177,8 +178,8 @@ export function LandingPage() {
           <button className="lp-nav-link" onClick={(e) => { scrollToMatchmaker(e); setMobileMenuOpen(false); }}>
             For Matchmakers <span className="lp-nav-soon">Soon</span>
           </button>
-          <Link to="/onboarding" className="lp-btn lp-btn-fill" onClick={() => setMobileMenuOpen(false)}>
-            Create My Biodata
+          <Link to="/onboarding" className="button button--primary" onClick={() => setMobileMenuOpen(false)}>
+            Create my biodata
           </Link>
         </div>
       </nav>
@@ -189,7 +190,7 @@ export function LandingPage() {
 
           {/* Left */}
           <div className="lp-hero-left">
-            <div className="lp-eyebrow lp-reveal">
+            <div className="lp-eyebrow">
               <div className="lp-eyebrow-dot" />
               <span>
                 Made for Hindu &amp; Jain{" "}
@@ -197,22 +198,21 @@ export function LandingPage() {
               </span>
             </div>
 
-            <h1 className="lp-h1 lp-reveal lp-d1">
+            <h1 className="lp-h1">
               Every <span className="lp-rista">रिश्ता</span>
               <br />
               begins with trust.
             </h1>
 
-            <div className="lp-hr lp-reveal lp-d2" />
+            <div className="lp-hr" />
 
             {/* Audience toggle */}
-            <div className="lp-toggle lp-reveal lp-d2">
+            <div className="lp-toggle">
               {(["families", "you", "matchmakers"] as Audience[]).map(
                 (aud, i) => (
-                  <>
-                    {i > 0 && <span key={`sep-${aud}`} className="lp-tog-sep">·</span>}
+                  <Fragment key={aud}>
+                    {i > 0 && <span className="lp-tog-sep">·</span>}
                     <button
-                      key={aud}
                       className={`lp-tog${audience === aud ? " lp-active" : ""}`}
                       onClick={() => switchAudience(aud)}
                     >
@@ -222,25 +222,25 @@ export function LandingPage() {
                           ? "For You"
                           : "For Matchmakers"}
                     </button>
-                  </>
+                  </Fragment>
                 ),
               )}
             </div>
 
-            <p className={`lp-hero-body lp-reveal lp-d3${bodyFade ? " lp-fade" : ""}`}>
+            <p className={`lp-hero-body${bodyFade ? " lp-fade" : ""}`}>
               {content.body}
             </p>
 
-            <div className="lp-hero-actions lp-reveal lp-d3">
-              <Link to="/onboarding" className="lp-btn lp-btn-fill">
+            <div className="lp-hero-actions">
+              <Link to="/onboarding" className="button button--primary">
                 {content.ctaPrimary}
               </Link>
-              <Link to="/preview" className="lp-btn lp-btn-ghost">
+              <Link to="/preview" className="button button--secondary">
                 {content.ctaSecondary}
               </Link>
             </div>
 
-            <div className="lp-trust-row lp-reveal lp-d4">
+            <div className="lp-trust-row">
               {content.trust.map((t) => (
                 <div key={t} className="lp-trust-chip">
                   <CheckIcon />
@@ -250,45 +250,31 @@ export function LandingPage() {
             </div>
           </div>
 
-          {/* Right: arch + biodata preview */}
+          {/* Right: picture + sample biodata card */}
           <div className="lp-hero-right">
-            <div className="lp-arch-wrap">
-              <div className="lp-arch">
-                <div className="lp-biodata-card">
-                  <div className="lp-bc-bar" />
-                  <div className="lp-bc-inner">
-                    <div className="lp-bc-top">
-                      <div className="lp-bc-photo">🌸</div>
-                      <div>
-                        <div className="lp-bc-name-deva">प्रिया शर्मा</div>
-                        <div className="lp-bc-name-en">Priya Sharma</div>
-                        <div className="lp-bc-age">25 · Mumbai · Hindu</div>
-                      </div>
+            <div className="home-hero-picture">
+              <Illustration
+                name="photo"
+                alt="A mother holds a phone out of her daughter's reach as old photos slide off the sofa"
+                sizes="(max-width: 480px) 90vw, 460px"
+                priority
+              />
+              <div className="lp-biodata-card">
+                <div className="lp-bc-bar" />
+                <div className="lp-bc-inner">
+                  <div className="lp-bc-name-deva">प्रिया शर्मा</div>
+                  <div className="lp-bc-name-en">Priya Sharma, 25 · Mumbai</div>
+                  {[
+                    ["Education", "B.Tech"],
+                    ["Rashi", "Kanya"],
+                  ].map(([k, v]) => (
+                    <div key={k} className="lp-bc-field">
+                      <span className="lp-bc-k">{k}</span>
+                      <span className="lp-bc-v">{v}</span>
                     </div>
-                    {[
-                      ["Education", "B.Tech, IIT Delhi"],
-                      ["Profession", "Software Engineer"],
-                      ["Gotra", "Bharadwaj"],
-                      ["Rashi · Manglik", "Kanya · No"],
-                      ["Father", "Rajesh Sharma, CA"],
-                    ].map(([k, v]) => (
-                      <div key={k} className="lp-bc-field">
-                        <span className="lp-bc-k">{k}</span>
-                        <span className="lp-bc-v">{v}</span>
-                      </div>
-                    ))}
-                  </div>
-                  <div className="lp-bc-foot">
-                    <span className="lp-bc-link">🔒 Private · Expires in 7 days</span>
-                    <span className="lp-bc-badge">● Active</span>
-                  </div>
+                  ))}
                 </div>
-              </div>
-
-              {/* Floating notification */}
-              <div className="lp-arch-badge">
-                <div className="lp-arch-badge-dot" />
-                <span className="lp-deva">शर्मा परिवार</span>&nbsp;viewed
+                <div className="lp-bc-foot">Private link</div>
               </div>
             </div>
           </div>
@@ -321,7 +307,7 @@ export function LandingPage() {
                   title: "Fill your details",
                   desc: "A guided 5-step form covering personal details, family, education, and horoscope. Takes about 15 minutes.",
                   icon: (
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#B8860B" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--color-accent)" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
                       <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
                       <polyline points="14 2 14 8 20 8" />
                       <line x1="16" y1="13" x2="8" y2="13" />
@@ -336,7 +322,7 @@ export function LandingPage() {
                   title: "Choose your style",
                   desc: "Pick from 4 beautifully designed templates — Traditional, Modern, Premium, and Split layout.",
                   icon: (
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#B8860B" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--color-accent)" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
                       <rect x="3" y="3" width="7" height="7" /><rect x="14" y="3" width="7" height="7" />
                       <rect x="14" y="14" width="7" height="7" /><rect x="3" y="14" width="7" height="7" />
                     </svg>
@@ -349,7 +335,7 @@ export function LandingPage() {
                   title: "Share privately",
                   desc: "Create personal share links. Decide which sections each recipient sees. Revoke access anytime.",
                   icon: (
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#B8860B" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--color-accent)" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
                       <circle cx="18" cy="5" r="3" /><circle cx="6" cy="12" r="3" /><circle cx="18" cy="19" r="3" />
                       <line x1="8.59" y1="13.51" x2="15.42" y2="17.49" />
                       <line x1="15.41" y1="6.51" x2="8.59" y2="10.49" />
@@ -385,7 +371,7 @@ export function LandingPage() {
               </div>
 
               <div className="lp-trad-card">
-                <div className="lp-trad-sym" style={{ color: "#2A6B60" }}>☸</div>
+                <div className="lp-trad-sym" style={{ color: "var(--color-secondary)" }}>☸</div>
                 <div>
                   <div className="lp-trad-name">Jain</div>
                   <div className="lp-trad-tags">Sect · Samaj · Pravachan · Gotra</div>
@@ -398,22 +384,13 @@ export function LandingPage() {
             </div>
           </div>
 
-          {/* See it in action — video scaffold */}
-          <div className="lp-video-block lp-reveal" style={{ marginTop: 64 }}>
-            <div className="lp-video-text">
-              <h3 className="lp-video-title">See it in action</h3>
-              <p className="lp-video-sub">
-                Watch a 90-second walkthrough of creating and sharing a biodata.
-              </p>
-            </div>
-            <div className="lp-video-player">
-              {/* Replace with <video> or <iframe> when ready */}
-              <div className="lp-video-play">
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="#fff">
-                  <polygon points="8 5 20 12 8 19" />
-                </svg>
-              </div>
-            </div>
+          <div className="home-families">
+            <Illustration
+              name="kerala-breakfast"
+              alt="A family in Kerala passes a phone around at breakfast while the son hides behind a plate"
+              sizes="(max-width: 680px) 90vw, 640px"
+            />
+            <p>Fill in the biodata together at home, then share it only with the families you choose.</p>
           </div>
         </div>
       </section>
@@ -460,10 +437,10 @@ export function LandingPage() {
               </div>
 
               <button
-                className="lp-btn lp-btn-gold lp-btn-disabled lp-reveal lp-d3"
+                className="button button--gold"
                 disabled
               >
-                Launching Soon — Stay Tuned
+                Launching soon
               </button>
             </div>
 
@@ -548,8 +525,8 @@ export function LandingPage() {
                 <li><CheckIcon /> All 4 design templates</li>
                 <li><CheckIcon /> Horoscope &amp; gotra fields</li>
               </ul>
-              <Link to="/onboarding" className="lp-btn lp-btn-ghost lp-price-cta">
-                Get Started — Free
+              <Link to="/onboarding" className="button button--secondary lp-price-cta">
+                Get started, free
               </Link>
             </div>
 
@@ -573,8 +550,8 @@ export function LandingPage() {
                 <li><CheckIcon /> Priority support</li>
                 <li><CheckIcon /> PDF download &amp; print</li>
               </ul>
-              <Link to="/onboarding" className="lp-btn lp-btn-fill lp-price-cta">
-                Start with Family — ₹99/mo
+              <Link to="/onboarding" className="button button--primary lp-price-cta">
+                Start with Family, ₹99/mo
               </Link>
             </div>
           </div>
@@ -679,8 +656,8 @@ export function LandingPage() {
               <br />
               Takes about 15 minutes.
             </p>
-            <Link to="/onboarding" className="lp-btn lp-btn-fill lp-final-btn">
-              Create My Biodata
+            <Link to="/onboarding" className="button button--primary lp-final-btn">
+              Create my biodata
             </Link>
             <p className="lp-final-note">No account required to start</p>
           </div>

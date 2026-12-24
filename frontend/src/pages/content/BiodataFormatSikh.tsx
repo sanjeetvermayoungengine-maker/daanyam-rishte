@@ -32,6 +32,7 @@ export function BiodataFormatSikh() {
     <>
       <SEOHead route={route} jsonLd={[faqPageJsonLd(FAQS)]} />
       <ContentLayout
+        picture="chairs"
         heading="Sikh Marriage Biodata Format — Anand Karaj Biodata"
         subheading="A respectful Sikh marriage biodata format with sample text, gotra/got guidance, amrit status, and how to present a Punjabi Sikh family well."
         breadcrumbs={[

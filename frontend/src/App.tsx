@@ -22,6 +22,7 @@ import { Step5ChooseTemplate } from "./pages/BioDataForm/Step5_ChooseTemplate";
 import { Step6Review } from "./pages/BioDataForm/Step6_Review";
 import { contentRouteEntries, isContentPath } from "./seo/ContentRoutes";
 import "./seo/content.css";
+import "./illustrations.css";
 import { store } from "./store";
 
 const defaultApiUrl = "http://localhost:3000";
