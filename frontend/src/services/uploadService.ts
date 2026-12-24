@@ -87,3 +87,47 @@ export function createLocalPhoto(file: File, dataUrl: string): BioPhoto {
     uploadedAt: new Date().toISOString(),
   };
 }
+
+/** Long edge and JPEG quality for photos sent inside a share snapshot. */
+export const SHARE_PHOTO_MAX_DIMENSION = 1080;
+export const SHARE_PHOTO_JPEG_QUALITY = 0.8;
+
+/**
+ * Re-encodes a photo data URL as a smaller JPEG for a share snapshot. Share
+ * snapshots carry photos inline, so a 2048px photo made every shared biodata
+ * download about half a megabyte. Returns the original when it is already
+ * smaller or when the browser cannot decode it.
+ */
+export function shrinkPhotoDataUrlForShare(dataUrl: string): Promise<string> {
+  if (typeof document === "undefined" || !dataUrl.startsWith("data:image/")) {
+    return Promise.resolve(dataUrl);
+  }
+
+  return new Promise((resolve) => {
+    const image = new Image();
+
+    image.onload = () => {
+      const { width, height } = scaleDimensions(image.naturalWidth, image.naturalHeight, SHARE_PHOTO_MAX_DIMENSION);
+      const canvas = document.createElement("canvas");
+      canvas.width = width;
+      canvas.height = height;
+
+      const context = canvas.getContext("2d");
+      if (!context) {
+        resolve(dataUrl);
+        return;
+      }
+
+      // JPEG has no alpha channel; paint white behind transparent PNGs.
+      context.fillStyle = "#ffffff";
+      context.fillRect(0, 0, width, height);
+      context.drawImage(image, 0, 0, width, height);
+
+      const shrunk = canvas.toDataURL("image/jpeg", SHARE_PHOTO_JPEG_QUALITY);
+      resolve(shrunk.length < dataUrl.length ? shrunk : dataUrl);
+    };
+
+    image.onerror = () => resolve(dataUrl);
+    image.src = dataUrl;
+  });
+}
