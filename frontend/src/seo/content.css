@@ -173,12 +173,12 @@
 .content-article li {
   margin-bottom: 8px;
 }
-.content-article a {
+.content-article a:not(.content-crosslink__cta) {
   color: var(--content-maroon);
   text-decoration: underline;
   text-underline-offset: 3px;
 }
-.content-article a:hover {
+.content-article a:not(.content-crosslink__cta):hover {
   color: var(--content-maroon-dark);
 }
 .content-article blockquote {
