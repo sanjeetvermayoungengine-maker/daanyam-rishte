@@ -36,7 +36,7 @@ export function PrivacyPage() {
           <li style={{ marginBottom: 8 }}><strong>Biodata information</strong> — name, date of birth, religion, caste, gotra (also the mother's, dadi's and nani's, if you add them), horoscope details (birth time &amp; place, rashi, nakshatra), family names and occupations, siblings and whether they are married, education, profession, income, photos, and contact details. You provide this voluntarily to create your biodata.</li>
           <li style={{ marginBottom: 8 }}><strong>Account information</strong> — your phone number, or your Google account's name and email if you sign in with Google. We do not store passwords.</li>
           <li style={{ marginBottom: 8 }}><strong>Usage data</strong> — which share links have been opened and when, to provide view-tracking features you explicitly enable.</li>
-          <li style={{ marginBottom: 8 }}><strong>Anonymous usage statistics</strong> — which pages are opened and a few actions: starting, signing in, finishing a biodata, creating or sending a link, opening a shared biodata, and tapping "check the match" or "make your own". With these we record the type of share link, the template chosen, whether a photo or kundli was added (yes or no), the sign-in method, basic browser and device type, and the site or campaign that brought you here. We never include names, phone numbers, emails, photos, birth details, recipient names or anything else written in a biodata. Private share links are removed before anything is sent.</li>
+          <li style={{ marginBottom: 8 }}><strong>Anonymous usage statistics</strong> — which pages are opened and a few actions: starting, signing in, finishing a biodata, creating or sending a link, opening a shared biodata, checking a kundli match (that it was checked, never the birth details or the result), and tapping "check the match" or "make your own". With these we record the type of share link, the template chosen, whether a photo or kundli was added (yes or no), the sign-in method, basic browser and device type, and the site or campaign that brought you here. We never include names, phone numbers, emails, photos, birth details, recipient names or anything else written in a biodata. Private share links are removed before anything is sent.</li>
           <li style={{ marginBottom: 8 }}><strong>Device &amp; browser data</strong> — standard server logs (IP address, user agent, timestamps) retained for up to 30 days for security purposes.</li>
         </ul>
         <p>We do not use third-party advertising trackers, social media pixels, or behavioural profiling tools.</p>
@@ -57,6 +57,15 @@ export function PrivacyPage() {
       <Section title="Who sees your biodata">
         <p>
           Your biodata is <strong>not public</strong>. It is only accessible to people you share a private link with. Each link can be configured to show or hide sections (photo, horoscope, contact details). You can revoke any link at any time, immediately preventing further access. Daanyam staff can access your biodata only for support purposes when you request it.
+        </p>
+      </Section>
+
+      <Section title="Checking a kundli match">
+        <p style={{ marginBottom: 12 }}>
+          If your link shows a horoscope, the family who opens it can check the kundli match with their child. We use the birth date, time and place saved in your biodata to work out the score. The result shows the gun milan score, Nadi dosha, Manglik compatibility and a short summary, never your birth details. To stop this, turn off the horoscope for that link or end the link.
+        </p>
+        <p>
+          If you check a match, we use your child's birth details once to work out the result. We do not save them, use them for statistics or show them to the other family. The town you search for passes through our place search, so it may appear in the standard server logs described above.
         </p>
       </Section>
 
