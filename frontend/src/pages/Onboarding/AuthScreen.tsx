@@ -14,14 +14,16 @@ import {
 } from "./OnboardingComponents";
 import { getStrings } from "./strings";
 import { useAuth } from "../../auth/AuthContext";
+import { clearGoogleReturn, saveGoogleReturn } from "../../auth/googleReturn";
+import { clearGoogleLoginPending } from "../../analytics/googleLoginMarker";
 
 type AuthPhase = "phone" | "otp";
 
 export function AuthScreen() {
   const dispatch = useDispatch();
-  const { language, phone } = useSelector((state: RootState) => state.onboarding);
+  const { language, role, dharm, phone, googleReturn } = useSelector((state: RootState) => state.onboarding);
   const t = getStrings(language || "english");
-  const { sendOtp, verifyOtp, signInWithGoogle, isConfigured, user } = useAuth();
+  const { sendOtp, verifyOtp, signInWithGoogle, isConfigured, isLoading, user } = useAuth();
 
   const [phase, setPhase] = useState<AuthPhase>("phone");
   const [localPhone, setLocalPhone] = useState(phone || "");
@@ -29,7 +31,8 @@ export function AuthScreen() {
   const [messageId, setMessageId] = useState<number | null>(null);
   const [isSending, setIsSending] = useState(false);
   const [isVerifying, setIsVerifying] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(googleReturn === "failed" ? t.google_failed : null);
+  const isReturning = googleReturn === "signing_in" && isLoading;
   const otpRefs = useRef<(HTMLInputElement | null)[]>([]);
 
   // If a real Supabase session already exists (e.g. user reloads mid-flow),
@@ -40,6 +43,17 @@ export function AuthScreen() {
       dispatch(setCurrentStep("form"));
     }
   }, [user, dispatch]);
+
+  // Cancelled at Google, or the sign-in could not be completed: say so, and
+  // leave no marker that could count a later login as Google.
+  useEffect(() => {
+    if (googleReturn === "failed") {
+      clearGoogleLoginPending();
+    } else if (googleReturn === "signing_in" && !isLoading && !user) {
+      clearGoogleLoginPending();
+      setError(t.google_failed);
+    }
+  }, [googleReturn, isLoading, user, t.google_failed]);
 
   const sanitizedPhone = localPhone.replace(/\s+/g, "");
   const phoneValid = /^\d{10}$/.test(sanitizedPhone);
@@ -107,9 +121,14 @@ export function AuthScreen() {
       return;
     }
     setError(null);
-    await signInWithGoogle();
-    // The OAuth flow redirects away. On return, the useEffect above advances
-    // the user once the Supabase session is restored.
+    // Google leaves the site. On return, main.tsx restores these choices and the
+    // useEffect above moves on once the Supabase session is there.
+    saveGoogleReturn({ language, role, dharm });
+    const { error: googleError } = await signInWithGoogle();
+    if (googleError) {
+      clearGoogleReturn();
+      setError(t.google_failed);
+    }
   };
 
   const handleBack = () => {
@@ -133,7 +152,11 @@ export function AuthScreen() {
       </div>
 
       <div className="mt-9">
-        {phase === "phone" && (
+        {isReturning && (
+          <p className="text-center text-slate-600" role="status">{t.verifying}</p>
+        )}
+
+        {phase === "phone" && !isReturning && (
           <>
             <div>
               <label className="mb-1 flex items-center gap-2 text-xs font-black uppercase tracking-widest text-slate-600">
