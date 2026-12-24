@@ -2,6 +2,7 @@ import type { BioDataState, SharePermissions, ShareRecord, ShareSource, ShareTyp
 import { api } from "./api";
 import { normalizeShareRecord } from "../utils/sharePermissions";
 import type { SharePresetDefinition } from "./shareService";
+import { shrinkPhotoDataUrlForShare } from "./uploadService";
 
 export type ShareApiRecord = ShareRecord;
 
@@ -56,6 +57,21 @@ export type ShareAnalyticsSummary = {
   }>;
 };
 
+/**
+ * Returns a copy of the biodata with its photos shrunk for sharing. The
+ * draft in the browser keeps the full-size photos.
+ */
+export async function prepareBioDataForShare(
+  bioData: BioDataState,
+  shrinkPhoto: (dataUrl: string) => Promise<string> = shrinkPhotoDataUrlForShare
+): Promise<BioDataState> {
+  const items = await Promise.all(
+    bioData.photos.items.map(async (photo) => ({ ...photo, url: await shrinkPhoto(photo.url) }))
+  );
+
+  return { ...bioData, photos: { ...bioData.photos, items } };
+}
+
 export async function createShareApi(input: {
   recipient: string;
   shareType: ShareType;
@@ -65,7 +81,8 @@ export async function createShareApi(input: {
   permissions?: Partial<SharePermissions>;
   bioData: BioDataState;
 }) {
-  const response = await api.post<{ share: ShareApiRecord }>("/api/rishte/shares", input);
+  const bioData = await prepareBioDataForShare(input.bioData);
+  const response = await api.post<{ share: ShareApiRecord }>("/api/rishte/shares", { ...input, bioData });
   return normalizeShareRecord(response.data.share);
 }
 

@@ -16,7 +16,7 @@ import {
 } from "../../store/bioDataSlice";
 import { useAppDispatch, useAppSelector } from "../../store/hooks";
 import { getBirthPlaceLabel, getComputedKundli, hasResolvedBirthPlace } from "../../utils/horoscope";
-import { findClearBirthPlaceMatch, tryResolveSharedLocation } from "../../utils/locationInput";
+import { dedupeBirthPlaceMatches, findClearBirthPlaceMatch, tryResolveSharedLocation } from "../../utils/locationInput";
 import { hasErrors, validateHoroscopeDetails } from "../../utils/validation";
 
 export function Step4Horoscope() {
@@ -101,7 +101,7 @@ export function Step4Horoscope() {
       setLocationSearchError("");
 
       try {
-        const matches = await searchBirthPlacesApi(query);
+        const matches = dedupeBirthPlaceMatches(await searchBirthPlacesApi(query));
         if (cancelled) {
           return;
         }
