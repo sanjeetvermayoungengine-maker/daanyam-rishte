@@ -5,6 +5,7 @@ import {
   defaultBioDataState,
   resetBioData,
   updateHoroscope,
+  updatePersonalDetails,
   type BioPhoto,
 } from "./bioDataSlice";
 
@@ -99,5 +100,25 @@ describe("bioDataSlice photo cap", () => {
 
     const nextState = bioDataReducer(initialState, addPhoto(samplePhoto("photo-6")));
     expect(nextState.photos.items).toHaveLength(6);
+  });
+});
+
+describe("bioDataSlice date of birth sync", () => {
+  it("keeps the kundli birth date in step while the year is typed digit by digit", () => {
+    let state = defaultBioDataState;
+    for (const dob of ["0002-09-24", "0020-09-24", "0200-09-24", "2000-09-24"]) {
+      state = bioDataReducer(state, updatePersonalDetails({ dob }));
+    }
+
+    expect(state.personalDetails.dob).toBe("2000-09-24");
+    expect(state.horoscope.dob).toBe("2000-09-24");
+  });
+
+  it("does not overwrite a birth date set on the horoscope step", () => {
+    let state = bioDataReducer(defaultBioDataState, updatePersonalDetails({ dob: "2000-09-24" }));
+    state = bioDataReducer(state, updateHoroscope({ dob: "2000-09-25" }));
+    state = bioDataReducer(state, updatePersonalDetails({ dob: "2000-09-23" }));
+
+    expect(state.horoscope.dob).toBe("2000-09-25");
   });
 });

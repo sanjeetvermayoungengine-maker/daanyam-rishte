@@ -216,13 +216,29 @@ const bioDataSlice = createSlice({
   initialState: defaultBioDataState,
   reducers: {
     updatePersonalDetails(state, action: PayloadAction<Partial<PersonalDetails>>) {
+      const previousDob = state.personalDetails.dob;
+
       state.personalDetails = {
         ...state.personalDetails,
         ...action.payload
       };
 
-      if (action.payload.dob && !state.horoscope.dob) {
-        state.horoscope.dob = action.payload.dob;
+      // Keep the kundli birth date in step with the personal date of birth
+      // until the user sets a different one on the horoscope step. A native
+      // date input fires onChange while the year is half typed ("0002-09-24"),
+      // so copying only once froze that partial year into the kundli.
+      const nextDob = action.payload.dob;
+      if (
+        nextDob !== undefined &&
+        nextDob !== state.horoscope.dob &&
+        (!state.horoscope.dob || state.horoscope.dob === previousDob)
+      ) {
+        state.horoscope.dob = nextDob;
+        state.horoscope.computedKundli = {
+          status: "idle",
+          error: null,
+          result: null
+        };
       }
     },
     updatePhotos(state, action: PayloadAction<PhotosState>) {

@@ -6,6 +6,20 @@ export type ValidationErrors<T> = Partial<Record<keyof T, string>>;
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const phonePattern = /^\d{10}$/;
 
+const MIN_BIRTH_YEAR = 1900;
+
+function birthDateError(value: string): string | undefined {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
+  if (!match) {
+    return "Enter a valid date";
+  }
+  const year = Number(match[1]);
+  if (year < MIN_BIRTH_YEAR || new Date(`${value}T00:00:00`) > new Date()) {
+    return "Check the year of birth";
+  }
+  return undefined;
+}
+
 export function validatePersonalDetails(values: PersonalDetails): ValidationErrors<PersonalDetails> {
   const errors: ValidationErrors<PersonalDetails> = {};
 
@@ -15,6 +29,11 @@ export function validatePersonalDetails(values: PersonalDetails): ValidationErro
 
   if (!values.dob) {
     errors.dob = "Date of birth is required";
+  } else {
+    const dobError = birthDateError(values.dob);
+    if (dobError) {
+      errors.dob = dobError;
+    }
   }
 
   if (!values.phone.trim()) {
@@ -79,6 +98,11 @@ export function validateHoroscopeDetails(values: HoroscopeDetails): ValidationEr
 
   if (!values.dob) {
     errors.dob = "Birth date is required";
+  } else {
+    const dobError = birthDateError(values.dob);
+    if (dobError) {
+      errors.dob = dobError;
+    }
   }
 
   if (!values.birthTime) {
