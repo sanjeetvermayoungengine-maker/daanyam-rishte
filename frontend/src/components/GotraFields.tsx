@@ -42,7 +42,7 @@ export function GotraFields() {
       <p className="muted-text gotra-intro">
         {intro} For the women, give the gotra they were born into, not the one after marriage.
       </p>
-      <div className="form-grid form-grid--two">
+      <div className="form-grid gotra-grid">
         {fields.map(({ key, label, help }) => (
           <FormField
             key={key}

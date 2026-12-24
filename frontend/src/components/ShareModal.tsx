@@ -8,9 +8,10 @@ import {
   defaultSharePermissions,
   defaultShareType,
   getPresetExpiryDate,
-  getSharePresetDefinition,
+  describeShareAmount,
+  getShareAmount,
   getSharePresetPermissions,
-  listSharePresetDefinitions,
+  shareAmountOptions,
   type ShareDraftPrefill,
 } from "../services/shareService";
 import { formatDisplayDate, getPublicShareUrl } from "../utils/formHelpers";
@@ -20,8 +21,8 @@ import { Illustration } from "./Illustration";
 import { WhatsAppShareButton } from "./WhatsAppShareButton";
 import { Modal } from "./Modal";
 import { FormField } from "./FormField";
-import { SharePermissionToggle } from "./SharePermissionToggle";
-import { describeHoroscopeSharing, normalizeSharePermissions } from "../utils/sharePermissions";
+import { ContactSwitch, ExactSwitches } from "./ShareSwitches";
+import { changeSharePermission } from "../utils/sharePermissions";
 import { describeMatchCheck } from "../utils/matchCheck";
 
 type ShareModalProps = {
@@ -36,24 +37,6 @@ type ShareModalProps = {
 /** One tap instead of typing. A typed name takes over. */
 const quickRecipients = ["A family", "A relative", "A matchmaker"];
 
-const permissionCopy = [
-  {
-    id: "viewBasic" as const,
-    label: "Basic details",
-    description: "Name, profession, education, family summary"
-  },
-  {
-    id: "viewPhotos" as const,
-    label: "Photos",
-    description: "Profile and gallery photos"
-  },
-  {
-    id: "viewContact" as const,
-    label: "Contact",
-    description: "Phone number and email"
-  }
-];
-
 export function ShareModal({
   isOpen,
   onClose,
@@ -66,7 +49,6 @@ export function ShareModal({
   const language = useAppSelector((state) => state.onboarding.language);
   const hasPhotos = bioData.photos.items.length > 0;
   const { isConfigured, user } = useAuth();
-  const presetDefinitions = useMemo(() => listSharePresetDefinitions(), []);
   const defaultExpiry = useMemo(() => getPresetExpiryDate(defaultShareType), []);
   const [recipient, setRecipient] = useState("");
   const [quickRecipient, setQuickRecipient] = useState(quickRecipients[0]);
@@ -78,6 +60,8 @@ export function ShareModal({
   const [createdShare, setCreatedShare] = useState<ShareRecord | null>(null);
   const [copyStatus, setCopyStatus] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const amount = getShareAmount(permissions);
+  const isOwnMix = !shareAmountOptions.some((option) => option.shareType === amount);
   const matchCheck = describeMatchCheck(permissions, bioData.horoscope, bioData.personalDetails.dob);
 
   const resolveCreateShareError = (error: unknown) => {
@@ -100,31 +84,8 @@ export function ShareModal({
     return "Could not create share link right now. Please try again.";
   };
 
-  const updatePermission = (id: keyof SharePermissions, checked: boolean) => {
-    setPermissions((current) => {
-      const next = { ...current, [id]: checked };
-
-      if (id === "viewHoroscopeSummary" && !checked) {
-        next.viewHoroscopeBirthDetails = false;
-        next.viewHoroscopeDasha = false;
-        next.viewDetailedKundli = false;
-      }
-
-      if ((id === "viewHoroscopeBirthDetails" || id === "viewHoroscopeDasha") && checked) {
-        next.viewHoroscopeSummary = true;
-      }
-
-      if (id === "viewDetailedKundli") {
-        if (checked) {
-          next.viewHoroscopeSummary = true;
-          next.viewHoroscopeBirthDetails = true;
-          next.viewHoroscopeDasha = true;
-        }
-      }
-
-      return normalizeSharePermissions(next);
-    });
-  };
+  const updatePermission = (id: keyof SharePermissions, checked: boolean) =>
+    setPermissions((current) => changeSharePermission(current, id, checked));
 
   useEffect(() => {
     if (!isOpen) {
@@ -318,99 +279,50 @@ export function ShareModal({
             <details className="share-more">
               <summary>More options</summary>
               <div className="share-more__body">
-                <div className="share-preset-grid">
-                  {presetDefinitions.map((preset) => (
-                    <button
-                      key={preset.shareType}
-                      className={shareType === preset.shareType ? "share-preset-card share-preset-card--active" : "share-preset-card"}
-                      type="button"
-                      onClick={() => {
-                        setShareType(preset.shareType);
-                        setPermissions(preset.permissions);
-                        setExpiryDate(getPresetExpiryDate(preset.shareType));
-                      }}
+                <fieldset className="share-amount">
+                  <legend>How much should they see?</legend>
+                  {shareAmountOptions.map((option) => (
+                    <label
+                      key={option.shareType}
+                      className={amount === option.shareType ? "share-amount__option share-amount__option--active" : "share-amount__option"}
                     >
-                      <strong>{preset.label}</strong>
-                      <span>{preset.description}</span>
-                      <small>{preset.recommendedFor}</small>
-                    </button>
+                      <input
+                        type="radio"
+                        name="share-amount"
+                        checked={amount === option.shareType}
+                        onChange={() => {
+                          setShareType(option.shareType);
+                          setPermissions((current) => ({
+                            ...getSharePresetPermissions(option.shareType),
+                            viewContact: current.viewContact
+                          }));
+                          setExpiryDate(getPresetExpiryDate(option.shareType));
+                        }}
+                      />
+                      {describeShareAmount(option.shareType, permissions.viewContact)}
+                    </label>
                   ))}
-                </div>
+                  {isOwnMix ? <p className="field-helper">Now: {describeShareAmount(amount).toLowerCase()}, set below.</p> : null}
+                  {getComputedKundli(bioData.horoscope) ? null : (
+                    <p className="field-helper">
+                      You have not made a kundli yet. Only the horoscope details you typed can be shared.
+                    </p>
+                  )}
+                </fieldset>
+                <ContactSwitch permissions={permissions} onChange={updatePermission} />
                 <FormField
-                  label="Label"
-                  name="share-label"
-                  value={label}
-                  placeholder="Optional internal label"
-                  helperText="Helpful for your own tracking. The recipient still sees the shared biodata."
-                  onChange={setLabel}
-                />
-                <FormField
-                  label="Expiry date"
+                  label="Link works until"
                   name="share-expiry"
                   type="date"
                   value={expiryDate}
                   required
                   onChange={setExpiryDate}
                 />
-                <p className="field-helper">
-                  Permissions start from the selected preset and can be adjusted below. Recommended duration:
-                  {" "}{getSharePresetDefinition(shareType).defaultExpiryDays} days.
-                </p>
-
-                <div className="permission-list">
-                  <div className="permission-toggle permission-toggle--stacked">
-                    <span className="permission-toggle__copy">
-                      <strong>Horoscope visibility</strong>
-                      <small>
-                        {getComputedKundli(bioData.horoscope)
-                          ? describeHoroscopeSharing(permissions)
-                          : "You have not made a kundli yet. Only the horoscope details you typed can be shared."}
-                      </small>
-                    </span>
-                  </div>
-                  <SharePermissionToggle
-                    id="viewHoroscopeSummary"
-                    label="Horoscope summary"
-                    description="Show rashi, nakshatra, gotra, and Mars dosha."
-                    checked={permissions.viewHoroscopeSummary}
-                    onChange={updatePermission}
-                  />
-                  <SharePermissionToggle
-                    id="viewHoroscopeBirthDetails"
-                    label="Birth details"
-                    description="Reveal kundli birth date, time, and birthplace."
-                    checked={permissions.viewHoroscopeBirthDetails}
-                    disabled={!permissions.viewHoroscopeSummary || permissions.viewDetailedKundli}
-                    onChange={updatePermission}
-                  />
-                  <SharePermissionToggle
-                    id="viewHoroscopeDasha"
-                    label="Dasha summary"
-                    description="Show the dasha without the full kundli."
-                    checked={permissions.viewHoroscopeDasha}
-                    disabled={!permissions.viewHoroscopeSummary || permissions.viewDetailedKundli}
-                    onChange={updatePermission}
-                  />
-                  <SharePermissionToggle
-                    id="viewDetailedKundli"
-                    label="Full kundli"
-                    description="Show the whole kundli, with lagna, pada and dasha."
-                    checked={permissions.viewDetailedKundli}
-                    onChange={updatePermission}
-                  />
-                  {permissionCopy.map((permission) => (
-                    <SharePermissionToggle
-                      key={permission.id}
-                      {...permission}
-                      checked={permissions[permission.id]}
-                      onChange={updatePermission}
-                    />
-                  ))}
-                </div>
+                <ExactSwitches permissions={permissions} onChange={updatePermission} />
               </div>
             </details>
           </div>
-          <div className="modal-actions">
+          <div className="modal-actions modal-actions--sticky">
             <button className="button button--secondary" type="button" onClick={handleClose}>
               Cancel
             </button>

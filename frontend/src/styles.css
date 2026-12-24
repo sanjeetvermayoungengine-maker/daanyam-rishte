@@ -108,6 +108,9 @@ body {
   min-width: 320px;
   min-height: 100vh;
   -webkit-font-smoothing: antialiased;
+  /* The page fills the whole screen, so keep clear of a notch on its side. */
+  padding-left: env(safe-area-inset-left);
+  padding-right: env(safe-area-inset-right);
 }
 
 button,
@@ -625,7 +628,7 @@ main {
   margin-top: 28px;
 }
 
-.form-actions--stacked {
+.review-sidebar .form-bar {
   align-items: stretch;
   flex-direction: column;
 }
@@ -904,6 +907,11 @@ main {
   flex-wrap: wrap;
   gap: 10px 24px;
   margin: 12px 0 16px;
+}
+
+.gotra-grid {
+  align-items: start;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
 .gotra-intro {
@@ -1389,27 +1397,25 @@ button.segment {
   top: 92px;
 }
 
+.review-heading h1 {
+  margin-top: 20px;
+}
+
 .edit-list {
-  display: grid;
-  gap: 10px;
-  margin: 22px 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 14px 0 0;
 }
 
 .edit-list a {
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
   color: var(--color-text);
-  font-weight: 900;
-  padding: 10px 12px;
+  font-size: var(--text-sm);
+  font-weight: 700;
+  padding: 11px 12px;
   text-decoration: none;
-}
-
-.check-row {
-  align-items: start;
-  color: var(--color-muted);
-  display: flex;
-  font-weight: 800;
-  gap: 10px;
 }
 
 .review-preview {
@@ -1654,7 +1660,6 @@ button.segment {
 }
 
 .share-summary-grid,
-.share-preset-grid,
 .share-preset-row,
 .share-insights-grid {
   display: grid;
@@ -1667,7 +1672,6 @@ button.segment {
 }
 
 .share-summary-card,
-.share-preset-card,
 .share-preset-chip {
   background: var(--color-surface);
   border: 1px solid var(--color-border);
@@ -1682,8 +1686,6 @@ button.segment {
 
 .share-summary-card span,
 .share-summary-card small,
-.share-preset-card span,
-.share-preset-card small,
 .share-preset-chip span {
   color: var(--color-muted);
 }
@@ -1692,26 +1694,12 @@ button.segment {
   font-size: 1.5rem;
 }
 
-.share-preset-grid {
-  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-  margin-bottom: 16px;
-}
-
-.share-preset-card,
 .share-preset-chip {
   cursor: pointer;
   text-align: left;
   transition: border-color 160ms ease, box-shadow 160ms ease, transform 160ms ease;
 }
 
-.share-preset-card {
-  display: grid;
-  gap: 8px;
-  padding: 14px;
-}
-
-.share-preset-card--active,
-.share-preset-card:hover,
 .share-preset-chip:hover {
   border-color: var(--color-accent);
   box-shadow: 0 8px 24px rgba(184,134,11,0.12);
@@ -1901,6 +1889,48 @@ button.segment {
 
 .share-recipient small {
   color: var(--color-muted);
+}
+
+.share-amount {
+  border: 0;
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  min-width: 0;
+  padding: 0;
+}
+
+.share-amount legend {
+  font-weight: 700;
+  margin-bottom: 10px;
+  padding: 0;
+}
+
+.share-amount__option {
+  align-items: center;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  display: flex;
+  gap: 10px;
+  min-height: 44px;
+  padding: 8px 12px;
+}
+
+.share-amount__option input {
+  accent-color: var(--color-primary);
+  flex: none;
+  margin: 0;
+}
+
+.share-amount__option--active {
+  border-color: var(--color-primary);
+  font-weight: 700;
+}
+
+.share-item__switches {
+  display: grid;
+  gap: 8px;
 }
 
 .share-more summary {
@@ -2100,6 +2130,17 @@ button.segment {
   margin-top: 22px;
 }
 
+/* Stays in reach while the options scroll. The offsets undo the panel's padding. */
+.modal-actions--sticky {
+  background: var(--color-surface);
+  bottom: -22px;
+  flex-wrap: nowrap;
+  margin: 10px -22px -22px;
+  padding: 12px 22px 22px;
+  position: sticky;
+  z-index: 1;
+}
+
 .icon-button {
   align-items: center;
   background: var(--ink-50);
@@ -2145,8 +2186,21 @@ button.segment {
     grid-template-columns: 1fr;
   }
 
+  /* One column: the biodata first, then the sections to change. */
   .review-sidebar {
-    position: static;
+    display: contents;
+  }
+
+  .review-preview {
+    order: 1;
+  }
+
+  .review-edit {
+    order: 2;
+  }
+
+  .review-sidebar .form-bar {
+    order: 3;
   }
 
   .permission-list--grid {
@@ -2227,6 +2281,69 @@ button.segment {
     width: 100%;
   }
 
+  /* Back and the main button, always in reach. The header menu opens above it. */
+  .page-shell--steps {
+    padding-bottom: calc(36px + env(safe-area-inset-bottom));
+    padding-top: 16px;
+  }
+
+  .form-actions.form-bar {
+    align-items: center;
+    background: var(--color-surface);
+    border-top: 1px solid var(--color-border);
+    bottom: 0;
+    flex-flow: row nowrap;
+    gap: 8px;
+    left: 0;
+    margin: 0;
+    padding: 10px calc(14px + env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom))
+      calc(14px + env(safe-area-inset-left));
+    position: fixed;
+    right: 0;
+    z-index: 10;
+  }
+
+  .form-bar .button {
+    flex: 0 0 auto;
+    padding-inline: 16px;
+    width: auto;
+  }
+
+  .form-bar .button--primary {
+    flex: 1 1 auto;
+  }
+
+  /* A field that gets focus stops clear of the header and the bar. */
+  .page-shell--steps :is(input, select, textarea, button, a) {
+    scroll-margin-block: 96px;
+  }
+
+  .template-options {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .review-layout {
+    gap: 14px;
+  }
+
+  .review-heading h1 {
+    margin-top: 14px;
+  }
+
+  .review-edit .muted-text {
+    margin-top: 0;
+  }
+
+  .edit-list {
+    gap: 6px;
+  }
+
+  .edit-list a {
+    flex: 1 1 auto;
+    padding-inline: 6px;
+    text-align: center;
+  }
+
   .hero {
     min-height: auto;
     padding-top: 24px;
@@ -2237,11 +2354,6 @@ button.segment {
   }
 
   .step-indicator__steps {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    row-gap: var(--space-3);
-  }
-
-  .step-indicator__connector {
     display: none;
   }
 

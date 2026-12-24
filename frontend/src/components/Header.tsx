@@ -17,9 +17,9 @@ export function Header() {
   const { user, isConfigured, signOut } = useAuth();
   const bioData = useAppSelector((state) => state.bioData);
   const statusLabel = bioData.submittedAt
-    ? "Published"
+    ? "Ready"
     : hasStartedBioData(bioData)
-      ? "Draft"
+      ? "Not finished"
       : "New";
 
   return (

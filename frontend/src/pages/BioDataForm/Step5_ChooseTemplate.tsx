@@ -1,4 +1,5 @@
 import { useNavigate } from "react-router-dom";
+import { FormBar } from "../../components/FormBar";
 import { StepIndicator } from "../../components/StepIndicator";
 import { TemplateCard } from "../../components/TemplateCard";
 import { TemplateViewModern } from "../../components/TemplateView_Modern";
@@ -65,13 +66,13 @@ export function Step5ChooseTemplate() {
   }
 
   return (
-    <section className="page-shell">
+    <section className="page-shell page-shell--steps">
       <div className="form-panel">
         <StepIndicator current={5} />
         <div className="section-heading">
-          <p className="eyebrow">Template</p>
-          <h1>Choose a presentation style</h1>
-          <p className="muted-text">Your selected template is used for preview and shared views.</p>
+          <p className="eyebrow">Design</p>
+          <h1>Choose a design</h1>
+          <p className="muted-text">Families will see your biodata like this.</p>
         </div>
 
         <div className="template-layout">
@@ -91,17 +92,12 @@ export function Step5ChooseTemplate() {
           </div>
         </div>
 
-        <div className="form-actions">
-          <button
-            className="button button--secondary"
-            type="button"
-            onClick={() => {
-              dispatch(setCurrentStep(4));
-              navigate("/biodata/horoscope");
-            }}
-          >
-            Back
-          </button>
+        <FormBar
+          onBack={() => {
+            dispatch(setCurrentStep(4));
+            navigate("/biodata/horoscope");
+          }}
+        >
           <button
             className="button button--primary"
             type="button"
@@ -112,7 +108,7 @@ export function Step5ChooseTemplate() {
           >
             Review
           </button>
-        </div>
+        </FormBar>
       </div>
     </section>
   );

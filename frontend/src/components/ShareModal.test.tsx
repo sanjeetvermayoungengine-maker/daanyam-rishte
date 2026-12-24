@@ -1,7 +1,8 @@
 // @vitest-environment jsdom
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { Provider } from "react-redux";
-import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { getPresetExpiryDate, getSharePresetPermissions } from "../services/shareService";
 import { store } from "../store";
 import { updateHoroscope } from "../store/bioDataSlice";
 import { setLanguage } from "../store/onboardingSlice";
@@ -64,4 +65,47 @@ it("shows the picture only once the link is ready, and promises no kundli when t
   await createLink();
   expect(screen.getByAltText(/father dances/)).toBeTruthy();
   expect(screen.getByText(/They will see/).textContent).not.toMatch(/kundli/i);
+});
+
+describe("How much should they see?", () => {
+  const sent = async () => {
+    await createLink();
+    return createShareApi.mock.calls[0][0];
+  };
+  const choose = (name: string) => fireEvent.click(screen.getByRole("radio", { name }));
+  const contact = () => screen.getByRole("checkbox", { name: /Show my phone and email/ });
+
+  it("asks one question in plain words", () => {
+    expect(screen.getAllByRole("radio").map((radio) => radio.closest("label")?.textContent)).toEqual([
+      "Everything except phone and email",
+      "Biodata, with only a short horoscope",
+      "Only the kundli"
+    ]);
+    expect(document.body.textContent).not.toMatch(/preset|prospect|broker|high-trust|permission|internal label/i);
+  });
+
+  it.each([
+    ["Biodata, with only a short horoscope", "broker"],
+    ["Only the kundli", "horoscope_only"]
+  ] as const)("saves %s as the same share type as before", async (name, shareType) => {
+    choose(name);
+    const input = await sent();
+    expect(input.shareType).toBe(shareType);
+    expect(input.permissions).toEqual(getSharePresetPermissions(shareType));
+    expect(input.expiryDate).toBe(getPresetExpiryDate(shareType));
+  });
+
+  it("keeps the phone and email switch when the amount changes, and never claims they are hidden", async () => {
+    fireEvent.click(contact());
+    expect(screen.getByRole("radio", { name: "Everything, with phone and email" })).toBeTruthy();
+    choose("Biodata, with only a short horoscope");
+    expect((await sent()).permissions.viewContact).toBe(true);
+  });
+
+  it("selects no answer once the exact switches differ from all three", async () => {
+    fireEvent.click(screen.getByRole("checkbox", { name: /^Photos/ }));
+    expect(screen.queryByRole("radio", { checked: true })).toBeNull();
+    expect(screen.getByText("Now: your own choice, set below.")).toBeTruthy();
+    expect((await sent()).permissions.viewPhotos).toBe(false);
+  });
 });

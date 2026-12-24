@@ -1,9 +1,11 @@
 import { FormEvent, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { FormBar } from "../../components/FormBar";
 import { FormField } from "../../components/FormField";
 import { StepIndicator } from "../../components/StepIndicator";
 import { setCurrentStep, updatePersonalDetails, type PersonalDetails } from "../../store/bioDataSlice";
 import { useAppDispatch, useAppSelector } from "../../store/hooks";
+import { showFirstProblem } from "../../utils/showFirstProblem";
 import { hasErrors, validatePersonalDetails } from "../../utils/validation";
 
 const religionOptions = ["Hindu", "Muslim", "Sikh", "Christian", "Jain", "Buddhist", "Other"];
@@ -42,11 +44,12 @@ export function Step1PersonalDetails() {
     dispatch(updatePersonalDetails({ [key]: value }));
   };
 
-  const handleSubmit = (event: FormEvent) => {
+  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setSubmitted(true);
 
     if (isInvalid) {
+      showFirstProblem(event.currentTarget);
       return;
     }
 
@@ -55,7 +58,7 @@ export function Step1PersonalDetails() {
   };
 
   return (
-    <section className="page-shell page-shell--narrow">
+    <section className="page-shell page-shell--narrow page-shell--steps">
       <form className="form-panel" onSubmit={handleSubmit}>
         <StepIndicator current={1} />
         <div className="section-heading">
@@ -80,14 +83,11 @@ export function Step1PersonalDetails() {
           ))}
         </div>
 
-        <div className="form-actions">
-          <button className="button button--secondary" type="button" onClick={() => navigate("/")}>
-            Back
-          </button>
-          <button className="button button--primary" type="submit" disabled={submitted && isInvalid}>
+        <FormBar onBack={() => navigate("/")}>
+          <button className="button button--primary" type="submit">
             Next
           </button>
-        </div>
+        </FormBar>
       </form>
     </section>
   );

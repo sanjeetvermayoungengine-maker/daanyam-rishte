@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import { FormBar } from "../../components/FormBar";
 import { StepIndicator } from "../../components/StepIndicator";
 import { TemplateViewModern } from "../../components/TemplateView_Modern";
 import { TemplateViewPremium } from "../../components/TemplateView_Premium";
@@ -10,22 +11,21 @@ import { setCurrentStep, submitBioData } from "../../store/bioDataSlice";
 import { useAppDispatch, useAppSelector } from "../../store/hooks";
 
 const editLinks = [
-  { label: "Personal details", to: "/biodata/personal" },
+  { label: "Personal", to: "/biodata/personal" },
   { label: "Photos", to: "/biodata/photos" },
   { label: "Family", to: "/biodata/family" },
-  { label: "Horoscope", to: "/biodata/horoscope" },
-  { label: "Template", to: "/biodata/template" }
+  { label: "Kundli", to: "/biodata/horoscope" },
+  { label: "Design", to: "/biodata/template" }
 ];
 
 export function Step6Review() {
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
   const bioData = useAppSelector((state) => state.bioData);
-  const [confirmed, setConfirmed] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
 
   const handleSubmit = () => {
-    if (!confirmed || isSaving) {
+    if (isSaving) {
       return;
     }
 
@@ -43,53 +43,40 @@ export function Step6Review() {
   };
 
   return (
-    <section className="page-shell">
+    <section className="page-shell page-shell--steps">
       <div className="review-layout">
         <aside className="review-sidebar">
-          <StepIndicator current={6} />
-          <div className="section-heading">
-            <p className="eyebrow">Review</p>
-            <h1>Review and submit</h1>
-            <p className="muted-text">Check each section before publishing the biodata draft.</p>
+          <div className="review-heading">
+            <StepIndicator current={6} />
+            <h1>Check your biodata</h1>
           </div>
 
-          <nav className="edit-list" aria-label="Edit sections">
-            {editLinks.map((link) => (
-              <Link key={link.to} to={link.to}>
-                Edit {link.label}
-              </Link>
-            ))}
-          </nav>
+          <div className="review-edit">
+            <p className="muted-text">Tap a section to change it. Nobody can see this until you share it.</p>
+            <nav className="edit-list" aria-label="Change a section">
+              {editLinks.map((link) => (
+                <Link key={link.to} to={link.to}>
+                  {link.label}
+                </Link>
+              ))}
+            </nav>
+          </div>
 
-          <label className="check-row">
-            <input
-              type="checkbox"
-              checked={confirmed}
-              onChange={(event) => setConfirmed(event.target.checked)}
-            />
-            <span>I confirm that this biodata is ready to create.</span>
-          </label>
-
-          <div className="form-actions form-actions--stacked">
-            <button
-              className="button button--secondary"
-              type="button"
-              onClick={() => {
-                dispatch(setCurrentStep(5));
-                navigate("/biodata/template");
-              }}
-            >
-              Back
-            </button>
+          <FormBar
+          onBack={() => {
+            dispatch(setCurrentStep(5));
+            navigate("/biodata/template");
+          }}
+        >
             <button
               className="button button--primary"
               type="button"
-              disabled={!confirmed || isSaving}
+              disabled={isSaving}
               onClick={handleSubmit}
             >
-              {isSaving ? "Creating..." : "Create my biodata"}
+              {isSaving ? "Saving..." : "Looks good, continue"}
             </button>
-          </div>
+          </FormBar>
         </aside>
 
         <div className="review-preview">

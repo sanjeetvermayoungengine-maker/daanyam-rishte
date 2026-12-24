@@ -1,4 +1,5 @@
 import { useNavigate } from "react-router-dom";
+import { FormBar } from "../../components/FormBar";
 import { PhotoUploader } from "../../components/PhotoUploader";
 import { StepIndicator } from "../../components/StepIndicator";
 import { setCurrentStep } from "../../store/bioDataSlice";
@@ -15,7 +16,7 @@ export function Step2Photos() {
   };
 
   return (
-    <section className="page-shell page-shell--narrow">
+    <section className="page-shell page-shell--narrow page-shell--steps">
       <div className="form-panel">
         <StepIndicator current={2} />
         <div className="section-heading">
@@ -28,21 +29,16 @@ export function Step2Photos() {
 
         <PhotoUploader />
 
-        <div className="form-actions">
-          <button
-            className="button button--secondary"
-            type="button"
-            onClick={() => {
-              dispatch(setCurrentStep(1));
-              navigate("/biodata/personal");
-            }}
-          >
-            Back
-          </button>
+        <FormBar
+          onBack={() => {
+            dispatch(setCurrentStep(1));
+            navigate("/biodata/personal");
+          }}
+        >
           <button className="button button--primary" type="button" onClick={goNext}>
             {photoCount ? "Next" : "Skip for Now"}
           </button>
-        </div>
+        </FormBar>
       </div>
     </section>
   );

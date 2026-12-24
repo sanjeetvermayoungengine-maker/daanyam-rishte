@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useLayoutEffect } from "react";
 import { Provider } from "react-redux";
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from "react-router-dom";
 import { trackPageview } from "./analytics/analytics";
@@ -43,6 +43,11 @@ function AppContent() {
 
   useEffect(() => {
     trackPageview();
+  }, [location.pathname]);
+
+  // Next can be tapped halfway down a step, and the next step starts at its top.
+  useLayoutEffect(() => {
+    if (location.pathname.startsWith("/biodata/")) window.scrollTo(0, 0);
   }, [location.pathname]);
 
   return (

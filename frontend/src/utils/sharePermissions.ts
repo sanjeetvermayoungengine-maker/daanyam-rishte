@@ -22,6 +22,31 @@ export function normalizeSharePermissions(input?: Partial<SharePermissions> | nu
   };
 }
 
+/** One switch changed. The horoscope switches depend on each other. */
+export function changeSharePermission(
+  current: SharePermissions,
+  id: keyof SharePermissions,
+  checked: boolean
+): SharePermissions {
+  const next = { ...current, [id]: checked };
+
+  if (id === "viewHoroscopeSummary" && !checked) {
+    next.viewHoroscopeBirthDetails = false;
+    next.viewHoroscopeDasha = false;
+    next.viewDetailedKundli = false;
+  }
+  if ((id === "viewHoroscopeBirthDetails" || id === "viewHoroscopeDasha") && checked) {
+    next.viewHoroscopeSummary = true;
+  }
+  if (id === "viewDetailedKundli" && checked) {
+    next.viewHoroscopeSummary = true;
+    next.viewHoroscopeBirthDetails = true;
+    next.viewHoroscopeDasha = true;
+  }
+
+  return normalizeSharePermissions(next);
+}
+
 export function normalizeShareRecord<T extends Pick<ShareRecord, "permissions">>(record: T): T {
   return {
     ...record,

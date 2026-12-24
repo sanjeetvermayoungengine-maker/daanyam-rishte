@@ -1,7 +1,6 @@
 import type { BioDataState, SharePermissions, ShareRecord, ShareSource, ShareType } from "../store/bioDataSlice";
 import { api } from "./api";
 import { normalizeShareRecord } from "../utils/sharePermissions";
-import type { SharePresetDefinition } from "./shareService";
 import { shrinkPhotoDataUrlForShare } from "./uploadService";
 
 export type ShareApiRecord = ShareRecord;
@@ -95,7 +94,7 @@ export async function listSharesApi() {
 }
 
 export async function listSharePresetsApi() {
-  const response = await api.get<{ presets: SharePresetDefinition[] }>("/api/rishte/shares/presets");
+  const response = await api.get<{ presets: Array<{ shareType: ShareType; permissions: SharePermissions }> }>("/api/rishte/shares/presets");
   return response.data.presets;
 }
 

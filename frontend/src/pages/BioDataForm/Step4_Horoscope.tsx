@@ -1,5 +1,6 @@
 import { FormEvent, useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { FormBar } from "../../components/FormBar";
 import { FormField } from "../../components/FormField";
 import { Illustration } from "../../components/Illustration";
 import { StepIndicator } from "../../components/StepIndicator";
@@ -18,6 +19,7 @@ import {
 import { useAppDispatch, useAppSelector } from "../../store/hooks";
 import { getBirthPlaceLabel, getComputedKundli, hasResolvedBirthPlace } from "../../utils/horoscope";
 import { dedupeBirthPlaceMatches, findClearBirthPlaceMatch, tryResolveSharedLocation } from "../../utils/locationInput";
+import { showFirstProblem } from "../../utils/showFirstProblem";
 import { hasErrors, validateHoroscopeDetails } from "../../utils/validation";
 
 export function Step4Horoscope() {
@@ -140,7 +142,7 @@ export function Step4Horoscope() {
     };
   }, [horoscope.birthPlace]);
 
-  const handleSubmit = (event: FormEvent) => {
+  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setSubmitted(true);
     setComputeMessage("");
@@ -151,6 +153,7 @@ export function Step4Horoscope() {
           ? "Fill in the birth details above and create the kundli, or tap Skip for now and add them later."
           : "Create the kundli to continue, or tap Skip for now and add it later."
       );
+      showFirstProblem(event.currentTarget);
       return;
     }
 
@@ -214,7 +217,7 @@ export function Step4Horoscope() {
   };
 
   return (
-    <section className="page-shell page-shell--narrow">
+    <section className="page-shell page-shell--narrow page-shell--steps">
       <form className="form-panel" onSubmit={handleSubmit}>
         <StepIndicator current={4} />
         <div className="section-heading">
@@ -408,26 +411,21 @@ export function Step4Horoscope() {
           ))}
         </fieldset>
 
-        <div className="form-actions">
-          <button
-            className="button button--secondary"
-            type="button"
-            onClick={() => {
-              dispatch(setCurrentStep(3));
-              navigate("/biodata/family");
-            }}
-          >
-            Back
-          </button>
+        <FormBar
+          onBack={() => {
+            dispatch(setCurrentStep(3));
+            navigate("/biodata/family");
+          }}
+        >
           {!computed ? (
             <button className="button button--secondary" type="button" onClick={goToTemplate}>
               Skip for now
             </button>
           ) : null}
-          <button className="button button--primary" type="submit" disabled={submitted && (isInvalid || !computed)}>
+          <button className="button button--primary" type="submit">
             Next
           </button>
-        </div>
+        </FormBar>
       </form>
     </section>
   );

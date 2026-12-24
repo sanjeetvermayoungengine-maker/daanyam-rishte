@@ -3,7 +3,7 @@ import { track } from "../analytics/analytics";
 import { useAuth } from "../auth/AuthContext";
 import { Illustration } from "../components/Illustration";
 import { ShareModal } from "../components/ShareModal";
-import { SharePermissionToggle } from "../components/SharePermissionToggle";
+import { ContactSwitch, ExactSwitches } from "../components/ShareSwitches";
 import { WhatsAppShareButton } from "../components/WhatsAppShareButton";
 import {
   fetchShareAnalyticsSummaryApi,
@@ -16,54 +16,37 @@ import {
 import {
   createShareDraftFromRecord,
   filterShares,
-  formatShareTypeLabel,
+  describeShareAmount,
+  getShareAmount,
   getShareStatus,
-  listSharePresetDefinitions,
+  shareAmountOptions,
   summarizeShareSource,
   type ShareStatusFilter,
-  type ShareTypeFilter,
+  type ShareAmountFilter,
 } from "../services/shareService";
-import type { SharePermissions } from "../store/bioDataSlice";
-import { describeHoroscopeSharing, normalizeSharePermissions } from "../utils/sharePermissions";
+import type { SharePermissions, ShareType } from "../store/bioDataSlice";
+import { changeSharePermission, describeHoroscopeSharing } from "../utils/sharePermissions";
 import { describeWhatReceiverSees } from "../utils/shareMessage";
 import { formatDisplayDate, getPublicShareUrl } from "../utils/formHelpers";
 
-const permissionLabels = [
-  {
-    id: "viewBasic" as const,
-    label: "Basic details",
-    description: "Name, profession, education, family summary"
-  },
-  {
-    id: "viewPhotos" as const,
-    label: "Photos",
-    description: "Profile and gallery photos"
-  },
-  {
-    id: "viewContact" as const,
-    label: "Contact",
-    description: "Phone and email"
-  }
-];
-
 export function SharePrivacySettings() {
   const { user, isConfigured } = useAuth();
-  const presetDefinitions = listSharePresetDefinitions();
   const [shares, setShares] = useState<ShareApiRecord[]>([]);
   const [analyticsSummary, setAnalyticsSummary] = useState<ShareAnalyticsSummary | null>(null);
   const [isShareOpen, setIsShareOpen] = useState(false);
-  const [initialShareType, setInitialShareType] = useState<ShareTypeFilter>("all");
+  const [initialShareType, setInitialShareType] = useState<ShareType | undefined>();
   const [selectedStatusFilter, setSelectedStatusFilter] = useState<ShareStatusFilter>("all");
-  const [selectedTypeFilter, setSelectedTypeFilter] = useState<ShareTypeFilter>("all");
+  const [selectedAmountFilter, setSelectedAmountFilter] = useState<ShareAmountFilter>("all");
   const [prefillShareId, setPrefillShareId] = useState<string | null>(null);
   const [copiedShareId, setCopiedShareId] = useState<string | null>(null);
   const [error, setError] = useState("");
   const [isLoading, setIsLoading] = useState(true);
 
   const now = new Date();
-  const filteredShares = filterShares(shares, selectedStatusFilter, selectedTypeFilter, now);
+  const filteredShares = filterShares(shares, selectedStatusFilter, selectedAmountFilter, now);
+  const amountsInUse = [...new Set(shares.map((share) => getShareAmount(share.permissions)))];
   const selectedShare = prefillShareId ? shares.find((share) => share.id === prefillShareId) ?? null : null;
-  const filterApplied = selectedStatusFilter !== "all" || selectedTypeFilter !== "all";
+  const filterApplied = selectedStatusFilter !== "all" || selectedAmountFilter !== "all";
 
   const refreshShares = async () => {
     if (isConfigured && !user) {
@@ -111,33 +94,13 @@ export function SharePrivacySettings() {
     }
 
     try {
-      const nextPermissions = normalizeSharePermissions({
-        ...share.permissions,
-        [permissionId]: checked,
-        ...(permissionId === "viewHoroscopeSummary" && !checked
-          ? {
-              viewHoroscopeBirthDetails: false,
-              viewHoroscopeDasha: false,
-              viewDetailedKundli: false,
-            }
-          : {}),
-        ...(permissionId === "viewDetailedKundli" && checked
-          ? {
-              viewHoroscopeSummary: true,
-              viewHoroscopeBirthDetails: true,
-              viewHoroscopeDasha: true,
-            }
-          : {}),
-        ...((permissionId === "viewHoroscopeBirthDetails" || permissionId === "viewHoroscopeDasha") && checked
-          ? { viewHoroscopeSummary: true }
-          : {}),
-      });
+      const nextPermissions = changeSharePermission(share.permissions, permissionId, checked);
       const updated = await updateSharePermissionsApi(shareId, nextPermissions);
       setShares((current) => current.map((item) => (item.id === shareId ? updated : item)));
       setAnalyticsSummary(await fetchShareAnalyticsSummaryApi());
     } catch (err) {
       console.error("[SharePrivacySettings updatePermission] failed:", err);
-      setError("Could not update permissions right now.");
+      setError("Could not change what this link shows right now.");
     }
   };
 
@@ -199,19 +162,19 @@ export function SharePrivacySettings() {
       ) : null}
 
       <div className="share-preset-row">
-        {presetDefinitions.map((preset) => (
+        {shareAmountOptions.map((option) => (
           <button
-            key={preset.shareType}
+            key={option.shareType}
             className="share-preset-chip"
             type="button"
             onClick={() => {
               setPrefillShareId(null);
-              setInitialShareType(preset.shareType);
+              setInitialShareType(option.shareType);
               setIsShareOpen(true);
             }}
           >
-            <strong>{preset.label}</strong>
-            <span>{preset.defaultExpiryDays} days</span>
+            <strong>{option.label}</strong>
+            <span>Works for {option.days} days</span>
           </button>
         ))}
       </div>
@@ -225,7 +188,7 @@ export function SharePrivacySettings() {
                 {analyticsSummary.topShares.map((item) => (
                   <div key={item.shareId} className="activity-list__item">
                     <strong>{item.label}</strong>
-                    <span>{formatShareTypeLabel(item.shareType)} · {item.openCount} opens</span>
+                    <span>{item.openCount} opens</span>
                   </div>
                 ))}
               </div>
@@ -263,12 +226,12 @@ export function SharePrivacySettings() {
             </select>
           </label>
           <label className="form-field">
-            <span>Share type</span>
-            <select value={selectedTypeFilter} onChange={(event) => setSelectedTypeFilter(event.target.value as ShareTypeFilter)}>
-              <option value="all">All types</option>
-              {presetDefinitions.map((option) => (
-                <option key={option.shareType} value={option.shareType}>
-                  {option.label}
+            <span>What they see</span>
+            <select value={selectedAmountFilter} onChange={(event) => setSelectedAmountFilter(event.target.value as ShareAmountFilter)}>
+              <option value="all">All links</option>
+              {amountsInUse.map((amount) => (
+                <option key={amount} value={amount}>
+                  {describeShareAmount(amount)}
                 </option>
               ))}
             </select>
@@ -279,7 +242,7 @@ export function SharePrivacySettings() {
               type="button"
               onClick={() => {
                 setSelectedStatusFilter("all");
-                setSelectedTypeFilter("all");
+                setSelectedAmountFilter("all");
               }}
             >
               Reset filters
@@ -298,7 +261,7 @@ export function SharePrivacySettings() {
       {!isConfigured || user ? (isLoading ? (
         <div className="empty-state">
           <h2>Loading share links</h2>
-          <p>Fetching your latest links, permissions, and access activity.</p>
+          <p>Fetching your latest links and who opened them.</p>
         </div>
       ) : filteredShares.length ? (
         <div className="share-list">
@@ -312,16 +275,16 @@ export function SharePrivacySettings() {
                     <h2>{share.label || share.recipient}</h2>
                     <p>{share.recipient}</p>
                     <div className="share-analytics-row">
-                      <span>Type: {formatShareTypeLabel(share.shareType)}</span>
+                      <span>{describeShareAmount(getShareAmount(share.permissions), share.permissions.viewContact)}</span>
                       <span>Source: {summarizeShareSource(share.source)}</span>
-                      <span>Expiry: {formatDisplayDate(share.expiryDate)}</span>
+                      <span>Works until: {formatDisplayDate(share.expiryDate)}</span>
                       <span>Opens: {share.openCount}</span>
                       <span>Last opened: {share.lastOpenedAt ? formatDisplayDate(share.lastOpenedAt.slice(0, 10)) : "Never"}</span>
                     </div>
                     <div className="share-meta-row">
-                      <span className="chip">Basic: {share.permissions.viewBasic ? "On" : "Off"}</span>
+                      <span className="chip">Personal and family details: {share.permissions.viewBasic ? "On" : "Off"}</span>
                       <span className="chip">Photos: {share.permissions.viewPhotos ? "On" : "Off"}</span>
-                      <span className="chip">Contact: {share.permissions.viewContact ? "On" : "Off"}</span>
+                      <span className="chip">Phone and email: {share.permissions.viewContact ? "On" : "Off"}</span>
                       <span className="share-meta-text">Horoscope: {describeHoroscopeSharing(share.permissions)}</span>
                       {share.label ? <span className="share-meta-text">Label: {share.label}</span> : null}
                     </div>
@@ -345,45 +308,15 @@ export function SharePrivacySettings() {
                   </button>
                 </div>
 
-                <div className="permission-list permission-list--grid">
-                  <SharePermissionToggle
-                    id="viewHoroscopeSummary"
-                    label="Horoscope summary"
-                    description="Rashi, nakshatra, gotra, and Mars dosha."
-                    checked={share.permissions.viewHoroscopeSummary}
+                <div className="share-item__switches">
+                  <ContactSwitch
+                    permissions={share.permissions}
                     onChange={(permissionId, checked) => updatePermission(share.id, permissionId, checked)}
                   />
-                  <SharePermissionToggle
-                    id="viewHoroscopeBirthDetails"
-                    label="Birth details"
-                    description="Birth date, time, and birthplace."
-                    checked={share.permissions.viewHoroscopeBirthDetails}
-                    disabled={!share.permissions.viewHoroscopeSummary || share.permissions.viewDetailedKundli}
+                  <ExactSwitches
+                    permissions={share.permissions}
                     onChange={(permissionId, checked) => updatePermission(share.id, permissionId, checked)}
                   />
-                  <SharePermissionToggle
-                    id="viewHoroscopeDasha"
-                    label="Dasha summary"
-                    description="Show the dasha without the full kundli."
-                    checked={share.permissions.viewHoroscopeDasha}
-                    disabled={!share.permissions.viewHoroscopeSummary || share.permissions.viewDetailedKundli}
-                    onChange={(permissionId, checked) => updatePermission(share.id, permissionId, checked)}
-                  />
-                  <SharePermissionToggle
-                    id="viewDetailedKundli"
-                    label="Full kundli"
-                    description="The whole kundli, with lagna, pada and dasha."
-                    checked={share.permissions.viewDetailedKundli}
-                    onChange={(permissionId, checked) => updatePermission(share.id, permissionId, checked)}
-                  />
-                  {permissionLabels.map((permission) => (
-                    <SharePermissionToggle
-                      key={permission.id}
-                      {...permission}
-                      checked={share.permissions[permission.id]}
-                      onChange={(permissionId, checked) => updatePermission(share.id, permissionId, checked)}
-                    />
-                  ))}
                 </div>
 
                 <div className="share-item__actions">
@@ -395,7 +328,7 @@ export function SharePrivacySettings() {
                     type="button"
                     onClick={() => {
                       setPrefillShareId(share.id);
-                      setInitialShareType("all");
+                      setInitialShareType(undefined);
                       setIsShareOpen(true);
                     }}
                   >
@@ -428,13 +361,13 @@ export function SharePrivacySettings() {
       ) : filterApplied ? (
         <div className="empty-state">
           <h2>No shares match these filters</h2>
-          <p>Try a different status or share type to find links quickly.</p>
+          <p>Try a different status or choice to find links quickly.</p>
           <button
             className="button button--secondary"
             type="button"
             onClick={() => {
               setSelectedStatusFilter("all");
-              setSelectedTypeFilter("all");
+              setSelectedAmountFilter("all");
             }}
           >
             Clear filters
@@ -460,10 +393,10 @@ export function SharePrivacySettings() {
         onClose={() => {
           setIsShareOpen(false);
           setPrefillShareId(null);
-          setInitialShareType("all");
+          setInitialShareType(undefined);
         }}
         source="share_dashboard"
-        initialShareType={initialShareType === "all" ? undefined : initialShareType}
+        initialShareType={initialShareType}
         prefill={selectedShare ? createShareDraftFromRecord(selectedShare) : null}
         onShareCreated={async (share) => {
           setShares((current) => [share, ...current]);

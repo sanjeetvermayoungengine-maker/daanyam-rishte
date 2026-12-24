@@ -67,6 +67,13 @@ describe("Skip for now", () => {
     expect(screen.getByText("template step")).toBeTruthy();
   });
 
+  it("takes the family to what stopped Next, because the button is always on screen", async () => {
+    renderAt("/biodata/horoscope");
+    fireEvent.click(screen.getByRole("button", { name: "Next" }));
+    await waitFor(() => expect(document.activeElement).toBe(screen.getByLabelText(/Birth Time \*/)));
+    expect((screen.getByRole("button", { name: "Next" }) as HTMLButtonElement).disabled).toBe(false);
+  });
+
   it("is not offered once there is a kundli", () => {
     store.dispatch(
       updateHoroscope({ computedKundli: { status: "ready", error: null, result: { rashi: "Kanya" } as never } })
@@ -87,8 +94,8 @@ describe("Skip for now", () => {
       store.dispatch(setTemplate(template));
       renderAt("/biodata/review");
       expect(screen.getAllByText("Test Person").length).toBeGreaterThan(0);
-      fireEvent.click(screen.getByRole("checkbox"));
-      fireEvent.click(screen.getByRole("button", { name: "Create my biodata" }));
+      expect(screen.queryByRole("checkbox")).toBeNull(); // Pressing the button is the confirmation.
+      fireEvent.click(screen.getByRole("button", { name: "Looks good, continue" }));
       await waitFor(() => expect(screen.getByText("preview page")).toBeTruthy());
     }
   );

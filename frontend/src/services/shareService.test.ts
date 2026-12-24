@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { ShareRecord } from "../store/bioDataSlice";
-import { createShareDraftFromRecord, filterShares, getShareStatus } from "./shareService";
+import { createShareDraftFromRecord, describeShareAmount, filterShares, getShareAmount, getSharePresetPermissions, getShareStatus } from "./shareService";
 
 function createShare(overrides: Partial<ShareRecord>): ShareRecord {
   return {
@@ -52,6 +52,20 @@ describe("shareService helpers", () => {
 
     const activeProspects = filterShares(shares, "active", "prospect", today);
     expect(activeProspects.map((share) => share.id)).toEqual(["1"]);
+  });
+
+  it("says what a link shows now, not what it started as", () => {
+    const family = getSharePresetPermissions("family");
+    for (const type of ["family", "prospect", "broker", "private", "horoscope_only"] as const) {
+      expect(getShareAmount(getSharePresetPermissions(type))).toBe(type);
+    }
+    expect(getShareAmount({ ...family, viewContact: true })).toBe("family");
+    expect(describeShareAmount("family", true)).toBe("Everything, with phone and email");
+    expect(getShareAmount({ ...family, viewPhotos: false })).toBe("custom");
+
+    const changed = createShare({ shareType: "family", expiryDate: "2099-01-01", permissions: { ...family, viewPhotos: false } });
+    expect(filterShares([changed], "all", "family")).toEqual([]);
+    expect(filterShares([changed], "all", "custom")).toEqual([changed]);
   });
 
   it("creates a duplicate draft from existing share", () => {
