@@ -1,5 +1,5 @@
 import { differenceInYears, format, parseISO } from "date-fns";
-import type { BioDataState, BioPhoto, Sibling } from "../store/bioDataSlice";
+import type { BioDataState, BioPhoto, PhotosState, Sibling } from "../store/bioDataSlice";
 
 export const stepRoutes = [
   "/biodata/personal",
@@ -39,6 +39,19 @@ export function getPrimaryPhoto(state: BioDataState): BioPhoto | undefined {
   const photo =
     state.photos.items.find((item) => item.id === state.photos.primaryPhotoId) ?? state.photos.items[0];
   return photo?.croppedUrl ? { ...photo, url: photo.croppedUrl } : photo;
+}
+
+/** The id of the uncropped copy of the main photo, on a shared biodata. */
+export const getWholePhotoId = (mainPhotoId: string) => `${mainPhotoId}-whole`;
+
+/** Every photo uncropped, the main one first. Empty for a single photo: the biodata already shows it. */
+export function getGalleryPhotos({ items, primaryPhotoId }: PhotosState): BioPhoto[] {
+  const main = items.find((photo) => photo.id === primaryPhotoId) ?? items[0];
+  if (!main) return [];
+
+  const wholeMain = items.find((photo) => photo.id === getWholePhotoId(main.id)) ?? main;
+  const photos = [wholeMain, ...items.filter((photo) => photo !== main && photo !== wholeMain)];
+  return photos.length > 1 ? photos : [];
 }
 
 function describeSibling({ name, relation, occupation, maritalStatus }: Sibling) {

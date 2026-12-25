@@ -31,10 +31,10 @@ function listTypedHoroscope(horoscope: HoroscopeDetails, withBirthDetails: boole
   ].filter(Boolean);
 }
 
-/** One line saying what the receiver will see. Pass hasPhotos and horoscope when they are known. */
+/** One line saying what the receiver will see. Pass photoCount and horoscope when they are known. */
 export function describeWhatReceiverSees(
   input: Partial<SharePermissions>,
-  hasPhotos = true,
+  photoCount = 1,
   horoscope?: HoroscopeDetails
 ): string {
   const permissions = normalizeSharePermissions(input);
@@ -42,7 +42,7 @@ export function describeWhatReceiverSees(
   const hidden: string[] = [];
 
   (permissions.viewBasic ? shown : hidden).push("personal and family details, with date of birth and income");
-  if (hasPhotos) (permissions.viewPhotos ? shown : hidden).push("photos");
+  if (photoCount) (permissions.viewPhotos ? shown : hidden).push(photoCount > 1 ? `all ${photoCount} photos` : "photos");
 
   if (horoscope && !getComputedKundli(horoscope)) {
     if (permissions.viewHoroscopeSummary) {

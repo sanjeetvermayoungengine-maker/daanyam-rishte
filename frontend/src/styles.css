@@ -837,6 +837,105 @@ main {
   width: 100%;
 }
 
+.photo-limit {
+  background: var(--gold-50);
+  border-radius: var(--radius-md);
+  margin: 18px 0 0;
+  padding: 12px 14px;
+}
+
+.photo-gallery {
+  margin: 24px auto 0;
+  max-width: 980px;
+}
+
+.photo-gallery__row {
+  display: grid;
+  gap: 8px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin-top: 12px;
+}
+
+.photo-gallery__row button {
+  background: none;
+  border: 0;
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  overflow: hidden;
+  padding: 0;
+}
+
+.photo-gallery__row img {
+  aspect-ratio: 1;
+  display: block;
+  object-fit: cover;
+  object-position: 50% 25%;
+  width: 100%;
+}
+
+.photo-viewer {
+  background: #000;
+  border: 0;
+  color: #fff;
+  height: 100%;
+  inset: 0;
+  margin: 0;
+  max-height: none;
+  max-width: none;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  position: fixed;
+  width: 100%;
+  z-index: 60;
+}
+
+/* Only while open, or it would show on the page when closed. */
+.photo-viewer[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+.photo-viewer__bar {
+  align-items: center;
+  display: flex;
+  flex: none;
+  justify-content: space-between;
+  padding: 6px 14px;
+}
+
+.photo-viewer__bar button {
+  background: none;
+  border: 0;
+  color: inherit;
+  cursor: pointer;
+  font: inherit;
+  font-weight: 700;
+  min-height: 44px;
+  padding: 0 8px;
+}
+
+.photo-viewer__bar button:disabled {
+  opacity: 0.4;
+}
+
+.photo-viewer__strip {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+
+.photo-viewer__strip img {
+  flex: 0 0 100%;
+  height: 100%;
+  min-width: 0;
+  object-fit: contain;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+  width: 100%;
+}
+
 /* As big as fits, leaving room for the title, slider and button on a small phone. */
 .photo-cropper {
   aspect-ratio: 1;

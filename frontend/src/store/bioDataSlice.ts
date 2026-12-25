@@ -49,7 +49,12 @@ export interface PhotoCrop {
 export interface PhotosState {
   items: BioPhoto[];
   primaryPhotoId: string | null;
+  /** Only on a shared biodata: the family was told that everyone with the link sees all these photos. */
+  gallery?: boolean;
 }
+
+/** Drafts from before the gallery may hold up to six. They keep them until the family chooses. */
+export const MAX_PHOTOS = 4;
 
 export interface Sibling {
   id: string;
@@ -270,7 +275,7 @@ const bioDataSlice = createSlice({
       state.photos = action.payload;
     },
     addPhoto(state, action: PayloadAction<BioPhoto>) {
-      if (state.photos.items.length >= 6) {
+      if (state.photos.items.length >= MAX_PHOTOS) {
         return;
       }
       state.photos.items.push(action.payload);
