@@ -30,16 +30,16 @@ describe("prepareBioDataForShare", () => {
     const item = (id: string) => ({ id, url: `whole-${id}`, name: id, uploadedAt: "", crop, croppedUrl: `square-${id}` });
     const prepared = await prepareBioDataForShare(
       { ...defaultBioDataState, photos: { primaryPhotoId: "b", items: [item("a"), item("b")] } },
-      async (url) => url
+      async (url) => `small-${url}`
     );
 
     expect(prepared.photos.items).toEqual([
-      { id: "a", url: "whole-a", name: "a", uploadedAt: "" },
+      { id: "a", url: "small-whole-a", name: "a", uploadedAt: "" },
       { id: "b", url: "square-b", name: "b", uploadedAt: "" },
-      { id: "b-whole", url: "whole-b", name: "b", uploadedAt: "" }
+      { id: "b-whole", url: "small-whole-b", name: "b", uploadedAt: "" }
     ]);
     expect(prepared.photos.gallery).toBe(true);
-    expect(getGalleryPhotos(prepared.photos).map((photo) => photo.url)).toEqual(["whole-b", "whole-a"]);
+    expect(getGalleryPhotos(prepared.photos).map((photo) => photo.url)).toEqual(["small-whole-b", "small-whole-a"]);
   });
 
   it("sends one photo once, with no gallery", async () => {

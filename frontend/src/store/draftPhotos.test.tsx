@@ -145,6 +145,19 @@ describe("photos from an older draft", () => {
     expect(await shrinkStoredPhotoDataUrl(large)).toBe(large);
   });
 
+  it("sends a 900px copy with a link and keeps the saved photo as it was", async () => {
+    decodedSize = { width: 810, height: 1080 };
+    const toDataURL = vi.spyOn(HTMLCanvasElement.prototype, "toDataURL").mockImplementation(function (
+      this: HTMLCanvasElement
+    ) {
+      return `data:image/jpeg;base64,${this.width}x${this.height}`;
+    });
+    const saved = `data:image/jpeg;base64,${"A".repeat(400)}`;
+    expect(await shrinkPhotoDataUrlForShare(saved)).toBe("data:image/jpeg;base64,675x900");
+    expect(toDataURL).toHaveBeenCalledWith("image/jpeg", 0.7);
+    expect(await shrinkStoredPhotoDataUrl(saved)).toBe(saved);
+  });
+
   it("turns a PNG into a JPEG on white, even when it is small", async () => {
     decodedSize = { width: 400, height: 300 };
     expect(await shrinkStoredPhotoDataUrl("data:image/png;base64,OLD")).toMatch(/^data:image\/jpeg/);
