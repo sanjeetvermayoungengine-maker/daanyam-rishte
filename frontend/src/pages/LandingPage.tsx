@@ -1,6 +1,7 @@
 import { Fragment, useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { Illustration } from "../components/Illustration";
+import { MAX_PHOTOS } from "../store/bioDataSlice";
 import "./LandingPage.css";
 
 /* ─── Types ─── */
@@ -25,7 +26,7 @@ const CONTENT: Record<Audience, AudienceContent> = {
     ),
     ctaPrimary: "Create my biodata",
     ctaSecondary: "See a sample",
-    trust: ["Free to start", "No ads or spam", "Your privacy, always"],
+    trust: ["Free", "No ads or spam", "Shared only by private link"],
   },
   you: {
     body: (
@@ -37,7 +38,7 @@ const CONTENT: Record<Audience, AudienceContent> = {
     ctaPrimary: "Start my biodata",
     ctaSecondary: "See a sample",
     trust: [
-      "Free to start",
+      "Free",
       "You decide who sees what",
       "No creepy matching algorithms",
     ],
@@ -45,17 +46,17 @@ const CONTENT: Record<Audience, AudienceContent> = {
   matchmakers: {
     body: (
       <>
-        Manage every client family in one workspace. Create biodatas in minutes,
-        organize by family, and share with full access control — no extra cost
-        per biodata.
+        We are planning a workspace for matchmakers, with every client family in
+        one place. It is not ready yet. Today you can make one biodata per
+        account and share it by private link.
       </>
     ),
-    ctaPrimary: "Explore matchmaker workspace",
-    ctaSecondary: "How it works",
+    ctaPrimary: "Create a biodata",
+    ctaSecondary: "See a sample",
     trust: [
-      "Unlimited biodatas",
-      "Client folders & templates",
-      "View tracking per share link",
+      "Workspace coming soon",
+      "Free",
+      "See when a link is opened",
     ],
   },
 };
@@ -305,7 +306,7 @@ export function LandingPage() {
                   num: "०१",
                   hindi: "भरें",
                   title: "Fill your details",
-                  desc: "A guided 5-step form covering personal details, family, education, and horoscope. Takes about 15 minutes.",
+                  desc: "Six short steps: personal details, photos, family, kundli, design and a last check. Takes about 15 minutes.",
                   icon: (
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--color-accent)" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
                       <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
@@ -333,7 +334,7 @@ export function LandingPage() {
                   num: "०३",
                   hindi: "भेजें",
                   title: "Share privately",
-                  desc: "Create personal share links. Decide which sections each recipient sees. Revoke access anytime.",
+                  desc: "Create a private link for each family. Decide what each link shows. End a link anytime.",
                   icon: (
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--color-accent)" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
                       <circle cx="18" cy="5" r="3" /><circle cx="6" cy="12" r="3" /><circle cx="18" cy="19" r="3" />
@@ -374,7 +375,7 @@ export function LandingPage() {
                 <div className="lp-trad-sym" style={{ color: "var(--color-secondary)" }}>☸</div>
                 <div>
                   <div className="lp-trad-name">Jain</div>
-                  <div className="lp-trad-tags">Sect · Samaj · Pravachan · Gotra</div>
+                  <div className="lp-trad-tags">Community · Gotra · Nakshatra · Rashi</div>
                 </div>
               </div>
 
@@ -415,13 +416,13 @@ export function LandingPage() {
               </h2>
               <p className="lp-mm-body lp-reveal lp-d2">
                 If you're managing 50–100 families at a time, a simple biodata
-                form isn't enough. Rishte's matchmaker workspace will give you a full
-                client management system — built around how you actually work.
+                form isn't enough. We are planning a matchmaker workspace built around how you
+                actually work. This is what we have in mind.
               </p>
 
               <div className="lp-mm-feats lp-reveal lp-d2">
                 {[
-                  ["Unlimited client biodatas", "— no per-family charge, ever"],
+                  ["Many client biodatas", "— all in one account"],
                   ["Client folders", "— organize every family, search instantly"],
                   ["Reusable templates", "— create once, apply across similar profiles"],
                   ["View tracking", "— see which families opened which profiles"],
@@ -503,12 +504,11 @@ export function LandingPage() {
             </div>
             <h2 className="lp-section-title">Simple pricing</h2>
             <p className="lp-section-sub">
-              Start free. Upgrade only when you need to.
+              One plan, and it is free.
             </p>
           </div>
 
           <div className="lp-pricing-grid lp-reveal lp-d1">
-            {/* Free tier */}
             <div className="lp-price-card">
               <div className="lp-price-header">
                 <span className="lp-price-name">Free</span>
@@ -516,42 +516,16 @@ export function LandingPage() {
                   <span className="lp-price-currency">₹</span>0
                 </span>
               </div>
-              <p className="lp-price-desc">
-                1 biodata, 3 share links, all templates included.
-              </p>
+              <p className="lp-price-desc">Everything on Rishte today is included.</p>
               <ul className="lp-price-list">
-                <li><CheckIcon /> 1 biodata profile</li>
-                <li><CheckIcon /> 3 private share links</li>
-                <li><CheckIcon /> All 4 design templates</li>
-                <li><CheckIcon /> Horoscope &amp; gotra fields</li>
-              </ul>
-              <Link to="/onboarding" className="button button--secondary lp-price-cta">
-                Get started, free
-              </Link>
-            </div>
-
-            {/* Family tier */}
-            <div className="lp-price-card lp-price-featured">
-              <div className="lp-price-popular">Popular</div>
-              <div className="lp-price-header">
-                <span className="lp-price-name">Family</span>
-                <span className="lp-price-amount">
-                  <span className="lp-price-currency">₹</span>99
-                  <span className="lp-price-period">/mo</span>
-                </span>
-              </div>
-              <p className="lp-price-desc">
-                Unlimited biodatas &amp; shares for the whole family.
-              </p>
-              <ul className="lp-price-list">
-                <li><CheckIcon /> Unlimited biodata profiles</li>
-                <li><CheckIcon /> Unlimited share links</li>
-                <li><CheckIcon /> View tracking per link</li>
-                <li><CheckIcon /> Priority support</li>
-                <li><CheckIcon /> PDF download &amp; print</li>
+                <li><CheckIcon /> One biodata, with up to {MAX_PHOTOS} photos</li>
+                <li><CheckIcon /> Private links, and you choose what each one shows</li>
+                <li><CheckIcon /> See when a link is opened, and end it any time</li>
+                <li><CheckIcon /> All 4 designs</li>
+                <li><CheckIcon /> Kundli from the birth details, and gotra</li>
               </ul>
               <Link to="/onboarding" className="button button--primary lp-price-cta">
-                Start with Family, ₹99/mo
+                Create my biodata
               </Link>
             </div>
           </div>
@@ -577,7 +551,7 @@ export function LandingPage() {
           {/* Numbers */}
           <div className="lp-trust-numbers lp-reveal lp-d1">
             {[
-              ["Hindu & Jain", "families across India"],
+              ["Hindu & Jain", "Families it is made for"],
               ["Zero", "Ads. Ever."],
               ["Your terms", "not a platform's"],
             ].map(([n, l]) => (
@@ -598,7 +572,7 @@ export function LandingPage() {
                   </svg>
                 ),
                 title: "You control who sees what",
-                desc: "Share only the sections each recipient needs. Horoscope, photo, contact — all on separate links.",
+                desc: "For each link, choose whether it shows photos, the horoscope, and your phone and email.",
                 delay: "",
               },
               {
@@ -652,14 +626,14 @@ export function LandingPage() {
           <div className="lp-final-cta-content lp-reveal">
             <h2 className="lp-final-h2">Ready to begin?</h2>
             <p className="lp-final-sub">
-              Your biodata is free. Your privacy is guaranteed.
+              Your biodata is free, and you choose who gets the link.
               <br />
               Takes about 15 minutes.
             </p>
             <Link to="/onboarding" className="button button--primary lp-final-btn">
               Create my biodata
             </Link>
-            <p className="lp-final-note">No account required to start</p>
+            <p className="lp-final-note">Sign in with your phone number or Google</p>
           </div>
         </div>
       </section>

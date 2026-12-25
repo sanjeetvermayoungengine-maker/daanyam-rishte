@@ -17,7 +17,7 @@ const FAQS = [
   {
     question: "Can Nadi dosha be cancelled?",
     answer:
-      "Yes, several exceptions exist: same nadi but different nakshatras (Eka nakshatra dosha doesn't apply); both nakshatras have the same lord; certain rashi pairings between the partners. Detailed kundli analysis is needed — Daanyam's tool flags applicable cancellations automatically.",
+      "Yes, several exceptions exist: same nadi but different nakshatras (Eka nakshatra dosha doesn't apply); both nakshatras have the same lord; certain rashi pairings between the partners. Detailed kundli analysis is needed — Daanyam's Nadi Dosha calculator checks two common cancellations: same rashi with different nakshatras, and same nakshatra with different padas.",
   },
   {
     question: "What are the remedies for Nadi dosha?",
@@ -45,9 +45,9 @@ export function KundliMilanNadiDosha() {
         </p>
 
         <DaanyamCrossLink
-          href="https://daanyam.in/kundli-milan"
+          href="https://daanyam.in/nadi-dosha"
           heading="Check for Nadi dosha"
-          body="Daanyam's free kundli milan tool checks for Nadi dosha along with all applicable cancellations — get a clear yes/no in 30 seconds."
+          body="Daanyam's free Nadi Dosha calculator checks both charts for Nadi dosha and two common cancellations."
           cta="Check on Daanyam"
         />
 
@@ -114,7 +114,7 @@ export function KundliMilanNadiDosha() {
         </p>
         <p>
           As with <Link to="/kundli-milan/manglik">Manglik dosha</Link>, the right approach is detailed analysis rather than panic. A complete Ashtakoot breakdown plus the cancellation analysis tells the real story — get yours free on{" "}
-          <a href="https://daanyam.in/kundli-milan" target="_blank" rel="noopener noreferrer">
+          <a href="https://daanyam.in/kundli-matching" target="_blank" rel="noopener noreferrer">
             Daanyam
           </a>
           .

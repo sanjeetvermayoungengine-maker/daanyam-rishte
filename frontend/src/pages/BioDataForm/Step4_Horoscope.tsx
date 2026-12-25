@@ -375,13 +375,13 @@ export function Step4Horoscope() {
               </div>
               {/* Cross-link to Daanyam — opportunity to get the full kundli with the user already in horoscope context */}
               <p className="muted-text" style={{ marginTop: 12, fontSize: 13 }}>
-                Want the complete janma kundli (full chart, divisional charts, dasha tables)?{" "}
+                Want to see the full birth chart?{" "}
                 <a
-                  href="https://daanyam.in/kundli?utm_source=rishte&utm_medium=crosslink&utm_campaign=horoscope_step"
+                  href="https://daanyam.in/free-vedic-birth-chart?utm_source=rishte&utm_medium=crosslink&utm_campaign=horoscope_step"
                   target="_blank"
                   rel="noopener noreferrer"
                 >
-                  Get the full kundli on Daanyam →
+                  See it free on Daanyam →
                 </a>
               </p>
             </>

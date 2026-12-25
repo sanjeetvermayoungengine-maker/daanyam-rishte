@@ -22,7 +22,7 @@ const FAQS = [
   {
     question: "Is photo necessary on a Muslim biodata?",
     answer:
-      "It depends on family preference. Many practicing Muslim families exchange photos only after initial interest is mutual, while others share photos upfront. Rishte lets you share a biodata without photos and add them later — a per-share visibility control specifically designed for this.",
+      "It depends on family preference. Many practicing Muslim families exchange photos only after initial interest is mutual, while others share photos upfront. Rishte lets you hide photos on a link and turn them on later.",
   },
 ];
 
@@ -144,11 +144,11 @@ export function BiodataFormatMuslim() {
 
         <h2>Privacy and photos</h2>
         <p>
-          Many practising Muslim families prefer to exchange photos only after initial mutual interest. Rishte was built with this in mind — you can share a biodata without photos visible, and unlock photo access on a per-share basis once both families are aligned. <Link to="/privacy-first-matchmaking">Read more about privacy-first matchmaking</Link>.
+          Many practising Muslim families prefer to exchange photos only after initial mutual interest. On Rishte you can share a link with photos hidden, and turn them on for that link once both families are aligned. <Link to="/privacy-first-matchmaking">Read more about privacy-first matchmaking</Link>.
         </p>
 
         <p>
-          The platform also supports Urdu script (اردو) and English in templates, and lets you keep WhatsApp/phone contact private until the rishta is being seriously considered.
+          You can choose Muslim as the religion in the form, and your phone and email stay hidden unless you turn them on. Rishte is made for Hindu and Jain families first, so sign-up has no Muslim option yet, and there are no fields for sect, maslak or deen.
         </p>
 
         <FAQSection faqs={FAQS} />

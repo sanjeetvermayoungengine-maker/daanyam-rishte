@@ -17,7 +17,7 @@ const FAQS = [
   {
     question: "How does Rishte protect my data?",
     answer:
-      "Three layers: (1) no public profiles — your biodata only exists when you generate a share link; (2) per-share visibility — you choose what's visible on each link (photo, contact, full kundli); (3) revocation — you can revoke any link instantly, cutting off access.",
+      "Three layers: (1) no public profiles — your biodata is not listed or searchable, and opens only with a link you make; (2) per-share visibility — you choose what's visible on each link (photo, contact, full kundli); (3) revocation — you can revoke any link instantly, cutting off access.",
   },
   {
     question: "Can families I share with forward my biodata?",
@@ -72,10 +72,10 @@ export function PrivacyFirstMatchmaking() {
           When you create a share, you choose what's visible on that specific link:
         </p>
         <ul>
-          <li>Name and basic details: on / off</li>
+          <li>Personal and family details, with the name: on / off</li>
           <li>Photos: on / off</li>
           <li>Horoscope summary: on / off</li>
-          <li>Detailed kundli (birth time, full chart): on / off</li>
+          <li>Full kundli (birth time and place, lagna, pada, dasha): on / off</li>
           <li>Contact (phone, email): on / off</li>
         </ul>
         <p>
@@ -94,12 +94,12 @@ export function PrivacyFirstMatchmaking() {
 
         <h3>5. Expiry dates</h3>
         <p>
-          Every share link has an expiry — typically 30, 60, or 90 days. After that, the link auto-revokes. No stale biodatas floating around years later.
+          Every share link has an end date. We suggest one, between 10 and 45 days away, and you can change it when you make the link. After that date the link stops working. No stale biodatas floating around years later.
         </p>
 
         <h2>What this looks like in practice</h2>
         <p>
-          Imagine your aunt asks for your biodata to forward to a family she knows. Instead of sending a PDF, you create a "family-share" link with photo + contact visible. She forwards it. The recipient family opens it; you see the view in your dashboard.
+          Imagine your aunt asks for your biodata to forward to a family she knows. Instead of sending a PDF, you create a "family-share" link with photo + contact visible. She forwards it. The recipient family opens it; you see on your Shares page that the link was opened.
         </p>
         <p>
           A week later, a different friend asks for your biodata for a broker. You create a "broker-share" link with photo hidden and contact hidden. The broker can see your basic details, but not your face or phone number. If you want to share more later, you can — or revoke entirely.

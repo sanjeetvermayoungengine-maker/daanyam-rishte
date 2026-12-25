@@ -10,6 +10,7 @@ import {
   defaultShareType,
   getPresetExpiryDate,
   describeShareAmount,
+  getContactName,
   getShareAmount,
   getSharePresetPermissions,
   shareAmountOptions,
@@ -61,6 +62,7 @@ export function ShareModal({
   const [createdShare, setCreatedShare] = useState<ShareRecord | null>(null);
   const [copyStatus, setCopyStatus] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const contactName = getContactName(bioData.personalDetails.email);
   const amount = getShareAmount(permissions);
   const isOwnMix = !shareAmountOptions.some((option) => option.shareType === amount);
   const matchCheck = describeMatchCheck(permissions, bioData.horoscope, bioData.personalDetails.dob);
@@ -211,7 +213,7 @@ export function ShareModal({
             />
             <div className="share-created">
               <h3>Link for: {createdShare.label || createdShare.recipient}</h3>
-              <p className="share-visibility">{describeWhatReceiverSees(createdShare.permissions, photoCount, bioData.horoscope)}</p>
+              <p className="share-visibility">{describeWhatReceiverSees(createdShare.permissions, photoCount, bioData.horoscope, contactName)}</p>
               <WhatsAppShareButton link={getPublicShareUrl(createdShare.token)} />
               <div className="share-secondary-actions">
                 {typeof navigator.share === "function" ? (
@@ -290,7 +292,7 @@ export function ShareModal({
               <small>Only you see this. It helps you tell your links apart.</small>
             </fieldset>
 
-            <p className="share-visibility">{describeWhatReceiverSees(permissions, photoCount, bioData.horoscope)}</p>
+            <p className="share-visibility">{describeWhatReceiverSees(permissions, photoCount, bioData.horoscope, contactName)}</p>
             {error ? <p className="field-error" role="alert">{error}</p> : null}
             {matchCheck ? <p className="share-match-note">{matchCheck}</p> : null}
 
@@ -317,17 +319,17 @@ export function ShareModal({
                           setExpiryDate(getPresetExpiryDate(option.shareType));
                         }}
                       />
-                      {describeShareAmount(option.shareType, permissions.viewContact)}
+                      {describeShareAmount(option.shareType, permissions.viewContact, contactName)}
                     </label>
                   ))}
-                  {isOwnMix ? <p className="field-helper">Now: {describeShareAmount(amount).toLowerCase()}, set below.</p> : null}
+                  {isOwnMix ? <p className="field-helper">Now: {describeShareAmount(amount, false, contactName).toLowerCase()}, set below.</p> : null}
                   {getComputedKundli(bioData.horoscope) ? null : (
                     <p className="field-helper">
                       You have not made a kundli yet. Only the horoscope details you typed can be shared.
                     </p>
                   )}
                 </fieldset>
-                <ContactSwitch permissions={permissions} onChange={updatePermission} />
+                <ContactSwitch permissions={permissions} contactName={contactName} onChange={updatePermission} />
                 <FormField
                   label="Link works until"
                   name="share-expiry"

@@ -21,11 +21,11 @@ export function AboutPage() {
         </p>
 
         <p style={{ marginBottom: 20 }}>
-          With Rishte you create one beautiful, private biodata and share it with specific families using controlled links. You decide who sees the photo, who sees the horoscope, and who gets contact details. You can revoke access anytime. No public profile. No ads. No matchmaking algorithm deciding your future.
+          With Rishte you create one beautiful, private biodata and share it with specific families using controlled links. You decide who sees the photo, who sees the horoscope, and who gets contact details. You can end a link anytime. No public profile. No ads. No matchmaking algorithm deciding your future.
         </p>
 
         <p style={{ marginBottom: 20 }}>
-          The platform is purpose-built for Hindu and Jain traditions — with fields for Gotra, Nakshatra, Rashi, Manglik status, Sect, and Samaj built in from day one, not bolted on. It is powered by Daanyam's Vedic astrology engine for horoscope generation and kundli details.
+          The platform is purpose-built for Hindu and Jain traditions — with room for community, Gotra (also the mother's, dadi's and nani's), Nakshatra, Rashi and Manglik status. Daanyam's Vedic astrology engine works out the kundli details from the birth date, time and place.
         </p>
 
         <p style={{ marginBottom: 20 }}>

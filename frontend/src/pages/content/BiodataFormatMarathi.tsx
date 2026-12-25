@@ -12,7 +12,7 @@ const FAQS = [
   {
     question: "Should I write the biodata in Marathi or English?",
     answer:
-      "Both work. Marathi (देवनागरी script) is traditional and respected, especially when the conversation is with older family members. English is practical for forwarding on WhatsApp and reaching families across regions. On Rishte you can include both — title in Marathi, fields in English.",
+      "Both work. Marathi (देवनागरी script) is traditional and respected, especially when the conversation is with older family members. English is practical for forwarding on WhatsApp and reaching families across regions. On Rishte you can type names and details in Marathi; the headings are in English.",
   },
   {
     question: "What is gotra and why does it appear on Marathi biodatas?",
@@ -142,7 +142,7 @@ export function BiodataFormatMarathi() {
         </p>
 
         <p>
-          On Rishte you can create a Marathi-friendly biodata in 5 minutes — the platform supports Devanagari script and the templates work beautifully with both Marathi and English content.
+          On Rishte you can make a biodata in about 15 minutes. You can type names and details in Marathi or English; the headings are in English. There is no separate field for kuldaivat or native place yet.
         </p>
 
         <FAQSection faqs={FAQS} />

@@ -142,7 +142,7 @@ export function BiodataFormatGujarati() {
         </p>
 
         <p>
-          Rishte's biodata builder works beautifully for Gujarati biodatas — templates support Gujarati script (ગુજરાતી) and English side-by-side, and you can keep contact details private while still sharing with verified families.
+          On Rishte you can type names and details in Gujarati (ગુજરાતી) or English; the headings are in English. Your phone and email stay hidden unless you turn them on for a link. There is no separate field for kuldevi, mool gaam or diet yet.
         </p>
 
         <FAQSection faqs={FAQS} />

@@ -89,9 +89,21 @@ export function getShareAmount(permissions: SharePermissions): ShareAmount {
   return match ?? "custom";
 }
 
-export function describeShareAmount(amount: ShareAmount, viewContact = false) {
+/** What the contact switch covers. Email is optional, so do not name it when there is none. */
+export type ContactName = "phone and email" | "phone number";
+
+export function getContactName(email: string): ContactName {
+  return email.trim() ? "phone and email" : "phone number";
+}
+
+export function describeShareAmount(
+  amount: ShareAmount,
+  viewContact = false,
+  contactName: ContactName = "phone and email"
+) {
   if (amount === "custom") return "Your own choice";
-  return amount === "family" && viewContact ? "Everything, with phone and email" : shareAmountLabels[amount];
+  if (amount !== "family") return shareAmountLabels[amount];
+  return `Everything${viewContact ? ", with" : " except"} ${contactName}`;
 }
 
 export const defaultShareType: ShareType = "family";

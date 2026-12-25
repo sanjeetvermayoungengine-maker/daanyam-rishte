@@ -39,7 +39,7 @@ export function BiodataFormatBoy() {
       <ContentLayout
         picture="height"
         heading="Biodata Format for Marriage for Boy"
-        subheading="A complete sample biodata format for grooms — what to include, how to phrase it, and a free template you can create in 5 minutes."
+        subheading="A complete sample biodata format for grooms — what to include, how to phrase it, and a free biodata you can make in about 15 minutes."
         breadcrumbs={[
           { label: "Biodata Format", to: "/biodata-format" },
           { label: "For Boy" },
@@ -154,7 +154,7 @@ export function BiodataFormatBoy() {
         <h3>4. Horoscope</h3>
         <p>
           At minimum: DOB, time, place. If you can, add rashi, nakshatra, gotra, and manglik status — these are the four fields families check first.{" "}
-          <Link to="/kundli-milan">Learn how kundli matching works</Link> if you're curious. On Rishte, the horoscope step auto-generates all of these for you.
+          <Link to="/kundli-milan">Learn how kundli matching works</Link> if you're curious. On Rishte, the horoscope step works out your rashi, nakshatra and manglik status, and you type the gotra.
         </p>
 
         <h3>5. About me (optional but recommended)</h3>
@@ -176,9 +176,9 @@ export function BiodataFormatBoy() {
           <li>Writing in the third person ("Arjun is a smart, ambitious...") — first person reads more naturally</li>
         </ul>
 
-        <h2>Create your biodata in 5 minutes</h2>
+        <h2>Create your biodata in about 15 minutes</h2>
         <p>
-          Rishte has a step-by-step biodata builder designed for Indian grooms. You enter your details, pick from four templates (traditional, modern, premium, split-photo), and generate a beautiful PDF or shareable link. Photos and horoscope details are private by default — you choose who sees what on each share.
+          Rishte has a step-by-step biodata builder for Indian families. You enter your details, pick from four templates (traditional, modern, premium, split-photo), and share it by private link. Your phone and email stay hidden unless you turn them on, and for each link you choose whether photos and horoscope details show. Rishte does not have a place for "About me" or partner preferences yet, so share those in your message.
         </p>
 
         <FAQSection faqs={FAQS} />

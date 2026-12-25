@@ -4,7 +4,7 @@ import { Provider } from "react-redux";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { getPresetExpiryDate, getSharePresetPermissions } from "../services/shareService";
 import { store } from "../store";
-import { resetBioData, updateHoroscope, updatePhotos } from "../store/bioDataSlice";
+import { resetBioData, updateHoroscope, updatePersonalDetails, updatePhotos } from "../store/bioDataSlice";
 import { setLanguage } from "../store/onboardingSlice";
 import { MemoryRouter } from "react-router-dom";
 import { ShareModal } from "./ShareModal";
@@ -79,6 +79,16 @@ describe("How much should they see?", () => {
   };
   const choose = (name: string) => fireEvent.click(screen.getByRole("radio", { name }));
   const contact = () => screen.getByRole("checkbox", { name: /Show my phone and email/ });
+  beforeEach(() => act(() => void store.dispatch(updatePersonalDetails({ email: "family@example.com" }))));
+  afterEach(() => void store.dispatch(resetBioData()));
+
+  it("does not speak of an email the family never gave", () => {
+    act(() => void store.dispatch(updatePersonalDetails({ email: "" })));
+    fireEvent.click(screen.getByRole("checkbox", { name: /Show my phone number/ }));
+    expect(screen.getByRole("radio", { name: "Everything, with phone number" })).toBeTruthy();
+    expect(screen.getByText(/They will see: .*phone number/)).toBeTruthy();
+    expect(document.body.textContent).not.toMatch(/email/i);
+  });
 
   it("asks one question in plain words", () => {
     expect(screen.getAllByRole("radio").map((radio) => radio.closest("label")?.textContent)).toEqual([

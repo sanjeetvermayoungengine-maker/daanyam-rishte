@@ -158,3 +158,39 @@ describe("the photos on a shared biodata", () => {
     expect(screen.queryByRole("heading", { name: "Photos" })).toBeNull();
   });
 });
+
+describe("contact details", () => {
+  const openLink = async (viewContact: boolean, contact: { phone: string; email: string }) => {
+    fetchPublicShareByToken.mockResolvedValue({
+      share: {
+        shareType: "family",
+        permissions: { ...getSharePresetPermissions("family"), viewContact },
+        expiryDate: "2099-01-01",
+      },
+      bioData: {
+        ...defaultBioDataState,
+        personalDetails: { ...defaultBioDataState.personalDetails, fullName: "Test Person", ...contact },
+      },
+    });
+    renderShare();
+    await screen.findAllByText("Test Person");
+  };
+  const href = (name: string) => screen.queryByRole("link", { name })?.getAttribute("href");
+
+  it("offers a call when the family gave no email", async () => {
+    await openLink(true, { phone: "9000000001", email: "" });
+    expect(href("Call 9000000001")).toBe("tel:+919000000001");
+    expect(href("Email")).toBeUndefined();
+  });
+
+  it("offers both when both were given", async () => {
+    await openLink(true, { phone: "9000000001", email: "family@example.com" });
+    expect(href("Call 9000000001")).toBe("tel:+919000000001");
+    expect(href("Email")).toBe("mailto:family@example.com");
+  });
+
+  it("shows neither when the family kept them hidden", async () => {
+    await openLink(false, { phone: "9000000001", email: "family@example.com" });
+    expect(document.querySelector('a[href^="tel:"], a[href^="mailto:"]')).toBeNull();
+  });
+});

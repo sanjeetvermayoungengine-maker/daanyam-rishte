@@ -54,7 +54,7 @@ export const SEO_ROUTES: SeoRoute[] = [
     path: "/biodata-format/boy",
     title: "Biodata Format for Marriage for Boy — Sample & Template | Rishte by Daanyam",
     description:
-      "Free biodata format for boys/grooms with sample text, what to write, and a downloadable template. Build a professional marriage biodata in 5 minutes.",
+      "Free biodata format for boys/grooms with sample text and what to write. Make your marriage biodata online in about 15 minutes.",
     priority: 0.85,
     changefreq: "monthly",
   },
@@ -62,7 +62,7 @@ export const SEO_ROUTES: SeoRoute[] = [
     path: "/biodata-format/girl",
     title: "Biodata Format for Marriage for Girl — Sample & Template | Rishte by Daanyam",
     description:
-      "Free biodata format for girls/brides with sample text, family details guidance, and a beautiful template. Build a professional marriage biodata in 5 minutes.",
+      "Free biodata format for girls/brides with sample text, family details guidance and photo tips. Make your marriage biodata online in about 15 minutes.",
     priority: 0.85,
     changefreq: "monthly",
   },
@@ -94,7 +94,7 @@ export const SEO_ROUTES: SeoRoute[] = [
     path: "/biodata-format/muslim",
     title: "Muslim Marriage Biodata Format — Nikah Biodata Sample | Rishte by Daanyam",
     description:
-      "Muslim marriage biodata format with sample text, nikah-appropriate fields, and a beautiful template. Create your biodata privately in minutes.",
+      "Muslim marriage biodata format with sample text, what to include, sect and maslak guidance, and how to share photos carefully.",
     priority: 0.8,
     changefreq: "monthly",
   },
@@ -120,7 +120,7 @@ export const SEO_ROUTES: SeoRoute[] = [
     path: "/vivah-muhurat/2027",
     title: "Shubh Vivah Muhurat 2027 — Auspicious Wedding Dates | Rishte by Daanyam",
     description:
-      "Shubh vivah muhurat 2027 — auspicious wedding dates for the year ahead, month by month, with nakshatra and tithi. Powered by Daanyam.",
+      "Shubh vivah muhurat 2027: the months usually chosen and avoided for weddings, an early outlook, and where to find exact dates.",
     priority: 0.7,
     changefreq: "monthly",
   },
@@ -136,7 +136,7 @@ export const SEO_ROUTES: SeoRoute[] = [
     path: "/wedding-checklist/biodata",
     title: "How to Make a Marriage Biodata — Step-by-Step | Rishte by Daanyam",
     description:
-      "Step-by-step guide to making a marriage biodata. What to include, photos, family details, horoscope. Create yours free on Rishte in 5 minutes.",
+      "Step-by-step guide to making a marriage biodata. What to include, photos, family details, horoscope. Create yours free on Rishte in about 15 minutes.",
     priority: 0.75,
     changefreq: "monthly",
   },

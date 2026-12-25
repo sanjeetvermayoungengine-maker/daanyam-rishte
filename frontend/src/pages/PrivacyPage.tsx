@@ -21,7 +21,7 @@ export function PrivacyPage() {
         Privacy Policy
       </h1>
       <p className="muted-text" style={{ marginBottom: 40 }}>
-        Last updated: 24 December 2026 · Applies to rishte.daanyam.in
+        Last updated: 25 December 2026 · Applies to rishte.daanyam.in
       </p>
 
       <Section title="Who we are">
@@ -33,9 +33,9 @@ export function PrivacyPage() {
       <Section title="What data we collect">
         <p style={{ marginBottom: 12 }}>When you use Rishte, we may collect:</p>
         <ul style={{ paddingLeft: 20, marginBottom: 12 }}>
-          <li style={{ marginBottom: 8 }}><strong>Biodata information</strong> — name, date of birth, religion, caste, gotra (also the mother's, dadi's and nani's, if you add them), horoscope details (birth time &amp; place, rashi, nakshatra), family names and occupations, siblings and whether they are married, education, profession, income, photos, and contact details. You provide this voluntarily to create your biodata.</li>
+          <li style={{ marginBottom: 8 }}><strong>Biodata information</strong> — name, date of birth, religion, caste, gotra (also the mother's, dadi's and nani's, if you add them), horoscope details (birth time &amp; place, rashi, nakshatra), family names and occupations, siblings and whether they are married, education, profession, income, photos, and contact details (email is optional). You provide this voluntarily to create your biodata.</li>
           <li style={{ marginBottom: 8 }}><strong>Account information</strong> — your phone number, or your Google account's name and email if you sign in with Google. We do not store passwords.</li>
-          <li style={{ marginBottom: 8 }}><strong>Usage data</strong> — which share links have been opened and when, to provide view-tracking features you explicitly enable.</li>
+          <li style={{ marginBottom: 8 }}><strong>Usage data</strong> — when each share link is created, changed, opened or ended, so you can see this on your Shares page. For each opening we also keep the browser type, the page it was opened from and a scrambled form of the IP address, which we use to count visitors.</li>
           <li style={{ marginBottom: 8 }}><strong>Anonymous usage statistics</strong> — which pages are opened and a few actions: starting, signing in, finishing a biodata, creating or sending a link, opening a shared biodata, checking a kundli match (that it was checked, never the birth details or the result), and tapping "check the match" or "make your own". With these we record the type of share link, the template chosen, whether a photo or kundli was added (yes or no), the sign-in method, basic browser and device type, and the site or campaign that brought you here. We never include names, phone numbers, emails, photos, birth details, recipient names or anything else written in a biodata. Private share links are removed before anything is sent.</li>
           <li style={{ marginBottom: 8 }}><strong>Device &amp; browser data</strong> — standard server logs (IP address, user agent, timestamps) retained for up to 30 days for security purposes.</li>
         </ul>
@@ -46,7 +46,7 @@ export function PrivacyPage() {
         <p style={{ marginBottom: 12 }}>We use your data solely to:</p>
         <ul style={{ paddingLeft: 20 }}>
           <li style={{ marginBottom: 8 }}>Display your biodata to recipients you explicitly share it with via private links.</li>
-          <li style={{ marginBottom: 8 }}>Authenticate your account via OTP.</li>
+          <li style={{ marginBottom: 8 }}>Sign you in, with an OTP or with Google.</li>
           <li style={{ marginBottom: 8 }}>Generate horoscope details using Daanyam's Vedic astrology engine.</li>
           <li style={{ marginBottom: 8 }}>Show you view-tracking information for your own share links.</li>
           <li style={{ marginBottom: 8 }}>Count how many families create, share and open biodatas, so we can improve Rishte.</li>
@@ -56,7 +56,7 @@ export function PrivacyPage() {
 
       <Section title="Who sees your biodata">
         <p>
-          Your biodata is <strong>not public</strong>. It is only accessible to people you share a private link with. Each link can be configured to show or hide sections (photo, horoscope, contact details). You can revoke any link at any time, immediately preventing further access. Daanyam staff can access your biodata only for support purposes when you request it.
+          Your biodata is <strong>not public</strong>. It opens only with a private link. Anyone who has the link can open it, so a family can pass it on. Each link can be configured to show or hide sections (photo, horoscope, contact details). You can revoke any link at any time, immediately preventing further access. Daanyam staff can access your biodata only for support purposes when you request it.
         </p>
       </Section>
 
@@ -77,7 +77,7 @@ export function PrivacyPage() {
 
       <Section title="Data retention">
         <p>
-          Your biodata and account data are retained as long as your account exists. If you delete your account, all biodata, photos, and share links are permanently deleted within 30 days. Server logs are purged after 30 days.
+          Your biodata and account data are retained as long as your account exists. If you ask us to delete your account, all biodata, photos, and share links are permanently deleted within 30 days. Server logs are purged after 30 days.
         </p>
       </Section>
 
@@ -85,10 +85,10 @@ export function PrivacyPage() {
         <p style={{ marginBottom: 12 }}>You have the right to:</p>
         <ul style={{ paddingLeft: 20 }}>
           <li style={{ marginBottom: 8 }}><strong>Access</strong> all data we hold about you.</li>
-          <li style={{ marginBottom: 8 }}><strong>Correct</strong> any inaccurate data (edit directly in the app).</li>
+          <li style={{ marginBottom: 8 }}><strong>Correct</strong> any inaccurate data. You can edit your biodata in the app. A link you have already shared keeps the old details, so end it and make a new one.</li>
           <li style={{ marginBottom: 8 }}><strong>Delete</strong> your account and all data.</li>
           <li style={{ marginBottom: 8 }}><strong>Restrict</strong> or object to processing.</li>
-          <li style={{ marginBottom: 8 }}><strong>Portability</strong> — export your biodata as PDF.</li>
+          <li style={{ marginBottom: 8 }}><strong>Portability</strong> — ask us for a copy of your data.</li>
         </ul>
         <p>To exercise any of these rights, email <a href="mailto:hello@daanyam.in" style={{ color: "var(--gold-800)" }}>hello@daanyam.in</a>. We will respond within 7 business days.</p>
       </Section>
