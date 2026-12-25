@@ -112,7 +112,7 @@ describe("gotras on the biodata", () => {
 
   it("are named in the line that says what the other family will see", () => {
     const line = (shareType: "family" | "broker" | "prospect", horoscope: object) =>
-      describeWhatReceiverSees(getSharePresetPermissions(shareType), false, biodata(horoscope).horoscope);
+      describeWhatReceiverSees(getSharePresetPermissions(shareType), 0, biodata(horoscope).horoscope);
     expect(line("family", gotras)).toContain("; family gotras.");
     expect(line("family", { ...gotras, computedKundli: kundli })).toContain("birth time and place; family gotras.");
     expect(line("broker", { ...gotras, computedKundli: kundli })).toContain("horoscope summary; family gotras.");

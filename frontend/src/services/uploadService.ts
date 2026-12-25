@@ -1,12 +1,15 @@
 import type { BioPhoto, PhotoCrop } from "../store/bioDataSlice";
 
 /**
- * Long edge and JPEG quality for every photo, in the saved draft and in a
- * share. The draft lives in localStorage, which holds about 5 million
+ * Long edge and JPEG quality for every photo in the saved draft. The draft lives in localStorage, which holds about 5 million
  * characters, so six photos must fit in that together.
  */
-export const SHARE_PHOTO_MAX_DIMENSION = 1080;
-export const SHARE_PHOTO_JPEG_QUALITY = 0.8;
+export const STORED_PHOTO_MAX_DIMENSION = 1080;
+export const STORED_PHOTO_JPEG_QUALITY = 0.8;
+
+/** Smaller in a share, so that a page with four photos stays under 1 MB. */
+export const SHARE_PHOTO_MAX_DIMENSION = 900;
+export const SHARE_PHOTO_JPEG_QUALITY = 0.7;
 
 /** Side of the cropped square. The designs show it at 110px or less, so this stays sharp on any phone. */
 export const CROPPED_PHOTO_SIZE = 512;
@@ -51,7 +54,8 @@ function scaleDimensions(width: number, height: number, maxDimension: number) {
 function drawAsJpeg(
   image: HTMLImageElement,
   source: { x: number; y: number; width: number; height: number },
-  { width, height }: { width: number; height: number }
+  { width, height }: { width: number; height: number },
+  quality = STORED_PHOTO_JPEG_QUALITY
 ): string | null {
   const canvas = document.createElement("canvas");
   canvas.width = width;
@@ -68,14 +72,18 @@ function drawAsJpeg(
   context.drawImage(image, source.x, source.y, source.width, source.height, 0, 0, width, height);
 
   // Short of memory, a browser returns "data:," here instead of throwing.
-  const dataUrl = canvas.toDataURL("image/jpeg", SHARE_PHOTO_JPEG_QUALITY);
+  const dataUrl = canvas.toDataURL("image/jpeg", quality);
   return dataUrl.startsWith("data:image/jpeg") ? dataUrl : null;
 }
 
-/** The whole photo, at the size we store and share. */
-function encodePhotoAsJpeg(image: HTMLImageElement): string | null {
+/** The whole photo, at the size we store unless told otherwise. */
+function encodePhotoAsJpeg(
+  image: HTMLImageElement,
+  maxDimension = STORED_PHOTO_MAX_DIMENSION,
+  quality = STORED_PHOTO_JPEG_QUALITY
+): string | null {
   const { naturalWidth: width, naturalHeight: height } = image;
-  return drawAsJpeg(image, { x: 0, y: 0, width, height }, scaleDimensions(width, height, SHARE_PHOTO_MAX_DIMENSION));
+  return drawAsJpeg(image, { x: 0, y: 0, width, height }, scaleDimensions(width, height, maxDimension), quality);
 }
 
 function encodeCrop(image: HTMLImageElement, crop: PhotoCrop): string | null {
@@ -183,7 +191,7 @@ function loadPhotoDataUrl(dataUrl: string): Promise<HTMLImageElement | null> {
  */
 export async function shrinkPhotoDataUrlForShare(dataUrl: string): Promise<string> {
   const image = await loadPhotoDataUrl(dataUrl);
-  const shrunk = image ? encodePhotoAsJpeg(image) : null;
+  const shrunk = image ? encodePhotoAsJpeg(image, SHARE_PHOTO_MAX_DIMENSION, SHARE_PHOTO_JPEG_QUALITY) : null;
   return shrunk && shrunk.length < dataUrl.length ? shrunk : dataUrl;
 }
 
@@ -198,7 +206,7 @@ export async function shrinkStoredPhotoDataUrl(dataUrl: string): Promise<string>
     return dataUrl;
   }
 
-  const isStoredSize = Math.max(image.naturalWidth, image.naturalHeight) <= SHARE_PHOTO_MAX_DIMENSION;
+  const isStoredSize = Math.max(image.naturalWidth, image.naturalHeight) <= STORED_PHOTO_MAX_DIMENSION;
   if (isStoredSize && dataUrl.startsWith("data:image/jpeg")) {
     return dataUrl;
   }

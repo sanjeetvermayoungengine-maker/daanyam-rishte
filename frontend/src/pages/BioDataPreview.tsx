@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link, Navigate, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../auth/AuthContext";
+import { PhotoGallery } from "../components/PhotoGallery";
 import { ShareModal } from "../components/ShareModal";
 import { TemplateViewModern } from "../components/TemplateView_Modern";
 import { TemplateViewPremium } from "../components/TemplateView_Premium";
@@ -8,7 +9,7 @@ import { TemplateViewSplit } from "../components/TemplateView_Split";
 import { TemplateViewTraditional } from "../components/TemplateView_Traditional";
 import type { BioDataState } from "../store/bioDataSlice";
 import { useAppSelector } from "../store/hooks";
-import { hasStartedBioData } from "../utils/formHelpers";
+import { getGalleryPhotos, hasStartedBioData } from "../utils/formHelpers";
 
 const sampleBioData: BioDataState = {
   personalDetails: {
@@ -154,6 +155,7 @@ export function BioDataPreview() {
       <div className="preview-frame">
         {renderTemplate()}
       </div>
+      <PhotoGallery photos={getGalleryPhotos(previewData.photos)} />
 
       {!isSamplePreview ? (
         <ShareModal isOpen={isShareOpen} onClose={closeShare} source="preview_page" />

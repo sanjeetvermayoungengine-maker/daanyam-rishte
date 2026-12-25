@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect, useRef, useState, type ComponentType, type DragEvent } from "react";
-import { addPhoto, removePhoto, setPrimaryPhoto, type BioPhoto } from "../store/bioDataSlice";
+import { MAX_PHOTOS, addPhoto, removePhoto, setPrimaryPhoto, type BioPhoto } from "../store/bioDataSlice";
 import { useAppDispatch, useAppSelector } from "../store/hooks";
 import { createLocalPhoto, encodePhotoFile } from "../services/uploadService";
 import type { PhotoCropperProps } from "./PhotoCropper";
@@ -14,7 +14,6 @@ const PhotoCropper = lazy<ComponentType<PhotoCropperProps>>(() =>
   import("./PhotoCropper").catch(() => ({ default: CropperUnavailable }))
 );
 
-const MAX_PHOTOS = 6;
 const allowedTypes = ["image/jpeg", "image/png"];
 const maxBytes = 15 * 1024 * 1024;
 
@@ -65,7 +64,7 @@ export function PhotoUploader() {
   const handleFiles = async (files: File[]) => {
     const remaining = MAX_PHOTOS - photos.items.length;
     if (remaining <= 0) {
-      setError("You can upload up to 6 photos.");
+      setError(`You can add up to ${MAX_PHOTOS} photos.`);
       return;
     }
 
@@ -127,6 +126,12 @@ export function PhotoUploader() {
       ) : null}
 
       {error ? <p className="field-error">{error}</p> : null}
+
+      {photos.items.length > MAX_PHOTOS ? (
+        <p className="photo-limit" role="status">
+          You have {photos.items.length} photos. Choose the {MAX_PHOTOS} to share and delete the rest.
+        </p>
+      ) : null}
 
       {photos.items.length ? (
         <div className="photo-grid">

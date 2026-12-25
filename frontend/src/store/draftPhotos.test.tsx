@@ -7,7 +7,7 @@ import { StorageFullNotice } from "../components/StorageFullNotice";
 import { Step2Photos } from "../pages/BioDataForm/Step2_Photos";
 import { shrinkPhotoDataUrlForShare, shrinkStoredPhotoDataUrl } from "../services/uploadService";
 import { store } from "./index";
-import { addPhoto, removePhoto, resetBioData, updatePersonalDetails, type BioPhoto } from "./bioDataSlice";
+import { addPhoto, removePhoto, resetBioData, updatePersonalDetails, updatePhotos, type BioPhoto } from "./bioDataSlice";
 import { draftStorageKey } from "./draftStorage";
 import { shrinkDraftPhotos } from "./shrinkDraftPhotos";
 
@@ -64,12 +64,12 @@ afterEach(() => {
 });
 
 describe("photos in the saved draft", () => {
-  it("saves six large photos and moves on to the next step", async () => {
+  it("saves four large photos, no more, and moves on to the next step", async () => {
     const page = openPhotosStep();
     const files = Array.from({ length: 6 }, (_, i) => new File(["x"], `p${i}.jpg`, { type: "image/jpeg" }));
     fireEvent.change(page.querySelector('input[type="file"]')!, { target: { files } });
 
-    await waitFor(() => expect(savedDraft().photos?.items).toHaveLength(6));
+    await waitFor(() => expect(savedDraft().photos?.items).toHaveLength(4));
     fireEvent.click(await screen.findByRole("button", { name: "Close dialog" }));
     // Closing the crop screen still leaves every photo with its starting square.
     expect(savedDraft().photos.items.every((item: BioPhoto) => item.crop && item.croppedUrl)).toBe(true);
@@ -145,6 +145,19 @@ describe("photos from an older draft", () => {
     expect(await shrinkStoredPhotoDataUrl(large)).toBe(large);
   });
 
+  it("sends a 900px copy with a link and keeps the saved photo as it was", async () => {
+    decodedSize = { width: 810, height: 1080 };
+    const toDataURL = vi.spyOn(HTMLCanvasElement.prototype, "toDataURL").mockImplementation(function (
+      this: HTMLCanvasElement
+    ) {
+      return `data:image/jpeg;base64,${this.width}x${this.height}`;
+    });
+    const saved = `data:image/jpeg;base64,${"A".repeat(400)}`;
+    expect(await shrinkPhotoDataUrlForShare(saved)).toBe("data:image/jpeg;base64,675x900");
+    expect(toDataURL).toHaveBeenCalledWith("image/jpeg", 0.7);
+    expect(await shrinkStoredPhotoDataUrl(saved)).toBe(saved);
+  });
+
   it("turns a PNG into a JPEG on white, even when it is small", async () => {
     decodedSize = { width: 400, height: 300 };
     expect(await shrinkStoredPhotoDataUrl("data:image/png;base64,OLD")).toMatch(/^data:image\/jpeg/);
@@ -161,5 +174,20 @@ describe("photos from an older draft", () => {
       return url.replace("old", "small");
     });
     expect(savedDraft().photos.items.map((item: BioPhoto) => item.url)).toEqual(["small-b"]);
+  });
+});
+
+describe("an older draft with six photos", () => {
+  it("keeps them all and asks the family to choose, until four are left", () => {
+    const items = Array.from({ length: 6 }, (_, i) => photo(`p${i}`, `data:image/jpeg;base64,${i}`));
+    store.dispatch(updatePhotos({ items, primaryPhotoId: "p0" }));
+    openPhotosStep();
+    expect(screen.getByText("You have 6 photos. Choose the 4 to share and delete the rest.")).toBeTruthy();
+    expect(savedDraft().photos.items).toHaveLength(6);
+
+    fireEvent.click(screen.getAllByRole("button", { name: "Delete" })[5]);
+    expect(screen.getByText(/You have 5 photos/)).toBeTruthy();
+    fireEvent.click(screen.getAllByRole("button", { name: "Delete" })[4]);
+    expect(screen.queryByText(/Choose the 4 to share/)).toBeNull();
   });
 });

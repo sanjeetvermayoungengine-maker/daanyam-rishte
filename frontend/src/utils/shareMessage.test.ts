@@ -32,7 +32,7 @@ describe("describeWhatReceiverSees", () => {
 
   it("lists what other presets hide, and skips photos when there are none", () => {
     expect(describeWhatReceiverSees(getSharePresetPermissions("private"))).toMatch(/Hidden: photos; horoscope; phone/);
-    expect(describeWhatReceiverSees(getSharePresetPermissions("private"), false)).not.toContain("photos");
+    expect(describeWhatReceiverSees(getSharePresetPermissions("private"), 0)).not.toContain("photos");
   });
 
   it("never promises a kundli, birth time or place that is not there", () => {
@@ -40,12 +40,12 @@ describe("describeWhatReceiverSees", () => {
     const typed = { ...empty, birthPlace: "Nashik", gotra: "Kashyap" };
     const family = getSharePresetPermissions("family");
 
-    expect(describeWhatReceiverSees(family, false, empty)).not.toMatch(/kundli|horoscope|birth time|place/);
-    expect(describeWhatReceiverSees(family, false, typed)).toContain("; birth place; gotra.");
-    expect(describeWhatReceiverSees({ viewHoroscopeSummary: true }, false, typed)).not.toContain("birth place");
-    expect(describeWhatReceiverSees(getSharePresetPermissions("private"), false, typed)).toContain("Hidden: horoscope;");
+    expect(describeWhatReceiverSees(family, 0, empty)).not.toMatch(/kundli|horoscope|birth time|place/);
+    expect(describeWhatReceiverSees(family, 0, typed)).toContain("; birth place; gotra.");
+    expect(describeWhatReceiverSees({ viewHoroscopeSummary: true }, 0, typed)).not.toContain("birth place");
+    expect(describeWhatReceiverSees(getSharePresetPermissions("private"), 0, typed)).toContain("Hidden: horoscope;");
 
     const made = { ...typed, computedKundli: { status: "ready", error: null, result: { rashi: "Kanya" } } } as unknown as HoroscopeDetails;
-    expect(describeWhatReceiverSees(family, false, made)).toContain("full kundli with birth time and place");
+    expect(describeWhatReceiverSees(family, 0, made)).toContain("full kundli with birth time and place");
   });
 });

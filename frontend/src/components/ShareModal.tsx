@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
-import type { SharePermissions, ShareRecord, ShareSource, ShareType } from "../store/bioDataSlice";
+import { Link } from "react-router-dom";
+import { MAX_PHOTOS, type SharePermissions, type ShareRecord, type ShareSource, type ShareType } from "../store/bioDataSlice";
 import { useAppSelector } from "../store/hooks";
 import { track } from "../analytics/analytics";
 import { useAuth } from "../auth/AuthContext";
@@ -47,7 +48,7 @@ export function ShareModal({
 }: ShareModalProps) {
   const bioData = useAppSelector((state) => state.bioData);
   const language = useAppSelector((state) => state.onboarding.language);
-  const hasPhotos = bioData.photos.items.length > 0;
+  const photoCount = bioData.photos.items.length;
   const { isConfigured, user } = useAuth();
   const defaultExpiry = useMemo(() => getPresetExpiryDate(defaultShareType), []);
   const [recipient, setRecipient] = useState("");
@@ -210,7 +211,7 @@ export function ShareModal({
             />
             <div className="share-created">
               <h3>Link for: {createdShare.label || createdShare.recipient}</h3>
-              <p className="share-visibility">{describeWhatReceiverSees(createdShare.permissions, hasPhotos, bioData.horoscope)}</p>
+              <p className="share-visibility">{describeWhatReceiverSees(createdShare.permissions, photoCount, bioData.horoscope)}</p>
               <WhatsAppShareButton link={getPublicShareUrl(createdShare.token)} />
               <div className="share-secondary-actions">
                 {typeof navigator.share === "function" ? (
@@ -236,6 +237,23 @@ export function ShareModal({
             <button className="button button--secondary" type="button" onClick={handleClose}>
               Done
             </button>
+          </div>
+        </>
+      ) : photoCount > MAX_PHOTOS ? (
+        <>
+          <div className="modal-body">
+            <p>
+              You have {photoCount} photos, and families can now see all of them. Choose the {MAX_PHOTOS} to share before
+              you create a link.
+            </p>
+          </div>
+          <div className="modal-actions">
+            <button className="button button--secondary" type="button" onClick={handleClose}>
+              Cancel
+            </button>
+            <Link className="button button--primary" to="/biodata/photos">
+              Choose photos
+            </Link>
           </div>
         </>
       ) : (
@@ -272,7 +290,7 @@ export function ShareModal({
               <small>Only you see this. It helps you tell your links apart.</small>
             </fieldset>
 
-            <p className="share-visibility">{describeWhatReceiverSees(permissions, hasPhotos, bioData.horoscope)}</p>
+            <p className="share-visibility">{describeWhatReceiverSees(permissions, photoCount, bioData.horoscope)}</p>
             {error ? <p className="field-error" role="alert">{error}</p> : null}
             {matchCheck ? <p className="share-match-note">{matchCheck}</p> : null}
 

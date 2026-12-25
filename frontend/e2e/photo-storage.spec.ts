@@ -2,7 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 
 /**
  * Real photos in a real browser: no login or API needed. Guards the bug where
- * the sixth photo filled localStorage and the Next button stopped working.
+ * photos filled localStorage and the Next button stopped working.
  */
 const draftKey = "rishta:biodata-state";
 
@@ -47,7 +47,7 @@ const paint = (page: Page, width: number, height: number, type: string, quality:
     [width, height, type, quality] as const
   );
 
-test("six large photos are saved and Next works", async ({ page }) => {
+test("four large photos are saved, no more, and Next works", async ({ page }) => {
   await page.goto("/biodata/photos");
   const url = await paint(page, 2250, 3000, "image/jpeg", 0.86);
   const buffer = Buffer.from(url.split(",")[1], "base64");
@@ -55,11 +55,11 @@ test("six large photos are saved and Next works", async ({ page }) => {
     .locator('input[type="file"]')
     .setInputFiles(Array.from({ length: 6 }, (_, i) => ({ name: `p${i}.jpg`, mimeType: "image/jpeg", buffer })));
 
-  await expect(page.locator(".photo-tile")).toHaveCount(6, { timeout: 20_000 });
-  expect(await longEdges(page)).toEqual(Array(6).fill(1080));
-  expect((await readDraft(page)).urls).toHaveLength(6);
+  await expect(page.locator(".photo-tile")).toHaveCount(4, { timeout: 20_000 });
+  expect(await longEdges(page)).toEqual(Array(4).fill(1080));
+  expect((await readDraft(page)).urls).toHaveLength(4);
 
-  await expect(page.getByRole("heading", { name: "Photo 1 of 6" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Photo 1 of 4" })).toBeVisible();
   await closeCropScreen(page);
   await page.getByRole("button", { name: "Next" }).click();
   await expect(page).toHaveURL(/\/biodata\/family$/);

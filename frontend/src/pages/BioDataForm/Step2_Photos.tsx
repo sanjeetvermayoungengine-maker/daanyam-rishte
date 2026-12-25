@@ -2,7 +2,7 @@ import { useNavigate } from "react-router-dom";
 import { FormBar } from "../../components/FormBar";
 import { PhotoUploader } from "../../components/PhotoUploader";
 import { StepIndicator } from "../../components/StepIndicator";
-import { setCurrentStep } from "../../store/bioDataSlice";
+import { MAX_PHOTOS, setCurrentStep } from "../../store/bioDataSlice";
 import { useAppDispatch, useAppSelector } from "../../store/hooks";
 
 export function Step2Photos() {
@@ -23,7 +23,8 @@ export function Step2Photos() {
           <p className="eyebrow">Photos</p>
           <h1>Add profile photos</h1>
           <p className="muted-text">
-            Add one or more photos and mark the primary image for biodata previews.
+            Add up to {MAX_PHOTOS} photos. The primary photo goes on the biodata. Families you share with can see all of
+            these photos.
           </p>
         </div>
 
