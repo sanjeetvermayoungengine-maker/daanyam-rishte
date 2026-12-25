@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link, Navigate, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../auth/AuthContext";
 import { LinksUpdatePrompt } from "../components/LinksUpdatePrompt";
+import { PdfModal } from "../components/PdfModal";
 import { PhotoGallery } from "../components/PhotoGallery";
 import { ShareModal } from "../components/ShareModal";
 import { TemplateViewModern } from "../components/TemplateView_Modern";
@@ -98,6 +99,7 @@ export function BioDataPreview() {
   // The last biodata step comes straight here to share.
   const arrivedToShare = Boolean((location.state as { openShare?: boolean } | null)?.openShare);
   const [isShareOpen, setIsShareOpen] = useState(arrivedToShare);
+  const [isPdfOpen, setIsPdfOpen] = useState(false);
   const isSamplePreview = !hasStartedBioData(bioData);
   const previewData = isSamplePreview ? sampleBioData : bioData;
 
@@ -146,9 +148,14 @@ export function BioDataPreview() {
             {isSamplePreview ? "Create yours" : "Edit"}
           </Link>
           {!isSamplePreview ? (
-            <button className="button button--primary" type="button" onClick={() => setIsShareOpen(true)}>
-              Share
-            </button>
+            <>
+              <button className="button button--secondary" type="button" onClick={() => setIsPdfOpen(true)}>
+                Download PDF
+              </button>
+              <button className="button button--primary" type="button" onClick={() => setIsShareOpen(true)}>
+                Share
+              </button>
+            </>
           ) : null}
         </div>
       </div>
@@ -163,6 +170,7 @@ export function BioDataPreview() {
       {!isSamplePreview ? (
         <ShareModal isOpen={isShareOpen} onClose={closeShare} source="preview_page" />
       ) : null}
+      {!isSamplePreview && isPdfOpen ? <PdfModal onClose={() => setIsPdfOpen(false)} /> : null}
     </section>
   );
 }
