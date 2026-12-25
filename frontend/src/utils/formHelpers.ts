@@ -34,11 +34,11 @@ export function getAgeFromDob(value: string) {
   }
 }
 
+/** The main photo as the biodata shows it: the square the family chose, when there is one. */
 export function getPrimaryPhoto(state: BioDataState): BioPhoto | undefined {
-  return (
-    state.photos.items.find((photo) => photo.id === state.photos.primaryPhotoId) ??
-    state.photos.items[0]
-  );
+  const photo =
+    state.photos.items.find((item) => item.id === state.photos.primaryPhotoId) ?? state.photos.items[0];
+  return photo?.croppedUrl ? { ...photo, url: photo.croppedUrl } : photo;
 }
 
 function describeSibling({ name, relation, occupation, maritalStatus }: Sibling) {

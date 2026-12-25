@@ -1,4 +1,4 @@
-import type { BioPhoto } from "../store/bioDataSlice";
+import type { BioPhoto, PhotoCrop } from "../store/bioDataSlice";
 
 /**
  * Long edge and JPEG quality for every photo, in the saved draft and in a
@@ -7,6 +7,9 @@ import type { BioPhoto } from "../store/bioDataSlice";
  */
 export const SHARE_PHOTO_MAX_DIMENSION = 1080;
 export const SHARE_PHOTO_JPEG_QUALITY = 0.8;
+
+/** Side of the cropped square. The designs show it at 110px or less, so this stays sharp on any phone. */
+export const CROPPED_PHOTO_SIZE = 512;
 
 export function dataUrlHasJpegExifMarker(dataUrl: string): boolean {
   const base64 = dataUrl.split(",")[1] ?? "";
@@ -42,11 +45,14 @@ function scaleDimensions(width: number, height: number, maxDimension: number) {
 }
 
 /**
- * Draws a decoded photo as a JPEG at the size we store and share. Null when it
- * fails, so callers never swap a real photo for an empty one.
+ * Draws part of a decoded photo as a JPEG. Null when it fails, so callers never
+ * swap a real photo for an empty one.
  */
-function encodePhotoAsJpeg(image: HTMLImageElement): string | null {
-  const { width, height } = scaleDimensions(image.naturalWidth, image.naturalHeight, SHARE_PHOTO_MAX_DIMENSION);
+function drawAsJpeg(
+  image: HTMLImageElement,
+  source: { x: number; y: number; width: number; height: number },
+  { width, height }: { width: number; height: number }
+): string | null {
   const canvas = document.createElement("canvas");
   canvas.width = width;
   canvas.height = height;
@@ -59,28 +65,49 @@ function encodePhotoAsJpeg(image: HTMLImageElement): string | null {
   // JPEG has no alpha channel; paint white behind transparent PNGs.
   context.fillStyle = "#ffffff";
   context.fillRect(0, 0, width, height);
-  context.drawImage(image, 0, 0, width, height);
+  context.drawImage(image, source.x, source.y, source.width, source.height, 0, 0, width, height);
 
   // Short of memory, a browser returns "data:," here instead of throwing.
   const dataUrl = canvas.toDataURL("image/jpeg", SHARE_PHOTO_JPEG_QUALITY);
   return dataUrl.startsWith("data:image/jpeg") ? dataUrl : null;
 }
 
-export function reencodePhotoFile(file: File): Promise<string> {
+/** The whole photo, at the size we store and share. */
+function encodePhotoAsJpeg(image: HTMLImageElement): string | null {
+  const { naturalWidth: width, naturalHeight: height } = image;
+  return drawAsJpeg(image, { x: 0, y: 0, width, height }, scaleDimensions(width, height, SHARE_PHOTO_MAX_DIMENSION));
+}
+
+function encodeCrop(image: HTMLImageElement, crop: PhotoCrop): string | null {
+  const source = {
+    x: (crop.x / 100) * image.naturalWidth,
+    y: (crop.y / 100) * image.naturalHeight,
+    width: (crop.width / 100) * image.naturalWidth,
+    height: (crop.height / 100) * image.naturalHeight
+  };
+  const side = Math.max(1, Math.round(Math.min(CROPPED_PHOTO_SIZE, source.width)));
+  return drawAsJpeg(image, source, { width: side, height: side });
+}
+
+/** The largest square, above the centre of a tall photo, because that is where the face usually is. */
+export function getStartingCrop(width: number, height: number): PhotoCrop {
+  const side = Math.min(width, height);
+  return {
+    x: ((width - side) / 2 / width) * 100,
+    y: ((height - side) / 4 / height) * 100,
+    width: (side / width) * 100,
+    height: (side / height) * 100
+  };
+}
+
+function loadPhotoFile(file: File): Promise<HTMLImageElement> {
   return new Promise((resolve, reject) => {
     const objectUrl = URL.createObjectURL(file);
     const image = new Image();
 
     image.onload = () => {
-      const dataUrl = encodePhotoAsJpeg(image);
+      resolve(image);
       URL.revokeObjectURL(objectUrl);
-
-      if (!dataUrl) {
-        reject(new Error("Could not process this photo."));
-        return;
-      }
-
-      resolve(dataUrl);
     };
 
     image.onerror = () => {
@@ -92,7 +119,35 @@ export function reencodePhotoFile(file: File): Promise<string> {
   });
 }
 
-export function createLocalPhoto(file: File, dataUrl: string): BioPhoto {
+type EncodedPhoto = Pick<BioPhoto, "url" | "crop" | "croppedUrl">;
+
+/** The uncropped photo, and a starting square cut from the original file. */
+export async function encodePhotoFile(file: File): Promise<EncodedPhoto> {
+  const image = await loadPhotoFile(file);
+  const url = encodePhotoAsJpeg(image);
+  if (!url) {
+    throw new Error("Could not process this photo.");
+  }
+
+  const crop = getStartingCrop(image.naturalWidth, image.naturalHeight);
+  const croppedUrl = encodeCrop(image, crop);
+  // Without a square the biodata shows the middle of the whole photo, as it did before cropping.
+  return croppedUrl ? { url, crop, croppedUrl } : { url };
+}
+
+/** Cuts the square from the original file while we have it, else from the saved photo. Null when it fails. */
+export async function cropPhoto(photo: BioPhoto, crop: PhotoCrop, original?: File): Promise<string | null> {
+  const image = original ? await loadPhotoFile(original).catch(() => null) : null;
+  const fromOriginal = image && encodeCrop(image, crop);
+  if (fromOriginal) {
+    return fromOriginal;
+  }
+
+  const saved = await loadPhotoDataUrl(photo.url);
+  return saved && encodeCrop(saved, crop);
+}
+
+export function createLocalPhoto(file: File, encoded: EncodedPhoto): BioPhoto {
   const id =
     typeof crypto !== "undefined" && "randomUUID" in crypto
       ? `photo-${crypto.randomUUID()}`
@@ -100,7 +155,7 @@ export function createLocalPhoto(file: File, dataUrl: string): BioPhoto {
 
   return {
     id,
-    url: dataUrl,
+    ...encoded,
     name: file.name,
     uploadedAt: new Date().toISOString(),
   };

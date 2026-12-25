@@ -837,9 +837,53 @@ main {
   width: 100%;
 }
 
+/* As big as fits, leaving room for the title, slider and button on a small phone. */
+.photo-cropper {
+  aspect-ratio: 1;
+  background: var(--color-text);
+  border-radius: var(--radius-md);
+  margin: 14px auto;
+  max-width: min(100%, 420px, calc(100vh - 330px));
+  min-width: 200px;
+  overflow: hidden;
+  position: relative;
+}
+
+.photo-cropper-hint:focus {
+  outline: none;
+}
+
+.photo-cropper > img {
+  height: 100%;
+  object-fit: cover;
+  width: 100%;
+}
+
+.photo-cropper__square::after {
+  border: 2px dashed rgba(255, 255, 255, 0.85);
+  border-radius: 50%;
+  content: "";
+  inset: 0;
+  position: absolute;
+}
+
+.photo-cropper__zoom {
+  align-items: center;
+  display: flex;
+  font-weight: 700;
+  gap: 14px;
+}
+
+.photo-cropper__zoom input {
+  accent-color: var(--color-primary);
+  flex: 1;
+  min-height: 44px;
+}
+
 .photo-tile__actions {
   align-items: center;
   display: flex;
+  flex-wrap: wrap;
   gap: 10px;
   justify-content: space-between;
   padding: 10px;

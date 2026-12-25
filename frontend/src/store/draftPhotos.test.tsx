@@ -70,6 +70,9 @@ describe("photos in the saved draft", () => {
     fireEvent.change(page.querySelector('input[type="file"]')!, { target: { files } });
 
     await waitFor(() => expect(savedDraft().photos?.items).toHaveLength(6));
+    fireEvent.click(await screen.findByRole("button", { name: "Close dialog" }));
+    // Closing the crop screen still leaves every photo with its starting square.
+    expect(savedDraft().photos.items.every((item: BioPhoto) => item.crop && item.croppedUrl)).toBe(true);
     expect(page.querySelector(".field-error")).toBeNull();
 
     fireEvent.click(screen.getByRole("button", { name: "Next" }));

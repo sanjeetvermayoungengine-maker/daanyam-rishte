@@ -1,7 +1,18 @@
-import { useRef, useState, type DragEvent } from "react";
+import { lazy, Suspense, useEffect, useRef, useState, type ComponentType, type DragEvent } from "react";
 import { addPhoto, removePhoto, setPrimaryPhoto, type BioPhoto } from "../store/bioDataSlice";
 import { useAppDispatch, useAppSelector } from "../store/hooks";
-import { createLocalPhoto, reencodePhotoFile } from "../services/uploadService";
+import { createLocalPhoto, encodePhotoFile } from "../services/uploadService";
+import type { PhotoCropperProps } from "./PhotoCropper";
+
+/** If the crop screen cannot load, the photo keeps the square it already has. */
+function CropperUnavailable({ onClose }: PhotoCropperProps) {
+  useEffect(onClose, [onClose]);
+  return null;
+}
+
+const PhotoCropper = lazy<ComponentType<PhotoCropperProps>>(() =>
+  import("./PhotoCropper").catch(() => ({ default: CropperUnavailable }))
+);
 
 const MAX_PHOTOS = 6;
 const allowedTypes = ["image/jpeg", "image/png"];
@@ -13,29 +24,41 @@ export function PhotoUploader() {
   const photos = useAppSelector((state) => state.bioData.photos);
   const [error, setError] = useState("");
   const [progress, setProgress] = useState(0);
+  /** Photos waiting for the crop screen, by id. The first one is open. */
+  const [cropQueue, setCropQueue] = useState<string[]>([]);
+  const [cropTotal, setCropTotal] = useState(0);
+  const originals = useRef(new Map<string, File>());
+  const photoToCrop = photos.items.find((photo) => photo.id === cropQueue[0]);
+
+  const openCropper = (ids: string[]) => {
+    setCropQueue(ids);
+    setCropTotal(ids.length);
+  };
 
   const readFile = async (file: File) => {
     if (!allowedTypes.includes(file.type)) {
       setError("Upload JPG or PNG photos only.");
-      return;
+      return null;
     }
 
     if (file.size > maxBytes) {
       setError("Each photo must be smaller than 15MB.");
-      return;
+      return null;
     }
 
     setProgress(25);
 
     try {
-      const dataUrl = await reencodePhotoFile(file);
-      const photo = createLocalPhoto(file, dataUrl);
+      const photo = createLocalPhoto(file, await encodePhotoFile(file));
+      originals.current.set(photo.id, file);
       dispatch(addPhoto(photo));
       setProgress(100);
       window.setTimeout(() => setProgress(0), 700);
+      return photo.id;
     } catch {
       setError("Could not read this photo. Try a different file.");
       setProgress(0);
+      return null;
     }
   };
 
@@ -49,9 +72,12 @@ export function PhotoUploader() {
     setError("");
 
     // One at a time: six large camera photos decoded together can run a phone out of memory.
+    const added: string[] = [];
     for (const file of files.slice(0, remaining)) {
-      await readFile(file);
+      const id = await readFile(file);
+      if (id) added.push(id);
     }
+    if (added.length) openCropper(added);
   };
 
   const handleDrop = (event: DragEvent<HTMLDivElement>) => {
@@ -65,6 +91,7 @@ export function PhotoUploader() {
 
   const handleRemove = (photo: BioPhoto) => {
     dispatch(removePhoto(photo.id));
+    originals.current.delete(photo.id);
   };
 
   return (
@@ -108,7 +135,7 @@ export function PhotoUploader() {
 
             return (
               <article className="photo-tile" key={photo.id}>
-                <img src={photo.url} alt={photo.name} />
+                <img src={photo.croppedUrl ?? photo.url} alt={photo.name} />
                 <div className="photo-tile__actions">
                   <button
                     className={isPrimary ? "chip chip--active" : "chip"}
@@ -116,6 +143,9 @@ export function PhotoUploader() {
                     onClick={() => dispatch(setPrimaryPhoto(photo.id))}
                   >
                     {isPrimary ? "Primary" : "Set primary"}
+                  </button>
+                  <button className="text-button" type="button" onClick={() => openCropper([photo.id])}>
+                    Adjust
                   </button>
                   <button className="text-button" type="button" onClick={() => handleRemove(photo)}>
                     Delete
@@ -125,6 +155,19 @@ export function PhotoUploader() {
             );
           })}
         </div>
+      ) : null}
+
+      {photoToCrop ? (
+        <Suspense fallback={null}>
+          <PhotoCropper
+            key={photoToCrop.id}
+            photo={photoToCrop}
+            original={originals.current.get(photoToCrop.id)}
+            title={cropTotal > 1 ? `Photo ${cropTotal - cropQueue.length + 1} of ${cropTotal}` : "Adjust photo"}
+            onDone={() => setCropQueue((queue) => queue.slice(1))}
+            onClose={() => setCropQueue([])}
+          />
+        </Suspense>
       ) : null}
     </div>
   );

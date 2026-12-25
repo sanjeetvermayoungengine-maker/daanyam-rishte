@@ -1,5 +1,6 @@
 import type { BioDataState, SharePermissions, ShareRecord, ShareSource, ShareType } from "../store/bioDataSlice";
 import { api } from "./api";
+import { getPrimaryPhoto } from "../utils/formHelpers";
 import { normalizeShareRecord } from "../utils/sharePermissions";
 import { shrinkPhotoDataUrlForShare } from "./uploadService";
 
@@ -60,15 +61,20 @@ export type ShareAnalyticsSummary = {
 };
 
 /**
- * Returns a copy of the biodata with its photos shrunk for sharing, in case
- * the draft still holds a large photo from an older version of the app.
+ * Returns a copy of the biodata with its photos ready to share: the main photo
+ * is the family's square, and the rest are shrunk in case the draft still holds
+ * a large photo from an older version of the app.
  */
 export async function prepareBioDataForShare(
   bioData: BioDataState,
   shrinkPhoto: (dataUrl: string) => Promise<string> = shrinkPhotoDataUrlForShare
 ): Promise<BioDataState> {
+  const main = getPrimaryPhoto(bioData);
   const items = await Promise.all(
-    bioData.photos.items.map(async (photo) => ({ ...photo, url: await shrinkPhoto(photo.url) }))
+    bioData.photos.items.map(async ({ crop: _crop, croppedUrl: _croppedUrl, ...photo }) => ({
+      ...photo,
+      url: await shrinkPhoto(photo.id === main?.id ? main.url : photo.url)
+    }))
   );
 
   return { ...bioData, photos: { ...bioData.photos, items } };
