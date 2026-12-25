@@ -32,6 +32,18 @@ export interface BioPhoto {
   url: string;
   name: string;
   uploadedAt: string;
+  /** Where the square sits on the uncropped photo. Missing on drafts from before cropping. */
+  crop?: PhotoCrop;
+  /** The square itself, for the biodata. `url` always stays the uncropped photo. */
+  croppedUrl?: string;
+}
+
+/** Percentages of the uncropped photo, so they hold at any size. */
+export interface PhotoCrop {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
 }
 
 export interface PhotosState {
@@ -276,6 +288,14 @@ const bioDataSlice = createSlice({
         state.photos.primaryPhotoId = action.payload;
       }
     },
+    setPhotoCrop(state, action: PayloadAction<{ id: string; crop: PhotoCrop; croppedUrl: string }>) {
+      const { id, crop, croppedUrl } = action.payload;
+      const photo = state.photos.items.find((item) => item.id === id);
+      if (photo) {
+        photo.crop = crop;
+        photo.croppedUrl = croppedUrl;
+      }
+    },
     /** Swaps in smaller copies. A photo removed in the meantime stays removed. */
     replacePhotoUrls(state, action: PayloadAction<Array<Pick<BioPhoto, "id" | "url">>>) {
       action.payload.forEach(({ id, url }) => {
@@ -448,6 +468,7 @@ export const {
   setHoroscopeComputationLoading,
   setHoroscopeComputationSuccess,
   setLoading,
+  setPhotoCrop,
   setPrimaryPhoto,
   setTemplate,
   submitBioData,

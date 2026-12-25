@@ -23,4 +23,18 @@ describe("prepareBioDataForShare", () => {
     expect(prepared.photos.primaryPhotoId).toBe("photo-1");
     expect(bioData.photos.items[0].url).toBe("data:image/png;base64,AAAA");
   });
+
+  it("sends the family's square as the main photo and leaves the others whole", async () => {
+    const crop = { x: 0, y: 10, width: 100, height: 75 };
+    const item = (id: string) => ({ id, url: `whole-${id}`, name: id, uploadedAt: "", crop, croppedUrl: `square-${id}` });
+    const prepared = await prepareBioDataForShare(
+      { ...defaultBioDataState, photos: { primaryPhotoId: "b", items: [item("a"), item("b")] } },
+      async (url) => url
+    );
+
+    expect(prepared.photos.items).toEqual([
+      { id: "a", url: "whole-a", name: "a", uploadedAt: "" },
+      { id: "b", url: "square-b", name: "b", uploadedAt: "" }
+    ]);
+  });
 });

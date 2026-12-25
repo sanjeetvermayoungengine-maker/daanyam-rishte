@@ -13,9 +13,20 @@ const readDraft = (page: Page) =>
   }, draftKey);
 
 const longEdges = (page: Page) =>
-  page.locator(".photo-tile img").evaluateAll((images) =>
-    images.map((image) => Math.max((image as HTMLImageElement).naturalWidth, (image as HTMLImageElement).naturalHeight))
-  );
+  // The saved uncropped photos: the tiles show the square ones.
+  page.evaluate(async (key) => {
+    const draft = JSON.parse(localStorage.getItem(key) ?? "{}");
+    return Promise.all(
+      (draft.photos?.items ?? []).map(async ({ url }: { url: string }) => {
+        const image = new Image();
+        image.src = url;
+        await image.decode();
+        return Math.max(image.naturalWidth, image.naturalHeight);
+      })
+    );
+  }, draftKey);
+
+const closeCropScreen = (page: Page) => page.getByRole("button", { name: "Close dialog" }).click();
 
 /** Paints a busy picture, so it compresses about as badly as a camera photo. */
 const paint = (page: Page, width: number, height: number, type: string, quality: number) =>
@@ -48,6 +59,8 @@ test("six large photos are saved and Next works", async ({ page }) => {
   expect(await longEdges(page)).toEqual(Array(6).fill(1080));
   expect((await readDraft(page)).urls).toHaveLength(6);
 
+  await expect(page.getByRole("heading", { name: "Photo 1 of 6" })).toBeVisible();
+  await closeCropScreen(page);
   await page.getByRole("button", { name: "Next" }).click();
   await expect(page).toHaveURL(/\/biodata\/family$/);
   expect((await readDraft(page)).step).toBe(3);
@@ -104,6 +117,7 @@ test("a full storage shows the message and does not break navigation", async ({ 
   await expect(page.getByRole("alert")).toContainText("storage is full. Remove a photo to save your changes.");
   await expect(page.getByText("Could not read this photo")).toHaveCount(0);
 
+  await closeCropScreen(page);
   await page.getByRole("button", { name: "Next" }).click();
   await expect(page).toHaveURL(/\/biodata\/family$/);
   await expect(page.getByRole("alert")).toBeVisible();

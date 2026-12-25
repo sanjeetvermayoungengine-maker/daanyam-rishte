@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { createLocalPhoto, dataUrlHasJpegExifMarker } from "./uploadService";
+import { createLocalPhoto, getStartingCrop, dataUrlHasJpegExifMarker } from "./uploadService";
 
 function buildJpegDataUrlWithExif(): string {
   const bytes = new Uint8Array([
@@ -26,9 +26,21 @@ describe("uploadService", () => {
       type: "image/jpeg",
     });
 
-    const photo = createLocalPhoto(file, cleanDataUrl);
+    const photo = createLocalPhoto(file, { url: cleanDataUrl });
 
     expect(dataUrlHasJpegExifMarker(photo.url)).toBe(false);
     expect(photo.name).toBe("photo.jpg");
+  });
+});
+
+describe("getStartingCrop", () => {
+  it("takes the full width of a tall photo, above its centre", () => {
+    // 300 x 400: 100px to spare, 25 above the square and 75 below.
+    expect(getStartingCrop(300, 400)).toEqual({ x: 0, y: 6.25, width: 100, height: 75 });
+  });
+
+  it("takes the middle of a wide photo and all of a square one", () => {
+    expect(getStartingCrop(400, 200)).toEqual({ x: 25, y: 0, width: 50, height: 100 });
+    expect(getStartingCrop(500, 500)).toEqual({ x: 0, y: 0, width: 100, height: 100 });
   });
 });
