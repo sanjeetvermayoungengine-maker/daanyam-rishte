@@ -1,5 +1,6 @@
 import type { BioDataState, SharePermissions, ShareRecord, ShareSource, ShareType } from "../store/bioDataSlice";
-import { api } from "./api";
+import { api, PHOTO_UPLOAD_TIMEOUT_MS } from "./api";
+import { getContentKey } from "../utils/contentKey";
 import { getPrimaryPhoto, getWholePhotoId } from "../utils/formHelpers";
 import { normalizeShareRecord } from "../utils/sharePermissions";
 import { shrinkPhotoDataUrlForShare } from "./uploadService";
@@ -94,8 +95,28 @@ export async function createShareApi(input: {
   bioData: BioDataState;
 }) {
   const bioData = await prepareBioDataForShare(input.bioData);
-  const response = await api.post<{ share: ShareApiRecord }>("/api/rishte/shares", { ...input, bioData });
+  const response = await api.post<{ share: ShareApiRecord }>("/api/rishte/shares", {
+    ...input,
+    contentKey: getContentKey(input.bioData),
+    bioData,
+  });
   return normalizeShareRecord(response.data.share);
+}
+
+/** Puts the biodata as it is now behind links already shared. Returns the ids that changed. */
+export async function updateSharedBioDataApi(input: {
+  shareIds: string[];
+  /** Links that showed one photo, and that the family now lets show all of them. */
+  allPhotosShareIds: string[];
+  bioData: BioDataState;
+}) {
+  const bioData = await prepareBioDataForShare(input.bioData);
+  const response = await api.post<{ updatedShareIds: string[] }>(
+    "/api/rishte/shares/biodata",
+    { ...input, contentKey: getContentKey(input.bioData), bioData },
+    { timeout: PHOTO_UPLOAD_TIMEOUT_MS }
+  );
+  return response.data.updatedShareIds;
 }
 
 export async function listSharesApi() {

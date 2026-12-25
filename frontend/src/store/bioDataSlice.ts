@@ -147,6 +147,10 @@ export interface ShareRecord {
   firstOpenedAt: string | null;
   lastOpenedAt: string | null;
   status: "active" | "revoked";
+  /** Which biodata is behind the link. Null on links from before we kept it. */
+  contentKey?: string | null;
+  /** Everyone with the link can see all its photos. */
+  showsGallery?: boolean;
 }
 
 export interface BioDataState {
@@ -447,6 +451,9 @@ const bioDataSlice = createSlice({
         share.lastAccessed = new Date().toISOString();
       }
     },
+    replaceBioData(_state, action: PayloadAction<BioDataState>) {
+      return action.payload;
+    },
     resetForm() {
       return defaultBioDataState;
     },
@@ -463,6 +470,7 @@ export const {
   markShareAccessed,
   removePhoto,
   removeSibling,
+  replaceBioData,
   replacePhotoUrls,
   resetBioData,
   resetForm,

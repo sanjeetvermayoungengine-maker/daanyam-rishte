@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { track } from "../analytics/analytics";
 import { useAuth } from "../auth/AuthContext";
 import { Illustration } from "../components/Illustration";
+import { LinksUpdatePrompt } from "../components/LinksUpdatePrompt";
 import { ShareModal } from "../components/ShareModal";
 import { ContactSwitch, ExactSwitches } from "../components/ShareSwitches";
 import { WhatsAppShareButton } from "../components/WhatsAppShareButton";
@@ -129,6 +130,8 @@ export function SharePrivacySettings() {
           Only people with the link can open your biodata, and you can end a link at any time.
         </p>
       </div>
+
+      <LinksUpdatePrompt keepAsking onUpdated={() => void refreshShares()} />
 
       {analyticsSummary ? (
         <div className="share-summary-grid">

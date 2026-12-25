@@ -22,6 +22,16 @@ export function formatDisplayDate(value: string) {
   }
 }
 
+/** "25 Dec 2026, 6:05 pm", in the family's own time. */
+export function formatMoment(value: string | null) {
+  if (!value) return "Not known";
+  try {
+    return format(parseISO(value), "dd MMM yyyy, h:mm aaa");
+  } catch {
+    return "Not known";
+  }
+}
+
 export function getAgeFromDob(value: string) {
   if (!value) {
     return null;

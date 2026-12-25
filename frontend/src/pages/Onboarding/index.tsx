@@ -1,7 +1,10 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { useSelector, useDispatch } from "react-redux";
 import type { RootState } from "../../store";
 import { getOnboardingSource, track } from "../../analytics/analytics";
+import { useDraftSync } from "../../store/draftSync";
+import { getStrings } from "./strings";
 import { LanguageScreen } from "./LanguageScreen";
 import { RoleScreen } from "./RoleScreen";
 import { DharmScreen } from "./DharmScreen";
@@ -17,6 +20,25 @@ export function Onboarding() {
   const { currentStep, language, role, dharm, isAuthenticated, googleReturn } = useSelector(
     (state: RootState) => state.onboarding
   );
+
+  // A family that has a biodata in their account goes to it, not to an empty form
+  // that would replace their details. On very slow internet the form comes first,
+  // and the family is asked which biodata to keep.
+  const navigate = useNavigate();
+  const { status, cameFromAccount } = useDraftSync();
+  const [isSlow, setIsSlow] = useState(false);
+  const isForm = currentStep === "form";
+  const isLooking = isForm && !isSlow && (status === "signed_out" || status === "checking");
+
+  useEffect(() => {
+    if (!isForm) return;
+    const timeout = window.setTimeout(() => setIsSlow(true), 8000);
+    return () => window.clearTimeout(timeout);
+  }, [isForm]);
+
+  useEffect(() => {
+    if (isForm && cameFromAccount) navigate("/dashboard", { replace: true });
+  }, [isForm, cameFromAccount, navigate]);
 
   const startTracked = useRef(false);
   useEffect(() => {
@@ -70,7 +92,12 @@ export function Onboarding() {
           {currentStep === "role" && <RoleScreen />}
           {currentStep === "dharm" && <DharmScreen />}
           {currentStep === "auth" && <AuthScreen />}
-          {currentStep === "form" && <FormScreen />}
+          {isLooking ? (
+            <p className="py-20 text-center text-slate-600" role="status">
+              {getStrings(language || "english").looking_for_saved}
+            </p>
+          ) : null}
+          {isForm && !isLooking && !cameFromAccount && <FormScreen />}
           {currentStep === "done" && <SuccessScreen />}
         </div>
       </main>

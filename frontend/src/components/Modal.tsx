@@ -4,7 +4,8 @@ type ModalProps = {
   title: string;
   children: ReactNode;
   isOpen: boolean;
-  onClose: () => void;
+  /** Left out when the person has to answer. */
+  onClose?: () => void;
 };
 
 export function Modal({ title, children, isOpen, onClose }: ModalProps) {
@@ -23,9 +24,11 @@ export function Modal({ title, children, isOpen, onClose }: ModalProps) {
       >
         <div className="modal-header">
           <h2 id="modal-title">{title}</h2>
-          <button className="icon-button" type="button" aria-label="Close dialog" onClick={onClose}>
-            x
-          </button>
+          {onClose ? (
+            <button className="icon-button" type="button" aria-label="Close dialog" onClick={onClose}>
+              x
+            </button>
+          ) : null}
         </div>
         {children}
       </section>

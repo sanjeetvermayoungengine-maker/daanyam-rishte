@@ -4,8 +4,10 @@ import { isSupabaseConfigured, supabase } from "../services/supabase";
 import { api } from "../services/api";
 import { track } from "../analytics/analytics";
 import { clearGoogleLoginPending, consumeGoogleLoginPending, markGoogleLoginPending } from "../analytics/googleLoginMarker";
-import { store } from "../store";
-import { resetBioData } from "../store/bioDataSlice";
+import { replaceDraft } from "../store";
+import { defaultBioDataState } from "../store/bioDataSlice";
+import { draftStorageKey, newDraftSync } from "../store/draftStorage";
+import { startDraftSync, stopDraftSync } from "../store/draftSync";
 
 type SendOtpResult = {
   error: Error | null;
@@ -66,6 +68,16 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       data.subscription.unsubscribe();
     };
   }, []);
+
+  const userId = session?.user.id;
+  useEffect(() => {
+    if (isLoading) return;
+    if (userId) {
+      startDraftSync(userId);
+    } else {
+      stopDraftSync();
+    }
+  }, [isLoading, userId]);
 
   const value = useMemo<AuthContextValue>(
     () => ({
@@ -152,8 +164,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         if (!supabase) {
           return;
         }
-        store.dispatch(resetBioData());
-        window.localStorage.removeItem("rishta:biodata-state");
+        // Stopped first, so that the emptied draft is never saved to the account.
+        stopDraftSync();
+        replaceDraft(defaultBioDataState, newDraftSync);
+        window.localStorage.removeItem(draftStorageKey);
         await supabase.auth.signOut();
       },
     }),

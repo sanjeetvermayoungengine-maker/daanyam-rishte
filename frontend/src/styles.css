@@ -2597,3 +2597,79 @@ button.segment {
   font-size: var(--text-sm);
   margin: 0;
 }
+
+/* Saving to the account */
+.save-status {
+  color: var(--color-muted);
+  display: flex;
+  flex-wrap: wrap;
+  font-size: var(--text-sm);
+  gap: 4px 10px;
+  margin: 12px auto 0;
+  max-width: 1180px;
+  padding: 0 16px;
+  width: 100%;
+}
+
+.save-status--saved strong::before {
+  content: "✓ ";
+}
+
+.save-status a {
+  color: var(--color-primary);
+  text-decoration: underline;
+}
+
+.links-update {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  margin: 0 0 24px;
+  padding: 18px 20px;
+}
+
+.links-update h2 {
+  font-size: 1.25rem;
+  margin: 0 0 6px;
+}
+
+.links-update p {
+  line-height: 1.55;
+  margin: 0 0 14px;
+}
+
+p.links-update {
+  margin: 0 0 24px;
+}
+
+.links-update__photos {
+  align-items: flex-start;
+  display: flex;
+  gap: 10px;
+  line-height: 1.5;
+  margin-bottom: 16px;
+}
+
+.links-update__photos input {
+  flex: none;
+  height: 20px;
+  margin-top: 2px;
+  width: 20px;
+}
+
+.draft-choice {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  margin-top: 12px;
+  padding: 12px 16px;
+}
+
+.draft-choice h3,
+.draft-choice p {
+  margin: 0;
+}
+
+.delete-biodata {
+  margin-top: 32px;
+  text-align: center;
+}
