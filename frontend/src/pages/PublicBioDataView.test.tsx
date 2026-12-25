@@ -122,3 +122,39 @@ describe("a link that no longer opens", () => {
     expect(screen.getByRole("link", { name: "Make your own biodata, free" }).getAttribute("href")).toMatch(/^\/onboarding/);
   });
 });
+
+describe("the photos on a shared biodata", () => {
+  const photo = (id: string) => ({ id, url: `data:image/jpeg;base64,${id}`, name: "Private file name", uploadedAt: "" });
+
+  async function open(photos: object, permissions: object = {}) {
+    fetchPublicShareByToken.mockResolvedValue({
+      share: { shareType: "family", permissions: { ...getSharePresetPermissions("family"), ...permissions }, expiryDate: "2099-01-01" },
+      bioData: {
+        ...defaultBioDataState,
+        personalDetails: { ...defaultBioDataState.personalDetails, fullName: "Test Person" },
+        photos: { items: [photo("a"), photo("a-whole"), photo("b")], primaryPhotoId: "a", ...photos },
+      },
+    });
+    renderShare();
+    await screen.findByText("Access expires 01 Jan 2099.");
+    return screen.queryAllByRole("button", { name: /^Open photo/ });
+  }
+
+  it("are all there on a new link, uncropped, the main one first", async () => {
+    const buttons = await open({ gallery: true });
+    expect(buttons.map((button) => button.querySelector("img")?.getAttribute("src"))).toEqual([
+      photo("a-whole").url,
+      photo("b").url,
+    ]);
+    expect(document.body.innerHTML).not.toContain("Private file name");
+  });
+
+  it.each([
+    ["a link shared before the gallery", {}, {}],
+    ["a link that hides photos", { gallery: true }, { viewPhotos: false }],
+    ["a link with one photo", { gallery: true, items: [photo("a")] }, {}],
+  ])("are not listed on %s", async (_name, photos, permissions) => {
+    expect(await open(photos, permissions)).toEqual([]);
+    expect(screen.queryByRole("heading", { name: "Photos" })).toBeNull();
+  });
+});

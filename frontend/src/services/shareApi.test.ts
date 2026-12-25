@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { defaultBioDataState, type BioDataState } from "../store/bioDataSlice";
 import { prepareBioDataForShare } from "./shareApi";
+import { getGalleryPhotos } from "../utils/formHelpers";
 
 describe("prepareBioDataForShare", () => {
   it("shrinks every photo in the snapshot and leaves the draft untouched", async () => {
@@ -24,7 +25,7 @@ describe("prepareBioDataForShare", () => {
     expect(bioData.photos.items[0].url).toBe("data:image/png;base64,AAAA");
   });
 
-  it("sends the family's square as the main photo and leaves the others whole", async () => {
+  it("sends the family's square as the main photo, with every photo whole for the gallery", async () => {
     const crop = { x: 0, y: 10, width: 100, height: 75 };
     const item = (id: string) => ({ id, url: `whole-${id}`, name: id, uploadedAt: "", crop, croppedUrl: `square-${id}` });
     const prepared = await prepareBioDataForShare(
@@ -34,7 +35,20 @@ describe("prepareBioDataForShare", () => {
 
     expect(prepared.photos.items).toEqual([
       { id: "a", url: "whole-a", name: "a", uploadedAt: "" },
-      { id: "b", url: "square-b", name: "b", uploadedAt: "" }
+      { id: "b", url: "square-b", name: "b", uploadedAt: "" },
+      { id: "b-whole", url: "whole-b", name: "b", uploadedAt: "" }
     ]);
+    expect(prepared.photos.gallery).toBe(true);
+    expect(getGalleryPhotos(prepared.photos).map((photo) => photo.url)).toEqual(["whole-b", "whole-a"]);
+  });
+
+  it("sends one photo once, with no gallery", async () => {
+    const photo = { id: "a", url: "whole-a", name: "a", uploadedAt: "", croppedUrl: "square-a" };
+    const { photos } = await prepareBioDataForShare(
+      { ...defaultBioDataState, photos: { primaryPhotoId: "a", items: [photo] } },
+      async (url) => url
+    );
+    expect(photos).toEqual({ primaryPhotoId: "a", items: [{ id: "a", url: "square-a", name: "a", uploadedAt: "" }] });
+    expect(getGalleryPhotos(photos)).toEqual([]);
   });
 });

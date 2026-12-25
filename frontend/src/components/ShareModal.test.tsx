@@ -4,8 +4,9 @@ import { Provider } from "react-redux";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { getPresetExpiryDate, getSharePresetPermissions } from "../services/shareService";
 import { store } from "../store";
-import { updateHoroscope } from "../store/bioDataSlice";
+import { resetBioData, updateHoroscope, updatePhotos } from "../store/bioDataSlice";
 import { setLanguage } from "../store/onboardingSlice";
+import { MemoryRouter } from "react-router-dom";
 import { ShareModal } from "./ShareModal";
 
 const createShareApi = vi.hoisted(() => vi.fn());
@@ -17,7 +18,11 @@ vi.mock("../auth/AuthContext", () => ({ useAuth: () => ({ isConfigured: true, us
 beforeEach(() => {
   track.mockClear();
   createShareApi.mockReset().mockImplementation(async (input) => ({ ...input, id: "s1", token: "test-token" }));
-  render(<Provider store={store}><ShareModal isOpen onClose={() => undefined} /></Provider>);
+  render(
+    <Provider store={store}>
+      <MemoryRouter><ShareModal isOpen onClose={() => undefined} /></MemoryRouter>
+    </Provider>
+  );
 });
 afterEach(cleanup);
 
@@ -107,5 +112,26 @@ describe("How much should they see?", () => {
     expect(screen.queryByRole("radio", { checked: true })).toBeNull();
     expect(screen.getByText("Now: your own choice, set below.")).toBeTruthy();
     expect((await sent()).permissions.viewPhotos).toBe(false);
+  });
+});
+
+describe("photos", () => {
+  const usePhotos = (count: number) =>
+    act(() => {
+      const items = Array.from({ length: count }, (_, i) => ({ id: `p${i}`, url: "", name: "", uploadedAt: "" }));
+      store.dispatch(updatePhotos({ items, primaryPhotoId: "p0" }));
+    });
+  afterEach(() => void store.dispatch(resetBioData()));
+
+  it("says that families see all of them", () => {
+    usePhotos(4);
+    expect(screen.getByText(/They will see: .*all 4 photos/)).toBeTruthy();
+  });
+
+  it("asks for four before a link can be made, and removes nothing itself", () => {
+    usePhotos(6);
+    expect(screen.queryByRole("button", { name: "Create link" })).toBeNull();
+    expect(screen.getByRole("link", { name: "Choose photos" }).getAttribute("href")).toBe("/biodata/photos");
+    expect(store.getState().bioData.photos.items).toHaveLength(6);
   });
 });

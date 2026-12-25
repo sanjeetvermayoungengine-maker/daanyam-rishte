@@ -1,6 +1,6 @@
 import type { BioDataState, SharePermissions, ShareRecord, ShareSource, ShareType } from "../store/bioDataSlice";
 import { api } from "./api";
-import { getPrimaryPhoto } from "../utils/formHelpers";
+import { getPrimaryPhoto, getWholePhotoId } from "../utils/formHelpers";
 import { normalizeShareRecord } from "../utils/sharePermissions";
 import { shrinkPhotoDataUrlForShare } from "./uploadService";
 
@@ -62,22 +62,27 @@ export type ShareAnalyticsSummary = {
 
 /**
  * Returns a copy of the biodata with its photos ready to share: the main photo
- * is the family's square, and the rest are shrunk in case the draft still holds
- * a large photo from an older version of the app.
+ * is the family's square, with its uncropped copy next to it for the gallery.
+ * Photos are shrunk in case the draft still holds a large one from an older
+ * version of the app.
  */
 export async function prepareBioDataForShare(
   bioData: BioDataState,
   shrinkPhoto: (dataUrl: string) => Promise<string> = shrinkPhotoDataUrlForShare
 ): Promise<BioDataState> {
   const main = getPrimaryPhoto(bioData);
+  const hasGallery = bioData.photos.items.length > 1;
   const items = await Promise.all(
-    bioData.photos.items.map(async ({ crop: _crop, croppedUrl: _croppedUrl, ...photo }) => ({
-      ...photo,
-      url: await shrinkPhoto(photo.id === main?.id ? main.url : photo.url)
-    }))
+    bioData.photos.items.flatMap(({ crop: _crop, croppedUrl, ...photo }) => {
+      const shrink = async (id: string, url: string) => ({ ...photo, id, url: await shrinkPhoto(url) });
+      if (photo.id !== main?.id || !croppedUrl) return [shrink(photo.id, photo.url)];
+      const square = shrink(photo.id, croppedUrl);
+      return hasGallery ? [square, shrink(getWholePhotoId(photo.id), photo.url)] : [square];
+    })
   );
+  const { primaryPhotoId } = bioData.photos;
 
-  return { ...bioData, photos: { ...bioData.photos, items } };
+  return { ...bioData, photos: { items, primaryPhotoId, ...(hasGallery ? { gallery: true } : {}) } };
 }
 
 export async function createShareApi(input: {

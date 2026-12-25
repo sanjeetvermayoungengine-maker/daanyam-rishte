@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { track } from "../analytics/analytics";
 import { Illustration } from "../components/Illustration";
+import { PhotoGallery } from "../components/PhotoGallery";
 import { PublicHoroscopeCard } from "../components/PublicHoroscopeCard";
 import { CREATE_BIODATA_URL, SharedBiodataNextSteps } from "../components/SharedBiodataNextSteps";
 import { SharedMatchCheck } from "../components/SharedMatchCheck";
@@ -12,7 +13,7 @@ import { TemplateViewTraditional } from "../components/TemplateView_Traditional"
 import { fetchPublicShareByToken, type PublicShareError, type PublicShareResponse } from "../services/shareApi";
 import { getMissingBirthDetails } from "../utils/matchCheck";
 import { getHoroscopeAccessLevel } from "../utils/sharePermissions";
-import { formatDisplayDate } from "../utils/formHelpers";
+import { formatDisplayDate, getGalleryPhotos } from "../utils/formHelpers";
 
 export function PublicBioDataView() {
   const { token } = useParams();
@@ -118,9 +119,15 @@ export function PublicBioDataView() {
       </div>
 
       {canShowTemplate ? (
-        <div className="preview-frame">
-          {renderTemplate()}
-        </div>
+        <>
+          <div className="preview-frame">
+            {renderTemplate()}
+          </div>
+          {/* Links from before the gallery have no mark: their families never agreed to show every photo. */}
+          {share.permissions.viewPhotos && bioData.photos.gallery ? (
+            <PhotoGallery photos={getGalleryPhotos(bioData.photos)} />
+          ) : null}
+        </>
       ) : horoscopeAccess !== "none" ? (
         <PublicHoroscopeCard horoscope={bioData.horoscope} accessLevel={horoscopeAccess} />
       ) : (
