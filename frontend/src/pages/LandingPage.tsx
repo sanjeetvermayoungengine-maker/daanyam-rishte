@@ -522,6 +522,7 @@ export function LandingPage() {
                 <li><CheckIcon /> Private links, and you choose what each one shows</li>
                 <li><CheckIcon /> See when a link is opened, and end it any time</li>
                 <li><CheckIcon /> All 4 designs</li>
+                <li><CheckIcon /> PDF download, one A4 page to print or send</li>
                 <li><CheckIcon /> Kundli from the birth details, and gotra</li>
               </ul>
               <Link to="/onboarding" className="button button--primary lp-price-cta">

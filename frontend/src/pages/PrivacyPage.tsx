@@ -36,7 +36,7 @@ export function PrivacyPage() {
           <li style={{ marginBottom: 8 }}><strong>Biodata information</strong> — name, date of birth, religion, caste, gotra (also the mother's, dadi's and nani's, if you add them), horoscope details (birth time &amp; place, rashi, nakshatra), family names and occupations, siblings and whether they are married, education, profession, income, photos, and contact details (email is optional). You provide this voluntarily to create your biodata. Once you sign in, we save it to your account as you type, with its photos, even if you never share it.</li>
           <li style={{ marginBottom: 8 }}><strong>Account information</strong> — your phone number, or your Google account's name and email if you sign in with Google. We do not store passwords.</li>
           <li style={{ marginBottom: 8 }}><strong>Usage data</strong> — when each share link is created, changed, opened or ended, so you can see this on your Shares page. For each opening we also keep the browser type, the page it was opened from and a scrambled form of the IP address, which we use to count visitors.</li>
-          <li style={{ marginBottom: 8 }}><strong>Anonymous usage statistics</strong> — which pages are opened and a few actions: starting, signing in, finishing a biodata, creating or sending a link, opening a shared biodata, checking a kundli match (that it was checked, never the birth details or the result), and tapping "check the match" or "make your own". With these we record the type of share link, the template chosen, whether a photo or kundli was added (yes or no), the sign-in method, basic browser and device type, and the site or campaign that brought you here. We never include names, phone numbers, emails, photos, birth details, recipient names or anything else written in a biodata. Private share links are removed before anything is sent.</li>
+          <li style={{ marginBottom: 8 }}><strong>Anonymous usage statistics</strong> — which pages are opened and a few actions: starting, signing in, finishing a biodata, creating or sending a link, downloading a PDF, opening a shared biodata, checking a kundli match (that it was checked, never the birth details or the result), and tapping "check the match" or "make your own". With these we record the type of share link, the template chosen, whether a photo or kundli was added (yes or no), the sign-in method, basic browser and device type, and the site or campaign that brought you here. We never include names, phone numbers, emails, photos, birth details, recipient names or anything else written in a biodata. Private share links are removed before anything is sent.</li>
           <li style={{ marginBottom: 8 }}><strong>Device &amp; browser data</strong> — standard server logs (IP address, user agent, timestamps) retained for up to 30 days for security purposes.</li>
         </ul>
         <p>We do not use third-party advertising trackers, social media pixels, or behavioural profiling tools.</p>
@@ -66,6 +66,9 @@ export function PrivacyPage() {
       <Section title="Who sees your biodata">
         <p>
           Your biodata is <strong>not public</strong>. Other families can open it only with a private link. Anyone who has the link can open it, so a family can pass it on. Each link can be configured to show or hide sections (photo, horoscope, contact details). You can revoke any link at any time, immediately preventing further access. Daanyam staff can access your biodata only for support purposes when you request it.
+        </p>
+        <p style={{ marginTop: 12 }}>
+          You can also download your biodata as a PDF, and choose what it shows. The PDF is made in your browser, and we do not keep a copy. A PDF can be forwarded and can't be taken back, even if you delete your biodata or your account.
         </p>
       </Section>
 
@@ -100,7 +103,7 @@ export function PrivacyPage() {
           <li style={{ marginBottom: 8 }}><strong>Correct</strong> any inaccurate data. You can edit your biodata in the app. When you do, we ask whether to update the links you have already shared.</li>
           <li style={{ marginBottom: 8 }}><strong>Delete</strong> your biodata yourself, or ask us to delete your account and all data.</li>
           <li style={{ marginBottom: 8 }}><strong>Restrict</strong> or object to processing.</li>
-          <li style={{ marginBottom: 8 }}><strong>Portability</strong> — ask us for a copy of your data.</li>
+          <li style={{ marginBottom: 8 }}><strong>Portability</strong> — download your biodata as a PDF, or ask us for a copy of all your data.</li>
         </ul>
         <p>To exercise any of these rights, email <a href="mailto:hello@daanyam.in" style={{ color: "var(--gold-800)" }}>hello@daanyam.in</a>. We will respond within 7 business days.</p>
       </Section>

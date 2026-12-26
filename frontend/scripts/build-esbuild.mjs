@@ -72,6 +72,7 @@ const result = await esbuild.build({
     '.jpg': 'dataurl',
     '.woff': 'dataurl',
     '.woff2': 'dataurl',
+    '.ttf': 'dataurl',
   },
   jsx: 'automatic',
   define: envDefines,

@@ -9,20 +9,18 @@ import {
   defaultSharePermissions,
   defaultShareType,
   getPresetExpiryDate,
-  describeShareAmount,
   getContactName,
-  getShareAmount,
   getSharePresetPermissions,
-  shareAmountOptions,
   type ShareDraftPrefill,
 } from "../services/shareService";
 import { formatDisplayDate, getPublicShareUrl } from "../utils/formHelpers";
 import { buildShareMessage, describeWhatReceiverSees } from "../utils/shareMessage";
-import { getComputedKundli } from "../utils/horoscope";
 import { Illustration } from "./Illustration";
 import { WhatsAppShareButton } from "./WhatsAppShareButton";
 import { Modal } from "./Modal";
 import { FormField } from "./FormField";
+import { PdfModal } from "./PdfModal";
+import { ShareAmountField } from "./ShareAmountField";
 import { ContactSwitch, ExactSwitches } from "./ShareSwitches";
 import { changeSharePermission } from "../utils/sharePermissions";
 import { describeMatchCheck } from "../utils/matchCheck";
@@ -62,9 +60,8 @@ export function ShareModal({
   const [createdShare, setCreatedShare] = useState<ShareRecord | null>(null);
   const [copyStatus, setCopyStatus] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isPdfOpen, setIsPdfOpen] = useState(false);
   const contactName = getContactName(bioData.personalDetails.email);
-  const amount = getShareAmount(permissions);
-  const isOwnMix = !shareAmountOptions.some((option) => option.shareType === amount);
   const matchCheck = describeMatchCheck(permissions, bioData.horoscope, bioData.personalDetails.dob);
 
   const resolveCreateShareError = (error: unknown) => {
@@ -200,6 +197,11 @@ export function ShareModal({
     setCreatedShare(null);
   };
 
+  // Closing it comes back to the new link.
+  if (isOpen && isPdfOpen) {
+    return <PdfModal onClose={() => setIsPdfOpen(false)} />;
+  }
+
   return (
     <Modal title={createdShare ? "Your link is ready" : "Share biodata"} isOpen={isOpen} onClose={handleClose}>
       {createdShare ? (
@@ -223,6 +225,9 @@ export function ShareModal({
                 ) : null}
                 <button className="button button--secondary" type="button" onClick={copyCreatedLink}>
                   {copyStatus || "Copy link"}
+                </button>
+                <button className="button button--secondary" type="button" onClick={() => setIsPdfOpen(true)}>
+                  Download PDF
                 </button>
               </div>
               <input readOnly value={getPublicShareUrl(createdShare.token)} aria-label="Created share link" />
@@ -299,36 +304,16 @@ export function ShareModal({
             <details className="share-more">
               <summary>More options</summary>
               <div className="share-more__body">
-                <fieldset className="share-amount">
-                  <legend>How much should they see?</legend>
-                  {shareAmountOptions.map((option) => (
-                    <label
-                      key={option.shareType}
-                      className={amount === option.shareType ? "share-amount__option share-amount__option--active" : "share-amount__option"}
-                    >
-                      <input
-                        type="radio"
-                        name="share-amount"
-                        checked={amount === option.shareType}
-                        onChange={() => {
-                          setShareType(option.shareType);
-                          setPermissions((current) => ({
-                            ...getSharePresetPermissions(option.shareType),
-                            viewContact: current.viewContact
-                          }));
-                          setExpiryDate(getPresetExpiryDate(option.shareType));
-                        }}
-                      />
-                      {describeShareAmount(option.shareType, permissions.viewContact, contactName)}
-                    </label>
-                  ))}
-                  {isOwnMix ? <p className="field-helper">Now: {describeShareAmount(amount, false, contactName).toLowerCase()}, set below.</p> : null}
-                  {getComputedKundli(bioData.horoscope) ? null : (
-                    <p className="field-helper">
-                      You have not made a kundli yet. Only the horoscope details you typed can be shared.
-                    </p>
-                  )}
-                </fieldset>
+                <ShareAmountField
+                  permissions={permissions}
+                  horoscope={bioData.horoscope}
+                  contactName={contactName}
+                  onChange={(next, nextType) => {
+                    setShareType(nextType);
+                    setPermissions(next);
+                    setExpiryDate(getPresetExpiryDate(nextType));
+                  }}
+                />
                 <ContactSwitch permissions={permissions} contactName={contactName} onChange={updatePermission} />
                 <FormField
                   label="Link works until"

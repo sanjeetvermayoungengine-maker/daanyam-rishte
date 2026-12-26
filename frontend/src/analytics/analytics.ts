@@ -13,6 +13,7 @@ type EventProperties = {
   rishte_biodata_completed: { template: string; has_photo: boolean; has_kundli: boolean };
   rishte_share_created: { share_type: string };
   rishte_share_sent: { channel: "whatsapp" | "native" | "copy" };
+  rishte_pdf_downloaded: { template: string };
   rishte_shared_biodata_opened: { share_type: string };
   rishte_match_clicked: { placement: string };
   rishte_create_own_clicked: { placement: string };

@@ -37,14 +37,15 @@ export function describeWhatReceiverSees(
   input: Partial<SharePermissions>,
   photoCount = 1,
   horoscope?: HoroscopeDetails,
-  contactName: ContactName = "phone and email"
+  contactName: ContactName = "phone and email",
+  photosName = photoCount > 1 ? `all ${photoCount} photos` : "photos"
 ): string {
   const permissions = normalizeSharePermissions(input);
   const shown: string[] = [];
   const hidden: string[] = [];
 
   (permissions.viewBasic ? shown : hidden).push("personal and family details, with date of birth and income");
-  if (photoCount) (permissions.viewPhotos ? shown : hidden).push(photoCount > 1 ? `all ${photoCount} photos` : "photos");
+  if (photoCount) (permissions.viewPhotos ? shown : hidden).push(photosName);
 
   if (horoscope && !getComputedKundli(horoscope)) {
     if (permissions.viewHoroscopeSummary) {
