@@ -1,20 +1,23 @@
+import type { TextKey } from "../i18n/text";
+import { useText } from "../i18n/useText";
+
 type StepIndicatorProps = {
   current: number;
   total?: number;
-  label?: string;
 };
 
-const stepLabels = ["Personal", "Photos", "Family", "Kundli", "Design", "Review"];
+const stepLabels: TextKey[] = ["Personal", "Photos", "Family", "Kundli", "Design", "Review"];
 
-export function StepIndicator({ current, total = 6, label }: StepIndicatorProps) {
+export function StepIndicator({ current, total = 6 }: StepIndicatorProps) {
+  const t = useText();
   const percent = Math.min(100, Math.round((current / total) * 100));
   const safeCurrent = Math.min(total, Math.max(1, current));
-  const activeLabel = label ?? stepLabels[safeCurrent - 1] ?? `Step ${safeCurrent}`;
+  const activeLabel = t(stepLabels[safeCurrent - 1]);
 
   return (
-    <div className="step-indicator" aria-label={`Step ${current} of ${total}`}>
+    <div className="step-indicator" aria-label={t("Step {current} of {total}", { current, total })}>
       <div className="step-indicator__row">
-        <span>{`Step ${safeCurrent} of ${total} - ${activeLabel}`}</span>
+        <span>{`${t("Step {current} of {total}", { current: safeCurrent, total })} - ${activeLabel}`}</span>
         <span>{percent}%</span>
       </div>
       <div className="progress-track" aria-hidden="true">
@@ -37,7 +40,7 @@ export function StepIndicator({ current, total = 6, label }: StepIndicatorProps)
             <li key={stepLabel} className={itemClassName}>
               <span className="step-indicator__connector" />
               <span className="step-indicator__dot">{isDone ? "✓" : stepNumber}</span>
-              <span className="step-indicator__label">{stepLabel}</span>
+              <span className="step-indicator__label">{t(stepLabel)}</span>
             </li>
           );
         })}

@@ -2,6 +2,8 @@ import { useEffect, useState } from "react";
 import { searchBirthPlacesApi } from "../services/geocodingApi";
 import { dedupeBirthPlaceMatches } from "../utils/locationInput";
 import { FormField } from "./FormField";
+import type { TextKey } from "../i18n/text";
+import { useText } from "../i18n/useText";
 
 export type ChosenPlace = { displayName: string; latitude: number; longitude: number; timezone: string };
 type Candidate = Awaited<ReturnType<typeof searchBirthPlacesApi>>[number];
@@ -14,9 +16,10 @@ type BirthPlaceSearchProps = {
 
 /** Several towns share a name, so the family always taps the right one. */
 export function BirthPlaceSearch({ value, error, onChange }: BirthPlaceSearchProps) {
+  const t = useText();
   const [query, setQuery] = useState(value?.displayName ?? "");
   const [candidates, setCandidates] = useState<Candidate[]>([]);
-  const [status, setStatus] = useState("");
+  const [status, setStatus] = useState<TextKey | "">("");
 
   useEffect(() => {
     const text = query.trim();
@@ -60,17 +63,17 @@ export function BirthPlaceSearch({ value, error, onChange }: BirthPlaceSearchPro
   return (
     <div className="match-place">
       <FormField
-        label="Birth place"
+        label={t("Birth place")}
         name="match-place"
         value={query}
-        placeholder="Town or city"
+        placeholder={t("Town or city")}
         error={value ? undefined : error}
         onChange={(text) => {
           setQuery(text);
           if (value) onChange(null);
         }}
       />
-      <p className="field-helper" aria-live="polite">{status}</p>
+      <p className="field-helper" aria-live="polite">{status ? t(status) : null}</p>
       {candidates.length ? (
         <div className="location-candidate-list">
           {candidates.map((match) => (

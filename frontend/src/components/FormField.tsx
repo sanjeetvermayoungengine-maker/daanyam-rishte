@@ -1,4 +1,5 @@
 import type { ChangeEvent, InputHTMLAttributes, TextareaHTMLAttributes } from "react";
+import { useText } from "../i18n/useText";
 
 type BaseProps = {
   label: string;
@@ -27,6 +28,7 @@ export function FormField({
   rows = 4,
   onChange
 }: BaseProps) {
+  const t = useText();
   const fieldId = `field-${name}`;
   const errorId = `${fieldId}-error`;
   const helperId = `${fieldId}-helper`;
@@ -54,7 +56,7 @@ export function FormField({
           aria-describedby={descriptionId}
           onChange={handleChange}
         >
-          <option value="">{placeholder ?? `Select ${label.toLowerCase()}`}</option>
+          <option value="">{placeholder ?? t("Select {field}", { field: label.toLowerCase() })}</option>
           {options.map((option) => (
             <option
               key={typeof option === "string" ? option : option.value}

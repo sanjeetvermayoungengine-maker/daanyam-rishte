@@ -1,5 +1,6 @@
 import type { Sibling } from "../store/bioDataSlice";
 import { FormField } from "./FormField";
+import { useText } from "../i18n/useText";
 
 type FamilyMemberFieldProps = {
   sibling: Sibling;
@@ -46,49 +47,50 @@ export function FamilyMemberField({
   onChange,
   onRemove
 }: FamilyMemberFieldProps) {
+  const t = useText();
   return (
     <div className="sibling-row">
       <div className="sibling-row__header">
-        <h3>Sibling {index + 1}</h3>
+        <h3>{t("Sibling {number}", { number: index + 1 })}</h3>
         {canRemove ? (
           <button className="text-button" type="button" onClick={() => onRemove(sibling.id)}>
-            Remove
+            {t("Remove")}
           </button>
         ) : null}
       </div>
       <div className="sibling-choices">
         <OptionalChoice
-          legend={`Sibling ${index + 1}: brother or sister`}
+          legend={t("Sibling {number}: brother or sister", { number: index + 1 })}
           value={sibling.relation}
           options={[
-            { value: "brother", label: "Brother" },
-            { value: "sister", label: "Sister" }
+            { value: "brother", label: t("Brother") },
+            { value: "sister", label: t("Sister") }
           ]}
           onChange={(relation) => onChange(sibling.id, { relation })}
         />
         <OptionalChoice
-          legend={`Sibling ${index + 1}: married or not`}
+          legend={t("Sibling {number}: married or not", { number: index + 1 })}
           value={sibling.maritalStatus}
           options={[
-            { value: "married", label: "Married" },
-            { value: "not_married", label: "Not married" }
+            { value: "married", label: t("Married") },
+            { value: "not_married", label: t("Not married") }
           ]}
           onChange={(maritalStatus) => onChange(sibling.id, { maritalStatus })}
         />
       </div>
       <div className="form-grid form-grid--two">
         <FormField
-          label="Name"
+          label={t("Name")}
           name={`sibling-${sibling.id}-name`}
           value={sibling.name}
-          placeholder="Sibling name"
+          placeholder={t("Sibling name")}
           onChange={(value) => onChange(sibling.id, { name: value })}
         />
         <FormField
-          label="Occupation"
+          label={t("Occupation")}
           name={`sibling-${sibling.id}-occupation`}
           value={sibling.occupation}
-          placeholder="Occupation or education"
+          placeholder={t("Occupation or education")}
           onChange={(value) => onChange(sibling.id, { occupation: value })}
         />
       </div>

@@ -21,6 +21,7 @@ import {
   getShareAmount,
   getShareStatus,
   shareAmountOptions,
+  shareStatusLabels,
   summarizeShareSource,
   type ShareStatusFilter,
   type ShareAmountFilter,
@@ -29,8 +30,18 @@ import type { SharePermissions, ShareType } from "../store/bioDataSlice";
 import { changeSharePermission, describeHoroscopeSharing } from "../utils/sharePermissions";
 import { describeWhatReceiverSees } from "../utils/shareMessage";
 import { formatDisplayDate, getPublicShareUrl } from "../utils/formHelpers";
+import type { TextKey } from "../i18n/text";
+import { useText } from "../i18n/useText";
+
+const eventLabels: Record<ShareAnalyticsSummary["recentActivity"][number]["eventType"], TextKey> = {
+  share_created: "Link created",
+  share_opened: "Link opened",
+  share_revoked: "Link ended",
+  permissions_updated: "What it shows was changed"
+};
 
 export function SharePrivacySettings() {
+  const t = useText();
   const { user, isConfigured } = useAuth();
   const [shares, setShares] = useState<ShareApiRecord[]>([]);
   const [analyticsSummary, setAnalyticsSummary] = useState<ShareAnalyticsSummary | null>(null);
@@ -40,9 +51,10 @@ export function SharePrivacySettings() {
   const [selectedAmountFilter, setSelectedAmountFilter] = useState<ShareAmountFilter>("all");
   const [prefillShareId, setPrefillShareId] = useState<string | null>(null);
   const [copiedShareId, setCopiedShareId] = useState<string | null>(null);
-  const [error, setError] = useState("");
+  const [error, setError] = useState<TextKey | "">("");
   const [isLoading, setIsLoading] = useState(true);
 
+  const onOff = (isOn: boolean) => (isOn ? t("On") : t("Off"));
   const now = new Date();
   const filteredShares = filterShares(shares, selectedStatusFilter, selectedAmountFilter, now);
   const amountsInUse = [...new Set(shares.map((share) => getShareAmount(share.permissions)))];
@@ -109,11 +121,11 @@ export function SharePrivacySettings() {
     <section className="page-shell">
       <div className="page-toolbar">
         <div>
-          <p className="eyebrow">Sharing</p>
-          <h1>Share & Privacy</h1>
+          <p className="eyebrow">{t("Sharing")}</p>
+          <h1>{t("Share & Privacy")}</h1>
         </div>
         <button className="button button--primary" type="button" onClick={() => setIsShareOpen(true)}>
-          Create new share
+          {t("Create new share")}
         </button>
       </div>
 
@@ -122,12 +134,12 @@ export function SharePrivacySettings() {
         {shares.length ? (
           <Illustration
             name="privacy"
-            alt="A mother hands an envelope through her front door while a curious neighbour tries to see it"
+            alt={t("A mother hands an envelope through her front door while a curious neighbour tries to see it")}
             sizes="(max-width: 720px) 210px, 300px"
           />
         ) : null}
         <p className="share-privacy__line">
-          Only people with the link can open your biodata, and you can end a link at any time.
+          {t("Only people with the link can open your biodata, and you can end a link at any time.")}
         </p>
       </div>
 
@@ -136,30 +148,33 @@ export function SharePrivacySettings() {
       {analyticsSummary ? (
         <div className="share-summary-grid">
           <article className="share-summary-card">
-            <span>Total links</span>
+            <span>{t("Total links")}</span>
             <strong>{analyticsSummary.totals.shares}</strong>
-            <small>{analyticsSummary.totals.active} active, {analyticsSummary.totals.expired} expired</small>
+            <small>{t("{active} active, {expired} expired", {
+                active: analyticsSummary.totals.active,
+                expired: analyticsSummary.totals.expired
+              })}</small>
           </article>
           <article className="share-summary-card">
-            <span>Total opens</span>
+            <span>{t("Total opens")}</span>
             <strong>{analyticsSummary.totals.opens}</strong>
-            <small>{analyticsSummary.opensWindow.last7Days} in the last 7 days</small>
+            <small>{t("{count} in the last 7 days", { count: analyticsSummary.opensWindow.last7Days })}</small>
           </article>
           <article className="share-summary-card">
-            <span>Opened links</span>
+            <span>{t("Opened links")}</span>
             <strong>{analyticsSummary.totals.openedShares}</strong>
-            <small>{analyticsSummary.totals.uniqueVisitors} unique visitors tracked</small>
+            <small>{t("{count} different visitors", { count: analyticsSummary.totals.uniqueVisitors })}</small>
           </article>
           <article className="share-summary-card">
-            <span>Top source</span>
+            <span>{t("Top source")}</span>
             <strong>
               {analyticsSummary.bySource
                 .slice()
                 .sort((a, b) => b.opens - a.opens)[0]?.source
-                ? summarizeShareSource(analyticsSummary.bySource.slice().sort((a, b) => b.opens - a.opens)[0]!.source)
-                : "None"}
+                ? t(summarizeShareSource(analyticsSummary.bySource.slice().sort((a, b) => b.opens - a.opens)[0]!.source))
+                : t("None")}
             </strong>
-            <small>Based on share opens</small>
+            <small>{t("Based on share opens")}</small>
           </article>
         </div>
       ) : null}
@@ -176,8 +191,8 @@ export function SharePrivacySettings() {
               setIsShareOpen(true);
             }}
           >
-            <strong>{option.label}</strong>
-            <span>Works for {option.days} days</span>
+            <strong>{t(option.label)}</strong>
+            <span>{t("Works for {count} days", { count: option.days })}</span>
           </button>
         ))}
       </div>
@@ -185,33 +200,33 @@ export function SharePrivacySettings() {
       {analyticsSummary && (analyticsSummary.topShares.length || analyticsSummary.recentActivity.length) ? (
         <div className="share-insights-grid">
           <article className="share-insight-card">
-            <h2>Top performing links</h2>
+            <h2>{t("Top performing links")}</h2>
             {analyticsSummary.topShares.length ? (
               <div className="activity-list">
                 {analyticsSummary.topShares.map((item) => (
                   <div key={item.shareId} className="activity-list__item">
                     <strong>{item.label}</strong>
-                    <span>{item.openCount} opens</span>
+                    <span>{t("{count} opens", { count: item.openCount })}</span>
                   </div>
                 ))}
               </div>
             ) : (
-              <p className="muted-text">No share links have been opened yet.</p>
+              <p className="muted-text">{t("No share links have been opened yet.")}</p>
             )}
           </article>
           <article className="share-insight-card">
-            <h2>Recent activity</h2>
+            <h2>{t("Recent activity")}</h2>
             {analyticsSummary.recentActivity.length ? (
               <div className="activity-list">
                 {analyticsSummary.recentActivity.map((item) => (
                   <div key={`${item.shareId}-${item.occurredAt}-${item.eventType}`} className="activity-list__item">
                     <strong>{item.label}</strong>
-                    <span>{item.eventType.replace(/_/g, " ")} · {formatDisplayDate(item.occurredAt.slice(0, 10))}</span>
+                    <span>{t(eventLabels[item.eventType])} · {formatDisplayDate(item.occurredAt.slice(0, 10), t)}</span>
                   </div>
                 ))}
               </div>
             ) : (
-              <p className="muted-text">Activity will appear here after links are created or opened.</p>
+              <p className="muted-text">{t("Activity will appear here after links are created or opened.")}</p>
             )}
           </article>
         </div>
@@ -220,21 +235,21 @@ export function SharePrivacySettings() {
       {!isLoading && shares.length ? (
         <div className="share-filter-row">
           <label className="form-field">
-            <span>Status</span>
+            <span>{t("Status")}</span>
             <select value={selectedStatusFilter} onChange={(event) => setSelectedStatusFilter(event.target.value as ShareStatusFilter)}>
-              <option value="all">All statuses</option>
-              <option value="active">Active</option>
-              <option value="revoked">Revoked</option>
-              <option value="expired">Expired</option>
+              <option value="all">{t("All statuses")}</option>
+              <option value="active">{t("Active")}</option>
+              <option value="revoked">{t("Revoked")}</option>
+              <option value="expired">{t("Expired")}</option>
             </select>
           </label>
           <label className="form-field">
-            <span>What they see</span>
+            <span>{t("What they see")}</span>
             <select value={selectedAmountFilter} onChange={(event) => setSelectedAmountFilter(event.target.value as ShareAmountFilter)}>
-              <option value="all">All links</option>
+              <option value="all">{t("All links")}</option>
               {amountsInUse.map((amount) => (
                 <option key={amount} value={amount}>
-                  {describeShareAmount(amount)}
+                  {describeShareAmount(amount, false, undefined, t)}
                 </option>
               ))}
             </select>
@@ -248,23 +263,23 @@ export function SharePrivacySettings() {
                 setSelectedAmountFilter("all");
               }}
             >
-              Reset filters
+              {t("Reset filters")}
             </button>
           ) : null}
         </div>
       ) : null}
 
-      {error ? <p className="field-helper">{error}</p> : null}
+      {error ? <p className="field-helper">{t(error)}</p> : null}
       {isConfigured && !user ? (
         <div className="empty-state">
-          <h2>Authentication required</h2>
-          <p>Please sign in with Google from the header to access private share controls.</p>
+          <h2>{t("Authentication required")}</h2>
+          <p>{t("Please sign in with Google from the header to access private share controls.")}</p>
         </div>
       ) : null}
       {!isConfigured || user ? (isLoading ? (
         <div className="empty-state">
-          <h2>Loading share links</h2>
-          <p>Fetching your latest links and who opened them.</p>
+          <h2>{t("Loading share links")}</h2>
+          <p>{t("Fetching your latest links and who opened them.")}</p>
         </div>
       ) : filteredShares.length ? (
         <div className="share-list">
@@ -278,36 +293,38 @@ export function SharePrivacySettings() {
                     <h2>{share.label || share.recipient}</h2>
                     <p>{share.recipient}</p>
                     <div className="share-analytics-row">
-                      <span>{describeShareAmount(getShareAmount(share.permissions), share.permissions.viewContact)}</span>
-                      <span>Source: {summarizeShareSource(share.source)}</span>
-                      <span>Works until: {formatDisplayDate(share.expiryDate)}</span>
-                      <span>Opens: {share.openCount}</span>
-                      <span>Last opened: {share.lastOpenedAt ? formatDisplayDate(share.lastOpenedAt.slice(0, 10)) : "Never"}</span>
+                      <span>{describeShareAmount(getShareAmount(share.permissions), share.permissions.viewContact, undefined, t)}</span>
+                      <span>{t("Source: {source}", { source: t(summarizeShareSource(share.source)) })}</span>
+                      <span>{t("Works until: {date}", { date: formatDisplayDate(share.expiryDate, t) })}</span>
+                      <span>{t("Opens: {count}", { count: share.openCount })}</span>
+                      <span>{t("Last opened: {date}", {
+                        date: share.lastOpenedAt ? formatDisplayDate(share.lastOpenedAt.slice(0, 10), t) : t("Never")
+                      })}</span>
                     </div>
                     <div className="share-meta-row">
-                      <span className="chip">Personal and family details: {share.permissions.viewBasic ? "On" : "Off"}</span>
-                      <span className="chip">Photos: {share.permissions.viewPhotos ? "On" : "Off"}</span>
-                      <span className="chip">Phone and email: {share.permissions.viewContact ? "On" : "Off"}</span>
-                      <span className="share-meta-text">Horoscope: {describeHoroscopeSharing(share.permissions)}</span>
-                      {share.label ? <span className="share-meta-text">Label: {share.label}</span> : null}
+                      <span className="chip">{t("Personal and family details")}: {onOff(share.permissions.viewBasic)}</span>
+                      <span className="chip">{t("Photos")}: {onOff(share.permissions.viewPhotos)}</span>
+                      <span className="chip">{t("Phone and email")}: {onOff(share.permissions.viewContact)}</span>
+                      <span className="share-meta-text">{t("Horoscope")}: {describeHoroscopeSharing(share.permissions, t)}</span>
+                      {share.label ? <span className="share-meta-text">{t("Label: {name}", { name: share.label })}</span> : null}
                     </div>
                   </div>
                   <span className={shareStatus === "active" ? "status-pill" : "status-pill status-pill--muted"}>
-                    {shareStatus === "revoked" ? "Revoked" : shareStatus === "expired" ? "Expired" : "Active"}
+                    {t(shareStatusLabels[shareStatus])}
                   </span>
                 </div>
 
                 {shareStatus === "active" ? (
                   <>
-                    <p className="share-visibility">{describeWhatReceiverSees(share.permissions)}</p>
+                    <p className="share-visibility">{describeWhatReceiverSees(share.permissions, undefined, undefined, undefined, undefined, t)}</p>
                     <WhatsAppShareButton link={getPublicShareUrl(share.token)} />
                   </>
                 ) : null}
 
                 <div className="share-link-row">
-                  <input readOnly value={getPublicShareUrl(share.token)} aria-label="Share link" />
+                  <input readOnly value={getPublicShareUrl(share.token)} aria-label={t("Share link")} />
                   <button className="button button--secondary" type="button" onClick={() => copyShareLink(share.id, share.token)}>
-                    {copiedShareId === share.id ? "Copied" : "Copy"}
+                    {copiedShareId === share.id ? t("Copied") : t("Copy")}
                   </button>
                 </div>
 
@@ -324,7 +341,7 @@ export function SharePrivacySettings() {
 
                 <div className="share-item__actions">
                   <a className="text-button" href={getPublicShareUrl(share.token)}>
-                    Open public view
+                    {t("Open public view")}
                   </a>
                   <button
                     className="text-button"
@@ -335,14 +352,14 @@ export function SharePrivacySettings() {
                       setIsShareOpen(true);
                     }}
                   >
-                    Create similar
+                    {t("Create similar")}
                   </button>
                   <button
                     className="text-button text-button--danger"
                     type="button"
                     disabled={share.status === "revoked"}
                     onClick={async () => {
-                      if (window.confirm("Revoke this share link?")) {
+                      if (window.confirm(t("Revoke this share link?"))) {
                         try {
                           const revoked = await revokeShareApi(share.id);
                           setShares((current) => current.map((item) => (item.id === share.id ? revoked : item)));
@@ -354,7 +371,7 @@ export function SharePrivacySettings() {
                       }
                     }}
                   >
-                    Revoke
+                    {t("Revoke")}
                   </button>
                 </div>
               </article>
@@ -363,8 +380,8 @@ export function SharePrivacySettings() {
         </div>
       ) : filterApplied ? (
         <div className="empty-state">
-          <h2>No shares match these filters</h2>
-          <p>Try a different status or choice to find links quickly.</p>
+          <h2>{t("No shares match these filters")}</h2>
+          <p>{t("Try a different status or choice to find links quickly.")}</p>
           <button
             className="button button--secondary"
             type="button"
@@ -373,7 +390,7 @@ export function SharePrivacySettings() {
               setSelectedAmountFilter("all");
             }}
           >
-            Clear filters
+            {t("Clear filters")}
           </button>
         </div>
       ) : (
@@ -381,12 +398,12 @@ export function SharePrivacySettings() {
           <Illustration
             className="empty-state__picture"
             name="chairs"
-            alt="Two empty cane chairs and two glasses of tea on a verandah"
+            alt={t("Two empty cane chairs and two glasses of tea on a verandah")}
           />
-          <h2>No shares yet</h2>
-          <p>Create a share link when your biodata is ready for a recipient.</p>
+          <h2>{t("No shares yet")}</h2>
+          <p>{t("Create a share link when your biodata is ready for a recipient.")}</p>
           <button className="button button--primary" type="button" onClick={() => setIsShareOpen(true)}>
-            Create share
+            {t("Create share")}
           </button>
         </div>
       )) : null}

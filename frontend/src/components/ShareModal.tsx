@@ -24,6 +24,8 @@ import { ShareAmountField } from "./ShareAmountField";
 import { ContactSwitch, ExactSwitches } from "./ShareSwitches";
 import { changeSharePermission } from "../utils/sharePermissions";
 import { describeMatchCheck } from "../utils/matchCheck";
+import type { TextKey } from "../i18n/text";
+import { useText } from "../i18n/useText";
 
 type ShareModalProps = {
   isOpen: boolean;
@@ -35,7 +37,7 @@ type ShareModalProps = {
 };
 
 /** One tap instead of typing. A typed name takes over. */
-const quickRecipients = ["A family", "A relative", "A matchmaker"];
+const quickRecipients = ["A family", "A relative", "A matchmaker"] satisfies TextKey[];
 
 export function ShareModal({
   isOpen,
@@ -45,13 +47,14 @@ export function ShareModal({
   prefill = null,
   initialShareType,
 }: ShareModalProps) {
+  const t = useText();
   const bioData = useAppSelector((state) => state.bioData);
   const language = useAppSelector((state) => state.onboarding.language);
   const photoCount = bioData.photos.items.length;
   const { isConfigured, user } = useAuth();
   const defaultExpiry = useMemo(() => getPresetExpiryDate(defaultShareType), []);
   const [recipient, setRecipient] = useState("");
-  const [quickRecipient, setQuickRecipient] = useState(quickRecipients[0]);
+  const [quickRecipient, setQuickRecipient] = useState<TextKey>(quickRecipients[0]);
   const [shareType, setShareType] = useState<ShareType>(defaultShareType);
   const [label, setLabel] = useState("");
   const [expiryDate, setExpiryDate] = useState(defaultExpiry);
@@ -62,16 +65,17 @@ export function ShareModal({
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isPdfOpen, setIsPdfOpen] = useState(false);
   const contactName = getContactName(bioData.personalDetails.email);
-  const matchCheck = describeMatchCheck(permissions, bioData.horoscope, bioData.personalDetails.dob);
+  const matchCheck = describeMatchCheck(permissions, bioData.horoscope, bioData.personalDetails.dob, t);
 
   const resolveCreateShareError = (error: unknown) => {
     if (!isConfigured) {
-      return "Share links are unavailable until Supabase is configured.";
+      return t("Share links are not working right now. Please try again later.");
     }
     if (!user) {
-      return "Sign in with your phone number to create share links.";
+      return t("Sign in with your phone number to create share links.");
     }
-    if (typeof error === "object" && error && "response" in error) {
+    // The server answers in English.
+    if (t.language === "english" && typeof error === "object" && error && "response" in error) {
       const response = (error as { response?: { data?: unknown } }).response;
       const data = response?.data;
       if (typeof data === "object" && data && "error" in data && typeof data.error === "string") {
@@ -81,7 +85,7 @@ export function ShareModal({
         return data.message;
       }
     }
-    return "Could not create share link right now. Please try again.";
+    return t("Could not create share link right now. Please try again.");
   };
 
   const updatePermission = (id: keyof SharePermissions, checked: boolean) =>
@@ -135,12 +139,12 @@ export function ShareModal({
 
     if (navigator.clipboard) {
       await navigator.clipboard.writeText(link);
-      setCopyStatus("Copied");
+      setCopyStatus(t("Copied"));
       window.setTimeout(() => setCopyStatus(""), 1600);
       return;
     }
 
-    setCopyStatus("Copy manually");
+    setCopyStatus(t("Copy manually"));
   };
 
   const shareAnotherWay = async () => {
@@ -160,11 +164,11 @@ export function ShareModal({
       return;
     }
     if (!isConfigured) {
-      setError("Share links are unavailable until Supabase is configured.");
+      setError(t("Share links are not working right now. Please try again later."));
       return;
     }
     if (!user) {
-      setError("Sign in with your phone number to create share links.");
+      setError(t("Sign in with your phone number to create share links."));
       return;
     }
 
@@ -173,7 +177,7 @@ export function ShareModal({
 
     try {
       const share = await createShareApi({
-        recipient: recipient.trim() || quickRecipient,
+        recipient: recipient.trim() || t(quickRecipient),
         shareType,
         label,
         source,
@@ -203,46 +207,46 @@ export function ShareModal({
   }
 
   return (
-    <Modal title={createdShare ? "Your link is ready" : "Share biodata"} isOpen={isOpen} onClose={handleClose}>
+    <Modal title={createdShare ? t("Your link is ready") : t("Share biodata")} isOpen={isOpen} onClose={handleClose}>
       {createdShare ? (
         <>
           <div className="modal-body">
             <Illustration
               className="share-created__picture"
               name="finished"
-              alt="A mother hugs her daughter while the father dances with a plate of jalebis"
+              alt={t("A mother hugs her daughter while the father dances with a plate of jalebis")}
               sizes="210px"
             />
             <div className="share-created">
-              <h3>Link for: {createdShare.label || createdShare.recipient}</h3>
-              <p className="share-visibility">{describeWhatReceiverSees(createdShare.permissions, photoCount, bioData.horoscope, contactName)}</p>
+              <h3>{t("Link for: {name}", { name: createdShare.label || createdShare.recipient })}</h3>
+              <p className="share-visibility">{describeWhatReceiverSees(createdShare.permissions, photoCount, bioData.horoscope, contactName, undefined, t)}</p>
               <WhatsAppShareButton link={getPublicShareUrl(createdShare.token)} />
               <div className="share-secondary-actions">
                 {typeof navigator.share === "function" ? (
                   <button className="button button--secondary" type="button" onClick={shareAnotherWay}>
-                    Share another way
+                    {t("Share another way")}
                   </button>
                 ) : null}
                 <button className="button button--secondary" type="button" onClick={copyCreatedLink}>
-                  {copyStatus || "Copy link"}
+                  {copyStatus || t("Copy link")}
                 </button>
                 <button className="button button--secondary" type="button" onClick={() => setIsPdfOpen(true)}>
-                  Download PDF
+                  {t("Download PDF")}
                 </button>
               </div>
-              <input readOnly value={getPublicShareUrl(createdShare.token)} aria-label="Created share link" />
-              <p className="muted-text">The link works until {formatDisplayDate(createdShare.expiryDate)}.</p>
+              <input readOnly value={getPublicShareUrl(createdShare.token)} aria-label={t("Created share link")} />
+              <p className="muted-text">{t("The link works until {date}.", { date: formatDisplayDate(createdShare.expiryDate, t) })}</p>
             </div>
           </div>
           <div className="modal-actions">
             <button className="button button--secondary" type="button" onClick={createAnotherShare}>
-              Create another
+              {t("Create another")}
             </button>
             <a className="button button--secondary" href={getPublicShareUrl(createdShare.token)}>
-              Open link
+              {t("Open link")}
             </a>
             <button className="button button--secondary" type="button" onClick={handleClose}>
-              Done
+              {t("Done")}
             </button>
           </div>
         </>
@@ -250,16 +254,18 @@ export function ShareModal({
         <>
           <div className="modal-body">
             <p>
-              You have {photoCount} photos, and families can now see all of them. Choose the {MAX_PHOTOS} to share before
-              you create a link.
+              {t(
+                "You have {count} photos, and families can now see all of them. Choose the {max} to share before you create a link.",
+                { count: photoCount, max: MAX_PHOTOS }
+              )}
             </p>
           </div>
           <div className="modal-actions">
             <button className="button button--secondary" type="button" onClick={handleClose}>
-              Cancel
+              {t("Cancel")}
             </button>
             <Link className="button button--primary" to="/biodata/photos">
-              Choose photos
+              {t("Choose photos")}
             </Link>
           </div>
         </>
@@ -267,7 +273,7 @@ export function ShareModal({
         <>
           <div className="modal-body">
             <fieldset className="share-recipient">
-              <legend>Who is it for?</legend>
+              <legend>{t("Who is it for?")}</legend>
               <div className="share-recipient__chips">
                 {quickRecipients.map((option) => {
                   const isSelected = !recipient.trim() && quickRecipient === option;
@@ -282,27 +288,27 @@ export function ShareModal({
                         setRecipient("");
                       }}
                     >
-                      {option}
+                      {t(option)}
                     </button>
                   );
                 })}
               </div>
               <input
                 name="share-recipient"
-                aria-label="Or type a name"
+                aria-label={t("Or type a name")}
                 value={recipient}
-                placeholder="Or type a name, e.g. Sharma family"
+                placeholder={t("Or type a name, e.g. Sharma family")}
                 onChange={(event) => setRecipient(event.target.value)}
               />
-              <small>Only you see this. It helps you tell your links apart.</small>
+              <small>{t("Only you see this. It helps you tell your links apart.")}</small>
             </fieldset>
 
-            <p className="share-visibility">{describeWhatReceiverSees(permissions, photoCount, bioData.horoscope, contactName)}</p>
+            <p className="share-visibility">{describeWhatReceiverSees(permissions, photoCount, bioData.horoscope, contactName, undefined, t)}</p>
             {error ? <p className="field-error" role="alert">{error}</p> : null}
             {matchCheck ? <p className="share-match-note">{matchCheck}</p> : null}
 
             <details className="share-more">
-              <summary>More options</summary>
+              <summary>{t("More options")}</summary>
               <div className="share-more__body">
                 <ShareAmountField
                   permissions={permissions}
@@ -316,7 +322,7 @@ export function ShareModal({
                 />
                 <ContactSwitch permissions={permissions} contactName={contactName} onChange={updatePermission} />
                 <FormField
-                  label="Link works until"
+                  label={t("Link works until")}
                   name="share-expiry"
                   type="date"
                   value={expiryDate}
@@ -329,10 +335,10 @@ export function ShareModal({
           </div>
           <div className="modal-actions modal-actions--sticky">
             <button className="button button--secondary" type="button" onClick={handleClose}>
-              Cancel
+              {t("Cancel")}
             </button>
             <button className="button button--primary" type="button" disabled={isSubmitting} onClick={handleSubmit}>
-              {isSubmitting ? "Creating..." : "Create link"}
+              {isSubmitting ? t("Creating...") : t("Create link")}
             </button>
           </div>
         </>

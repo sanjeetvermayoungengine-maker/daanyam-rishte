@@ -14,8 +14,10 @@ import { fetchPublicShareByToken, type PublicShareError, type PublicShareRespons
 import { getMissingBirthDetails } from "../utils/matchCheck";
 import { getHoroscopeAccessLevel } from "../utils/sharePermissions";
 import { formatDisplayDate, getGalleryPhotos } from "../utils/formHelpers";
+import { useText } from "../i18n/useText";
 
 export function PublicBioDataView() {
+  const t = useText();
   const { token } = useParams();
   const [result, setResult] = useState<PublicShareResponse | null>(null);
   const [loading, setLoading] = useState(true);
@@ -45,7 +47,7 @@ export function PublicBioDataView() {
     return (
       <section className="page-shell page-shell--narrow">
         <div className="empty-state">
-          <p>Loading shared biodata...</p>
+          <p>{t("Loading shared biodata...")}</p>
         </div>
       </section>
     );
@@ -57,17 +59,17 @@ export function PublicBioDataView() {
         <div className="empty-state link-ended">
           <Illustration
             name="chairs"
-            alt="Two empty cane chairs and two glasses of tea on a verandah"
+            alt={t("Two empty cane chairs and two glasses of tea on a verandah")}
             sizes="(max-width: 480px) 80vw, 420px"
           />
-          <h1>{errorCode === "expired" ? "This link has expired" : "Share link unavailable"}</h1>
+          <h1>{errorCode === "expired" ? t("This link has expired") : t("Share link unavailable")}</h1>
           <p>
             {errorCode === "revoked"
-              ? "The sender has ended this link."
-              : "Ask the sender for a fresh biodata link."}
+              ? t("The sender has ended this link.")
+              : t("Ask the sender for a fresh biodata link.")}
           </p>
           <Link className="button button--primary" to={CREATE_BIODATA_URL}>
-            Make your own biodata, free
+            {t("Make your own biodata, free")}
           </Link>
         </div>
       </section>
@@ -109,22 +111,22 @@ export function PublicBioDataView() {
     <section className="page-shell">
       <div className="page-toolbar">
         <div>
-          <p className="eyebrow">Shared biodata</p>
-          <h1>{bioData.personalDetails.fullName || "Biodata"}</h1>
+          <p className="eyebrow">{t("Shared biodata")}</p>
+          <h1>{bioData.personalDetails.fullName || t("Biodata")}</h1>
           <p className="muted-text">
-            Access expires {formatDisplayDate(share.expiryDate)}.
+            {t("Access expires {date}.", { date: formatDisplayDate(share.expiryDate, t) })}
           </p>
         </div>
         {phone || email ? (
           <div className="toolbar-actions">
             {phone ? (
               <a className="button button--primary" href={`tel:+91${phone}`}>
-                Call {phone}
+                {t("Call {phone}", { phone })}
               </a>
             ) : null}
             {email ? (
               <a className={`button ${phone ? "button--secondary" : "button--primary"}`} href={`mailto:${email}`}>
-                Email
+                {t("Email")}
               </a>
             ) : null}
           </div>
@@ -142,11 +144,11 @@ export function PublicBioDataView() {
           ) : null}
         </>
       ) : horoscopeAccess !== "none" ? (
-        <PublicHoroscopeCard horoscope={bioData.horoscope} accessLevel={horoscopeAccess} />
+        <PublicHoroscopeCard horoscope={bioData.horoscope} accessLevel={horoscopeAccess} headingLanguage={bioData.headingLanguage} />
       ) : (
         <div className="empty-state">
-          <h2>Nothing is shared on this link</h2>
-          <p>The sender has not granted access to biodata or horoscope details on this link.</p>
+          <h2>{t("Nothing is shared on this link")}</h2>
+          <p>{t("The sender has not granted access to biodata or horoscope details on this link.")}</p>
         </div>
       )}
 

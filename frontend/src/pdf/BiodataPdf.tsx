@@ -3,6 +3,7 @@ import type { Style } from "@react-pdf/types";
 import type { TemplateId } from "../store/bioDataSlice";
 import type { PdfContent, PdfSection } from "./pdfContent";
 import { splitByFont } from "./pdfText";
+import { getText } from "../i18n/text";
 
 /** The four designs of the site, on A4. `scale` shrinks everything until it fits one page. */
 type Theme = {
@@ -38,11 +39,23 @@ function Typed({ text, style, isName = false }: { text: string; style: Style; is
   );
 }
 
+/** A heading of ours. Hindi letters are joined along the top, so they are a little larger instead of spaced out. */
+function Label({ text, style }: { text: string; style: Style & { fontSize: number } }) {
+  const isHindi = /[\u0900-\u097f]/.test(text);
+  return (
+    <Typed
+      text={text.toUpperCase()}
+      style={isHindi ? { ...style, letterSpacing: 0, fontSize: style.fontSize * 1.2, lineHeight: 1.4 } : style}
+    />
+  );
+}
+
 function Heading({ children, kit }: { children: string; kit: Kit }) {
   return (
-    <Text style={{ color: kit.theme.heading, fontSize: kit.s(9), fontWeight: 700, letterSpacing: 1.2, marginBottom: kit.s(8) }}>
-      {children.toUpperCase()}
-    </Text>
+    <Label
+      text={children}
+      style={{ color: kit.theme.heading, fontSize: kit.s(9), fontWeight: 700, letterSpacing: 1.2, marginBottom: kit.s(8) }}
+    />
   );
 }
 
@@ -54,9 +67,10 @@ function Fields({ section, columns = 1, kit }: { section: PdfSection; columns?: 
       <View style={{ flexDirection: "row", flexWrap: "wrap" }}>
         {section.fields.map(({ label, value }) => (
           <View key={label} style={{ width: `${100 / columns}%`, paddingRight: columns > 1 ? s(12) : 0, marginBottom: s(9) }}>
-            <Text style={{ color: theme.label, fontSize: s(7.5), fontWeight: 700, letterSpacing: 0.6, marginBottom: s(2) }}>
-              {label.toUpperCase()}
-            </Text>
+            <Label
+              text={label}
+              style={{ color: theme.label, fontSize: s(7.5), fontWeight: 700, letterSpacing: 0.6, marginBottom: s(2) }}
+            />
             <Typed text={value} style={{ color: theme.text, fontSize: s(11), lineHeight: 1.4 }} />
           </View>
         ))}
@@ -117,9 +131,10 @@ function TraditionalPdf({ content, photo, kit }: PdfDesignProps) {
   const { theme, s } = kit;
   return (
     <View style={{ padding: "44 46 0 46" }}>
-      <Text style={{ textAlign: "center", color: theme.heading, fontSize: s(11), fontWeight: 700, letterSpacing: 2.4, marginBottom: s(10) }}>
-        {content.title.toUpperCase()}
-      </Text>
+      <Label
+        text={content.title}
+        style={{ textAlign: "center", color: theme.heading, fontSize: s(11), fontWeight: 700, letterSpacing: 2.4, marginBottom: s(10) }}
+        />
       <Rule kit={kit} />
       {content.name || photo ? (
         <View>
@@ -157,9 +172,10 @@ function ModernPdf({ content, photo, kit }: PdfDesignProps) {
         }}
       >
         <View style={{ flex: 1, paddingRight: 20 }}>
-          <Text style={{ color: "#99dcd8", fontSize: s(9.5), fontWeight: 700, letterSpacing: 1.6, marginBottom: s(8) }}>
-            {content.title.toUpperCase()}
-          </Text>
+          <Label
+            text={content.title}
+            style={{ color: "#99dcd8", fontSize: s(9.5), fontWeight: 700, letterSpacing: 1.6, marginBottom: s(8) }}
+            />
           {content.name ? (
             <Typed isName text={content.name} style={{ color: theme.name, fontSize: s(27), fontWeight: 700, lineHeight: 1.35 }} />
           ) : null}
@@ -179,9 +195,10 @@ function PremiumPdf({ content, photo, kit }: PdfDesignProps) {
   return (
     <View style={{ padding: "46 48 0 48" }}>
       <View style={{ alignItems: "center", marginBottom: s(12) }}>
-        <Text style={{ color: theme.heading, fontSize: s(9.5), fontWeight: 700, letterSpacing: 2.4, marginBottom: s(16) }}>
-          {content.title.toUpperCase()}
-        </Text>
+        <Label
+          text={content.title}
+          style={{ color: theme.heading, fontSize: s(9.5), fontWeight: 700, letterSpacing: 2.4, marginBottom: s(16) }}
+          />
         {photo ? <Photo src={photo} size={s(126)} radius={s(63)} border="#d4a827" /> : null}
         {content.name ? (
           <Typed
@@ -207,9 +224,10 @@ function SplitPdf({ content, photo, kit }: PdfDesignProps) {
   return (
     <View style={{ flexDirection: "row" }}>
       <View style={{ width: 185, padding: "36 20 0 20" }}>
-        <Text style={{ color: theme.subtitle, fontSize: s(9), fontWeight: 700, letterSpacing: 1.6, textAlign: "center", marginBottom: s(14) }}>
-          {content.title.toUpperCase()}
-        </Text>
+        <Label
+          text={content.title}
+          style={{ color: theme.subtitle, fontSize: s(9), fontWeight: 700, letterSpacing: 1.6, textAlign: "center", marginBottom: s(14) }}
+          />
         {photo ? (
           <View style={{ alignItems: "center", marginBottom: s(12) }}>
             <Photo src={photo} size={Math.min(s(124), 140)} radius={Math.min(s(62), 70)} border="#e2a29b" />
@@ -273,15 +291,15 @@ export function BiodataPdf({ content, photo, scale, onPageCount }: BiodataPdfPro
   const isSplit = Design === SplitPdf;
 
   return (
-    <Document title={content.title} creator="Rishte" producer="Rishte" language="en-IN">
+    <Document title={content.title} creator="Rishte" producer="Rishte" language={content.language === "hindi" ? "hi-IN" : "en-IN"}>
       <Page size="A4" style={{ backgroundColor: theme.page, fontFamily: "Latin", paddingBottom: 54 }}>
         {frames[content.template]?.map((color, index) => <Frame key={color} inset={18 + index * 6} color={color} width={index ? 0.6 : 1.2} />)}
         {isSplit ? <View fixed style={{ position: "absolute", top: 0, bottom: 0, left: 0, width: 185, backgroundColor: "#98211a" }} /> : null}
         <Design content={content} photo={photo} kit={{ theme, s: (size) => size * scale }} />
         <View fixed style={{ position: "absolute", bottom: 32, left: isSplit ? 185 : 0, right: 0, flexDirection: "row", justifyContent: "center" }}>
-          <Text style={{ color: theme.label, fontSize: 8 }}>Made free on Rishte · </Text>
+          <Typed text={`${getText(content.language)("Made free on Rishte")} ·`} style={{ color: theme.label, fontSize: 8 }} />
           {/* Only ever the homepage: a private link in a PDF could be passed on with it. */}
-          <Link src="https://rishte.daanyam.in" style={{ color: theme.label, fontSize: 8, textDecoration: "none" }}>
+          <Link src="https://rishte.daanyam.in" style={{ color: theme.label, fontSize: 8, textDecoration: "none", marginLeft: 3 }}>
             rishte.daanyam.in
           </Link>
         </View>

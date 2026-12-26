@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import { useText } from "../i18n/useText";
 
 type HeroSectionProps = {
   hasDraft: boolean;
@@ -6,26 +7,26 @@ type HeroSectionProps = {
 };
 
 export function HeroSection({ hasDraft, hasPublished }: HeroSectionProps) {
+  const t = useText();
   return (
     <section className="hero">
       <div className="hero__content">
-        <p className="eyebrow">Matrimonial biodata platform</p>
+        <p className="eyebrow">{t("Matrimonial biodata platform")}</p>
         <h1>Rishte</h1>
         <p className="lede">
-          Create a polished biodata, choose a presentation style, and share only the sections each
-          recipient should see.
+          {t("Create a polished biodata, choose a presentation style, and share only the sections each recipient should see.")}
         </p>
         <div className="hero-actions">
           <Link className="button button--primary" to="/biodata/personal">
-            {hasDraft ? "Continue biodata" : "Create my biodata"}
+            {hasDraft ? t("Continue biodata") : t("Create my biodata")}
           </Link>
           <Link className="button button--secondary" to="/preview">
-            {hasPublished ? "View My Biodata" : "Preview Draft"}
+            {hasPublished ? t("View My Biodata") : t("Preview Draft")}
           </Link>
         </div>
       </div>
 
-      <div className="hero__preview" aria-label="Biodata preview sample">
+      <div className="hero__preview" aria-label={t("Biodata preview sample")}>
         <div className="sample-sheet">
           <span className="sample-photo" />
           <span className="sample-line sample-line--wide" />

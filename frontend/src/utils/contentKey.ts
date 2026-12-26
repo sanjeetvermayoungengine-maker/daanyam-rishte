@@ -18,7 +18,7 @@ function hash(text: string): string {
  * Changes when something a family can see on the biodata changes. The page they
  * are on, a photo saved smaller and a kundli being worked out do not count.
  */
-export function getContentKey({ personalDetails, photos, family, horoscope, template }: BioDataState): string {
+export function getContentKey({ personalDetails, photos, family, horoscope, template, headingLanguage }: BioDataState): string {
   const { computedKundli, ...birth } = horoscope;
   const { rawEngineResponse: _raw, ...kundli } = computedKundli.result ?? { rawEngineResponse: null };
   return hash(
@@ -29,7 +29,9 @@ export function getContentKey({ personalDetails, photos, family, horoscope, temp
       kundli,
       template,
       photos.primaryPhotoId,
-      photos.items.map(({ id, crop }) => [id, crop])
+      photos.items.map(({ id, crop }) => [id, crop]),
+      // Only when it is not English, or every link made before this would look out of date.
+      ...(headingLanguage === "hindi" ? [headingLanguage] : [])
     ])
   );
 }

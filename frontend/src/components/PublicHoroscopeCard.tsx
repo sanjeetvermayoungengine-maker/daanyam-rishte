@@ -1,20 +1,25 @@
 import type { BioDataState } from "../store/bioDataSlice";
 import { getComputedKundli } from "../utils/horoscope";
 import { getHoroscopeFieldsForAccess, type HoroscopeAccessLevel } from "../utils/sharePermissions";
+import { getText, type TextLanguage } from "../i18n/text";
+import { useText } from "../i18n/useText";
 
 type PublicHoroscopeCardProps = {
   horoscope: BioDataState["horoscope"];
   accessLevel: HoroscopeAccessLevel;
+  /** The biodata's own language: the names of the details follow it, the rest follows the reader. */
+  headingLanguage?: TextLanguage;
 };
 
-export function PublicHoroscopeCard({ horoscope, accessLevel }: PublicHoroscopeCardProps) {
-  const fields = getHoroscopeFieldsForAccess(horoscope, accessLevel);
+export function PublicHoroscopeCard({ horoscope, accessLevel, headingLanguage }: PublicHoroscopeCardProps) {
+  const t = useText();
+  const fields = getHoroscopeFieldsForAccess(horoscope, accessLevel, getText(headingLanguage));
 
   if (!fields.length) {
     return (
       <div className="empty-state">
-        <h2>No horoscope details yet</h2>
-        <p>The family has not added a kundli or birth details yet. You can ask them directly.</p>
+        <h2>{t("No horoscope details yet")}</h2>
+        <p>{t("The family has not added a kundli or birth details yet. You can ask them directly.")}</p>
       </div>
     );
   }
@@ -23,9 +28,9 @@ export function PublicHoroscopeCard({ horoscope, accessLevel }: PublicHoroscopeC
     return (
       <HoroscopeFields
         fields={fields}
-        eyebrow="Horoscope"
-        title="Shared horoscope details"
-        note="The family has not added a kundli yet. These are the details they have shared."
+        eyebrow={t("Horoscope")}
+        title={t("Shared horoscope details")}
+        note={t("The family has not added a kundli yet. These are the details they have shared.")}
       />
     );
   }
@@ -33,16 +38,16 @@ export function PublicHoroscopeCard({ horoscope, accessLevel }: PublicHoroscopeC
   return accessLevel === "detailed" ? (
     <HoroscopeFields
       fields={fields}
-      eyebrow="Detailed kundli"
-      title="Shared horoscope details"
-      note="This link includes the detailed kundli section."
+      eyebrow={t("Detailed kundli")}
+      title={t("Shared horoscope details")}
+      note={t("This link includes the detailed kundli section.")}
     />
   ) : (
     <HoroscopeFields
       fields={fields}
-      eyebrow="Horoscope summary"
-      title="Shared horoscope highlights"
-      note="This link includes only a limited horoscope summary."
+      eyebrow={t("Horoscope summary")}
+      title={t("Shared horoscope highlights")}
+      note={t("This link includes only a limited horoscope summary.")}
     />
   );
 }

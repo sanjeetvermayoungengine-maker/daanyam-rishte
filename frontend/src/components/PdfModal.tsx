@@ -9,6 +9,7 @@ import { changeSharePermission } from "../utils/sharePermissions";
 import { Modal } from "./Modal";
 import { ShareAmountField } from "./ShareAmountField";
 import { ContactSwitch } from "./ShareSwitches";
+import { useText } from "../i18n/useText";
 
 const PDF_TYPE = "application/pdf";
 const APP_PATH = "/preview";
@@ -17,6 +18,7 @@ type PdfModalProps = { onClose: () => void };
 
 /** Mounted only while it is open, so every PDF starts with phone and email off. */
 export function PdfModal({ onClose }: PdfModalProps) {
+  const t = useText();
   const bioData = useAppSelector((state) => state.bioData);
   const [permissions, setPermissions] = useState(() => getSharePresetPermissions("family"));
   const [saveWay] = useState(() => getSaveWay(PDF_TYPE));
@@ -50,13 +52,16 @@ export function PdfModal({ onClose }: PdfModalProps) {
   const make = async () => {
     const content = getPdfContent(bioData, permissions);
     if (isPdfEmpty(content)) {
-      setError("There is nothing to put in this PDF yet. Add your details first, or choose to show more.");
+      setError(t("There is nothing to put in this PDF yet. Add your details first, or choose to show more."));
       return;
     }
     const unprintable = findUnprintableLetters(content);
     if (unprintable.length) {
       setError(
-        `The PDF cannot print these letters: ${unprintable.slice(0, 8).join(" ")} Write that part in English, Hindi, Marathi or Tamil, or share a link instead.`
+        t(
+          "The PDF cannot print these letters: {letters} Write that part in English, Hindi, Marathi or Tamil, or share a link instead.",
+          { letters: unprintable.slice(0, 8).join(" ") }
+        )
       );
       return;
     }
@@ -68,7 +73,7 @@ export function PdfModal({ onClose }: PdfModalProps) {
       const blob = await makePdf(content);
       if (!isOpen.current) return;
       if (!blob) {
-        setError("Your biodata is too long for one page. Shorten the longest answers, or share a link instead.");
+        setError(t("Your biodata is too long for one page. Shorten the longest answers, or share a link instead."));
         return;
       }
       const file = new File([blob], getPdfFileName(content), { type: PDF_TYPE });
@@ -77,7 +82,7 @@ export function PdfModal({ onClose }: PdfModalProps) {
       setReady(pdf);
       if (saveWay === "download") save(pdf);
     } catch {
-      if (isOpen.current) setError("Could not make the PDF. Check your internet and try again.");
+      if (isOpen.current) setError(t("Could not make the PDF. Check your internet and try again."));
     } finally {
       if (isOpen.current) setIsMaking(false);
     }
@@ -95,14 +100,15 @@ export function PdfModal({ onClose }: PdfModalProps) {
   if (saveWay === "open_browser") {
     const address = new URL(APP_PATH, window.location.origin).href;
     return (
-      <Modal title="Open in your browser" isOpen onClose={onClose}>
+      <Modal title={t("Open in your browser")} isOpen onClose={onClose}>
         <div className="modal-body">
           <p>
-            A PDF cannot be saved from inside this app. Open Rishte in your phone&rsquo;s own browser and sign in there.
-            Your saved biodata will be waiting.
+            {t(
+              "A PDF cannot be saved from inside this app. Open Rishte in your phone’s own browser and sign in there. Your saved biodata will be waiting."
+            )}
           </p>
-          <p className="field-helper">If the button does nothing, copy the address and paste it in Chrome or Safari.</p>
-          <input readOnly value={address} aria-label="Address of this page" onFocus={(event) => event.target.select()} />
+          <p className="field-helper">{t("If the button does nothing, copy the address and paste it in Chrome or Safari.")}</p>
+          <input readOnly value={address} aria-label={t("Address of this page")} onFocus={(event) => event.target.select()} />
         </div>
         <div className="modal-actions">
           <button
@@ -112,10 +118,10 @@ export function PdfModal({ onClose }: PdfModalProps) {
               navigator.clipboard?.writeText(address).then(() => setIsCopied(true), () => undefined);
             }}
           >
-            {isCopied ? "Copied" : "Copy address"}
+            {isCopied ? t("Copied") : t("Copy address")}
           </button>
           <a className="button button--primary" href={getOpenInBrowserUrl(APP_PATH)}>
-            Open in browser
+            {t("Open in browser")}
           </a>
         </div>
       </Modal>
@@ -125,30 +131,30 @@ export function PdfModal({ onClose }: PdfModalProps) {
   if (ready) {
     const canSend = canShareFile(ready.file);
     return (
-      <Modal title="Your PDF is ready" isOpen onClose={onClose}>
+      <Modal title={t("Your PDF is ready")} isOpen onClose={onClose}>
         <div className="modal-body">
           <p role="status">
             {saveWay === "download" ? (
               <>
-                <strong>{ready.file.name}</strong> is in your downloads. If you do not see it, tap Save again.
+                <strong>{ready.file.name}</strong> {t("is in your downloads. If you do not see it, tap Save again.")}
               </>
             ) : (
-              "Send it to a family, or save it to your phone."
+              t("Send it to a family, or save it to your phone.")
             )}
           </p>
         </div>
         <div className="modal-actions">
           <button className="button button--secondary" type="button" onClick={() => setReady(null)}>
-            Change what it shows
+            {t("Change what it shows")}
           </button>
           {saveWay === "download" ? (
             <button className={canSend ? "button button--secondary" : "button button--primary"} type="button" onClick={() => save(ready)}>
-              Save again
+              {t("Save again")}
             </button>
           ) : null}
           {canSend ? (
             <button className="button button--primary" type="button" onClick={() => void send(ready.file)}>
-              {saveWay === "download" ? "Send the PDF" : "Send or save the PDF"}
+              {saveWay === "download" ? t("Send the PDF") : t("Send or save the PDF")}
             </button>
           ) : null}
         </div>
@@ -157,10 +163,10 @@ export function PdfModal({ onClose }: PdfModalProps) {
   }
 
   return (
-    <Modal title="Download PDF" isOpen onClose={onClose}>
+    <Modal title={t("Download PDF")} isOpen onClose={onClose}>
       <div className="modal-body">
         <p>
-          <strong>A PDF can be forwarded and can&rsquo;t be taken back. A link can.</strong>
+          <strong>{t("A PDF can be forwarded and can’t be taken back. A link can.")}</strong>
         </p>
         <ShareAmountField
           permissions={permissions}
@@ -177,16 +183,16 @@ export function PdfModal({ onClose }: PdfModalProps) {
           onChange={(id, checked) => setPermissions((current) => changeSharePermission(current, id, checked))}
         />
         <p className="share-visibility">
-          {describeWhatReceiverSees(permissions, Math.min(bioData.photos.items.length, 1), bioData.horoscope, contactName, "your main photo")}
+          {describeWhatReceiverSees(permissions, Math.min(bioData.photos.items.length, 1), bioData.horoscope, contactName, "your main photo", t)}
         </p>
         {error ? <p className="field-error" role="alert">{error}</p> : null}
       </div>
       <div className="modal-actions modal-actions--sticky">
         <button className="button button--secondary" type="button" onClick={onClose}>
-          Cancel
+          {t("Cancel")}
         </button>
         <button className="button button--primary" type="button" disabled={isMaking} onClick={() => void make()}>
-          {isMaking ? "Making your PDF..." : "Download PDF"}
+          {isMaking ? t("Making your PDF...") : t("Download PDF")}
         </button>
       </div>
     </Modal>

@@ -16,6 +16,7 @@ vi.mock("../analytics/analytics", () => ({ track }));
 vi.mock("../auth/AuthContext", () => ({ useAuth: () => ({ isConfigured: true, user: { id: "test-user" } }) }));
 
 beforeEach(() => {
+  store.dispatch(setLanguage("english"));
   track.mockClear();
   createShareApi.mockReset().mockImplementation(async (input) => ({ ...input, id: "s1", token: "test-token" }));
   render(
@@ -46,9 +47,10 @@ it("tells the sender about the match check only when the link allows it", () => 
 });
 
 it("reaches WhatsApp in two taps, with the Family preset and contact details hidden", async () => {
-  store.dispatch(setLanguage("hindi"));
-  const link = await createLink();
-  expect(createShareApi.mock.calls[0][0]).toMatchObject({ shareType: "family", recipient: "A family" });
+  act(() => void store.dispatch(setLanguage("hindi")));
+  fireEvent.click(screen.getByRole("button", { name: "लिंक बनाएँ" }));
+  const link = await screen.findByRole("link", { name: "WhatsApp पर भेजें" });
+  expect(createShareApi.mock.calls[0][0]).toMatchObject({ shareType: "family", recipient: "एक परिवार" });
   expect(createShareApi.mock.calls[0][0].permissions.viewContact).toBe(false);
   const text = new URL(link.getAttribute("href") ?? "").searchParams.get("text");
   expect(text).toContain("/share/test-token");

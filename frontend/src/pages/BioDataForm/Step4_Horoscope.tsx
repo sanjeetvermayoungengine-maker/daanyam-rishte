@@ -21,22 +21,27 @@ import { getBirthPlaceLabel, getComputedKundli, hasResolvedBirthPlace } from "..
 import { dedupeBirthPlaceMatches, findClearBirthPlaceMatch, tryResolveSharedLocation } from "../../utils/locationInput";
 import { showFirstProblem } from "../../utils/showFirstProblem";
 import { hasErrors, validateHoroscopeDetails } from "../../utils/validation";
+import type { TextKey } from "../../i18n/text";
+import { useText } from "../../i18n/useText";
 
 export function Step4Horoscope() {
+  const t = useText();
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
   const horoscope = useAppSelector((state) => state.bioData.horoscope);
   const [submitted, setSubmitted] = useState(false);
-  const [computeMessage, setComputeMessage] = useState("");
+  const [computeMessage, setComputeMessage] = useState<TextKey | "">("");
   const [locationCandidates, setLocationCandidates] = useState<ResolvedBirthPlace[]>([]);
-  const [locationSearchError, setLocationSearchError] = useState("");
-  const [locationStatusMessage, setLocationStatusMessage] = useState("");
+  const [locationSearchError, setLocationSearchError] = useState<TextKey | "">("");
+  const [locationStatusMessage, setLocationStatusMessage] = useState<TextKey | "">("");
   const [isSearchingLocations, setIsSearchingLocations] = useState(false);
   const errors = useMemo(() => validateHoroscopeDetails(horoscope), [horoscope]);
   const isInvalid = hasErrors(errors);
   const computed = getComputedKundli(horoscope);
   const resolvedBirthPlace = getBirthPlaceLabel(horoscope);
   const hasResolvedLocation = hasResolvedBirthPlace(horoscope);
+
+  const showError = (problem?: TextKey) => (submitted && problem ? t(problem) : undefined);
 
   const updateField = (key: keyof HoroscopeDetails, value: string) => {
     dispatch(updateHoroscope({ [key]: value }));
@@ -167,7 +172,7 @@ export function Step4Horoscope() {
     navigate("/biodata/template");
   };
 
-  const resolveGenerationError = (error: unknown) => {
+  const resolveGenerationError = (error: unknown): TextKey => {
     if (typeof error === "object" && error && "response" in error) {
       const response = (error as { response?: { status?: number } }).response;
       // Server messages are written for developers, so say it in our own words.
@@ -188,7 +193,7 @@ export function Step4Horoscope() {
     }
 
     if (!hasResolvedLocation) {
-      dispatch(setHoroscopeComputationError("Choose the birth place from the list first."));
+      dispatch(setHoroscopeComputationError("Choose the birth place from the list first." satisfies TextKey));
       return;
     }
 
@@ -221,69 +226,69 @@ export function Step4Horoscope() {
       <form className="form-panel" onSubmit={handleSubmit}>
         <StepIndicator current={4} />
         <div className="section-heading">
-          <p className="eyebrow">Horoscope</p>
-          <h1>Kundali details</h1>
-          <p className="muted-text">Add the birth details and we will make the kundli for you.</p>
+          <p className="eyebrow">{t("Horoscope")}</p>
+          <h1>{t("Kundali details")}</h1>
+          <p className="muted-text">{t("Add the birth details and we will make the kundli for you.")}</p>
         </div>
 
         <div className="birth-time-help">
           <Illustration
             name="birth-time"
-            alt="A mother searches a steel trunk of baby clothes and old papers while her daughter finds her baby socks"
+            alt={t("A mother searches a steel trunk of baby clothes and old papers while her daughter finds her baby socks")}
             sizes="300px"
           />
           <p>
-            Families usually find the birth time on the birth certificate, in hospital papers or on an old kundli.
+            {t("Families usually find the birth time on the birth certificate, in hospital papers or on an old kundli.")}
           </p>
         </div>
 
         <div className="form-grid form-grid--two">
           <FormField
-            label="Date of Birth"
+            label={t("Date of Birth")}
             name="horoscopeDob"
             type="date"
             value={horoscope.dob}
             required
-            error={submitted ? errors.dob : undefined}
+            error={showError(errors.dob)}
             onChange={(value) => updateField("dob", value)}
           />
           <FormField
-            label="Birth Time"
+            label={t("Birth Time")}
             name="birthTime"
             type="time"
             value={horoscope.birthTime}
             required
-            error={submitted ? errors.birthTime : undefined}
+            error={showError(errors.birthTime)}
             onChange={(value) => updateField("birthTime", value)}
           />
           <FormField
-            label="Birth Place"
+            label={t("Birth Place")}
             name="birthPlace"
             value={horoscope.birthPlace}
             required
-            error={submitted ? errors.birthPlace : undefined}
-            helperText="Type a city, town, area, landmark, or hospital. You can also paste a Google Maps share link."
-            placeholder="Eg. New Delhi, Apollo Hospital Chennai, or a Google Maps link"
+            error={showError(errors.birthPlace)}
+            helperText={t("Type a city, town, area, landmark, or hospital. You can also paste a Google Maps share link.")}
+            placeholder={t("Eg. New Delhi, Apollo Hospital Chennai, or a Google Maps link")}
             onChange={handleBirthPlaceChange}
           />
           <FormField
-            label="Birth Timezone"
+            label={t("Birth Timezone")}
             name="birthTimezone"
             value={horoscope.birthTimezone}
-            helperText="Leave this as it is for a birth in India."
+            helperText={t("Leave this as it is for a birth in India.")}
             onChange={(value) => updateField("birthTimezone", value)}
           />
         </div>
 
         <section className="birthplace-lookup" aria-live="polite">
           <div className="birthplace-lookup__header">
-            <p className="eyebrow">Birth place</p>
-            {isSearchingLocations ? <span className="status-pill status-pill--muted">Searching</span> : null}
+            <p className="eyebrow">{t("Birth place")}</p>
+            {isSearchingLocations ? <span className="status-pill status-pill--muted">{t("Searching")}</span> : null}
           </div>
 
-          {locationSearchError ? <p className="field-error">{locationSearchError}</p> : null}
+          {locationSearchError ? <p className="field-error">{t(locationSearchError)}</p> : null}
           {!locationSearchError && locationStatusMessage ? (
-            <p className="field-helper">{locationStatusMessage}</p>
+            <p className="field-helper">{t(locationStatusMessage)}</p>
           ) : null}
 
           {hasResolvedLocation ? (
@@ -292,7 +297,7 @@ export function Step4Horoscope() {
             </div>
           ) : (
             <p className="muted-text">
-              Places will show here as you type. Tap the right one.
+              {t("Places will show here as you type. Tap the right one.")}
             </p>
           )}
 
@@ -323,79 +328,79 @@ export function Step4Horoscope() {
             disabled={horoscope.computedKundli.status === "loading"}
             onClick={() => void handleGenerateKundli()}
           >
-            {horoscope.computedKundli.status === "loading" ? "Creating the kundli..." : "Create kundli"}
+            {horoscope.computedKundli.status === "loading" ? t("Creating the kundli...") : t("Create kundli")}
           </button>
         </div>
 
         <section className="kundli-result-card" aria-live="polite">
           <div className="kundli-result-card__header">
             <div>
-              <p className="eyebrow">Kundli</p>
-              <h2>Rashi, nakshatra and lagna</h2>
+              <p className="eyebrow">{t("Kundli")}</p>
+              <h2>{t("Rashi, nakshatra and lagna")}</h2>
             </div>
             <span className={`status-pill ${computed ? "" : "status-pill--muted"}`}>
               {horoscope.computedKundli.status === "loading"
-                ? "Creating"
+                ? t("Creating")
                 : computed
-                  ? "Ready"
-                  : "Not created yet"}
+                  ? t("Ready")
+                  : t("Not created yet")}
             </span>
           </div>
 
           {horoscope.computedKundli.error ? (
-            <p className="field-error">{horoscope.computedKundli.error}</p>
+            <p className="field-error">{t(horoscope.computedKundli.error as TextKey)}</p>
           ) : null}
 
           {computeMessage ? (
-            <p className="field-error">{computeMessage}</p>
+            <p className="field-error">{t(computeMessage)}</p>
           ) : null}
 
           {computed ? (
             <>
               <div className="kundli-result-grid">
                 <div>
-                  <span>Rashi</span>
-                  <strong>{computed.rashi || "—"}</strong>
+                  <span>{t("Rashi")}</span>
+                  <strong>{t.chart(computed.rashi) || "—"}</strong>
                 </div>
                 <div>
-                  <span>Nakshatra</span>
-                  <strong>{computed.nakshatra || "—"}</strong>
+                  <span>{t("Nakshatra")}</span>
+                  <strong>{t.chart(computed.nakshatra) || "—"}</strong>
                 </div>
                 <div>
-                  <span>Pada</span>
+                  <span>{t("Pada")}</span>
                   <strong>{computed.pada ?? "—"}</strong>
                 </div>
                 <div>
-                  <span>Lagna</span>
-                  <strong>{computed.lagna || "—"}</strong>
+                  <span>{t("Lagna")}</span>
+                  <strong>{t.chart(computed.lagna) || "—"}</strong>
                 </div>
               </div>
               <div className="kundli-result-meta">
-                <p><strong>Dasha:</strong> {computed.dashaSummary ?? "Not available for this kundli."}</p>
+                <p><strong>{t("Dasha")}:</strong> {computed.dashaSummary ? t.dasha(computed.dashaSummary) : t("Not available for this kundli.")}</p>
               </div>
               {/* Cross-link to Daanyam — opportunity to get the full kundli with the user already in horoscope context */}
               <p className="muted-text" style={{ marginTop: 12, fontSize: 13 }}>
-                Want to see the full birth chart?{" "}
+                {t("Want to see the full birth chart?")}{" "}
                 <a
                   href="https://daanyam.in/free-vedic-birth-chart?utm_source=rishte&utm_medium=crosslink&utm_campaign=horoscope_step"
                   target="_blank"
                   rel="noopener noreferrer"
                 >
-                  See it free on Daanyam →
+                  {t("See it free on Daanyam")} →
                 </a>
               </p>
             </>
           ) : (
             <p className="muted-text">
-              The kundli will show here once you create it. You can change the birth details above at any time.
+              {t("The kundli will show here once you create it. You can change the birth details above at any time.")}
             </p>
           )}
         </section>
 
         <fieldset className="segmented-field">
-          <legend>Mars Dosha</legend>
+          <legend>{t("Mars Dosha")}</legend>
           {horoscope.computedKundli.status === "ready" ? (
-            <p className="muted-text">Filled in from the birth chart by Daanyam. Change it only if your family pandit says otherwise.</p>
+            <p className="muted-text">{t("Filled in from the birth chart by Daanyam. Change it only if your family pandit says otherwise.")}</p>
           ) : null}
           {(["yes", "no", "unknown"] as MarsDosha[]).map((option) => (
             <label key={option} className={horoscope.marsDosha === option ? "segment segment--active" : "segment"}>
@@ -406,7 +411,7 @@ export function Step4Horoscope() {
                 checked={horoscope.marsDosha === option}
                 onChange={() => updateField("marsDosha", option)}
               />
-              {option === "yes" ? "Yes" : option === "no" ? "No" : "Unknown"}
+              {t.answer(option)}
             </label>
           ))}
         </fieldset>
@@ -419,11 +424,11 @@ export function Step4Horoscope() {
         >
           {!computed ? (
             <button className="button button--secondary" type="button" onClick={goToTemplate}>
-              Skip for now
+              {t("Skip for now")}
             </button>
           ) : null}
           <button className="button button--primary" type="submit">
-            Next
+            {t("Next")}
           </button>
         </FormBar>
       </form>

@@ -8,11 +8,14 @@ import { TemplateViewSplit } from "../../components/TemplateView_Split";
 import { TemplateViewTraditional } from "../../components/TemplateView_Traditional";
 import { setCurrentStep, setTemplate, type TemplateId } from "../../store/bioDataSlice";
 import { useAppDispatch, useAppSelector } from "../../store/hooks";
+import { HeadingLanguageField } from "../../components/HeadingLanguageField";
+import type { TextKey } from "../../i18n/text";
+import { useText } from "../../i18n/useText";
 
 const templates: Array<{
   id: TemplateId;
-  name: string;
-  description: string;
+  name: TextKey;
+  description: TextKey;
   accent: string;
 }> = [
   {
@@ -42,6 +45,7 @@ const templates: Array<{
 ];
 
 export function Step5ChooseTemplate() {
+  const t = useText();
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
   const bioData = useAppSelector((state) => state.bioData);
@@ -70,10 +74,12 @@ export function Step5ChooseTemplate() {
       <div className="form-panel">
         <StepIndicator current={5} />
         <div className="section-heading">
-          <p className="eyebrow">Design</p>
-          <h1>Choose a design</h1>
-          <p className="muted-text">Families will see your biodata like this.</p>
+          <p className="eyebrow">{t("Design")}</p>
+          <h1>{t("Choose a design")}</h1>
+          <p className="muted-text">{t("Families will see your biodata like this.")}</p>
         </div>
+
+        <HeadingLanguageField />
 
         <div className="template-layout">
           <div className="template-options">
@@ -81,6 +87,8 @@ export function Step5ChooseTemplate() {
               <TemplateCard
                 key={template.id}
                 {...template}
+                name={t(template.name)}
+                description={t(template.description)}
                 selected={bioData.template === template.id}
                 onSelect={selectTemplate}
               />
@@ -106,7 +114,7 @@ export function Step5ChooseTemplate() {
               navigate("/biodata/review");
             }}
           >
-            Review
+            {t("Review")}
           </button>
         </FormBar>
       </div>
