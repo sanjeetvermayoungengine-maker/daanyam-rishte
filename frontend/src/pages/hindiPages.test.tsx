@@ -27,8 +27,8 @@ import { TemplateViewTraditional } from "../components/TemplateView_Traditional"
 import { getPdfContent } from "../pdf/pdfContent";
 import { getSharePresetPermissions } from "../services/shareService";
 import { store } from "../store";
-import { defaultBioDataState, replaceBioData, setHeadingLanguage, type BioDataState } from "../store/bioDataSlice";
-import { setLanguage, setRole } from "../store/onboardingSlice";
+import { defaultBioDataState, replaceBioData, resetBioData, setHeadingLanguage, updatePersonalDetails, type BioDataState } from "../store/bioDataSlice";
+import { resetOnboarding, setLanguage, setRole } from "../store/onboardingSlice";
 import { BioDataPreview } from "./BioDataPreview";
 import { Step1PersonalDetails } from "./BioDataForm/Step1_PersonalDetails";
 import { Step2Photos } from "./BioDataForm/Step2_Photos";
@@ -37,6 +37,7 @@ import { Step4Horoscope } from "./BioDataForm/Step4_Horoscope";
 import { Step5ChooseTemplate } from "./BioDataForm/Step5_ChooseTemplate";
 import { Step6Review } from "./BioDataForm/Step6_Review";
 import { Home } from "./Home";
+import { AuthScreen } from "./Onboarding/AuthScreen";
 import { PublicBioDataView } from "./PublicBioDataView";
 import { SharePrivacySettings } from "./SharePrivacySettings";
 
@@ -255,4 +256,126 @@ describe("the language switch", () => {
     show(<Header />, "/about");
     expect(screen.queryByRole("button", { name: "हिंदी" })).toBeNull();
   });
+});
+
+describe("a family opening a link", () => {
+  const openLink = async (headingLanguage?: "hindi" | "english") => {
+    shareApi.fetchPublicShareByToken.mockResolvedValue({ share, bioData: { ...filled, headingLanguage } });
+    const view = show(
+      <>
+        <Header />
+        <Routes><Route path="/share/:token" element={<PublicBioDataView />} /></Routes>
+      </>,
+      "/share/t"
+    );
+    await screen.findByText("आशा नमूना", { selector: "h1" });
+    return view;
+  };
+  const reader = () => store.getState().onboarding;
+
+  beforeEach(() => {
+    store.dispatch(resetOnboarding());
+    window.localStorage.removeItem("rishte:language");
+  });
+
+  it("reads a Hindi biodata on a Hindi page when they never chose a language, and nothing is chosen for them", async () => {
+    const { unmount } = await openLink("hindi");
+    expect(findEnglish()).toEqual([]);
+    expect(screen.getByRole("button", { name: "कुंडली मिलाएँ" })).toBeTruthy();
+    expect(reader().language).toBeNull();
+    expect(window.localStorage.getItem("rishte:language")).toBeNull();
+    unmount();
+    expect(reader().sharedPageLanguage).toBeNull();
+  });
+
+  it.each(["english", undefined] as const)("reads a biodata with %s headings on an English page", async (headings) => {
+    await openLink(headings);
+    expect(screen.getByRole("button", { name: "Check the match" })).toBeTruthy();
+  });
+
+  it.each([["english", "Shared biodata", "hindi"], ["tamil", "Shared biodata", "hindi"], ["hindi", "साझा किया गया बायोडाटा", "english"]] as const)(
+    "keeps their own choice of %s",
+    async (language, title, headings) => {
+      store.dispatch(setLanguage(language));
+      await openLink(headings);
+      expect(screen.getByText(title)).toBeTruthy();
+    }
+  );
+
+  it("can switch to English, which is then their choice", async () => {
+    await openLink("hindi");
+    fireEvent.click(screen.getByRole("button", { name: "English" }));
+    expect(screen.getByText("Shared biodata")).toBeTruthy();
+    expect(reader().language).toBe("english");
+  });
+});
+
+describe("the headings of a new biodata", () => {
+  const headings = () => store.getState().bioData.headingLanguage;
+  const type = (fullName: string) => store.dispatch(updatePersonalDetails({ fullName }));
+  beforeEach(() => void store.dispatch(resetBioData()));
+
+  it.each([["hindi", "hindi"], ["english", undefined], ["tamil", undefined]] as const)(
+    "start from a form in %s",
+    (language, expected) => {
+      store.dispatch(setLanguage(language));
+      type("आशा");
+      expect(headings()).toBe(expected);
+    }
+  );
+
+  it("stay as they are once the biodata is started, whatever the form changes to", () => {
+    type("आशा");
+    store.dispatch(setLanguage("english"));
+    type("आशा नमूना");
+    expect(headings()).toBe("hindi");
+  });
+
+  it("stay as the family chose before typing anything", () => {
+    store.dispatch(setHeadingLanguage("english"));
+    type("आशा");
+    expect(headings()).toBe("english");
+  });
+
+  it.each([["finished", "2026-12-01T00:00:00.000Z"], ["started", null]])("never change on one that is %s", (_name, submittedAt) => {
+    store.dispatch(replaceBioData({ ...filled, submittedAt, headingLanguage: undefined }));
+    expect(headings()).toBeUndefined();
+    type("नया नाम");
+    expect(headings()).toBeUndefined();
+  });
+});
+
+describe("Prefer not to say", () => {
+  const withIncome = (income: string): BioDataState => ({ ...filled, personalDetails: { ...filled.personalDetails, income } });
+
+  it.each([TemplateViewTraditional, TemplateViewModern, TemplateViewPremium, TemplateViewSplit])(
+    "leaves income out of the design, and any other answer stays (%#)",
+    (Template) => {
+      const { container, rerender } = render(<Template bioData={withIncome("Prefer not to say")} />);
+      expect(container.textContent).not.toMatch(/आय|बताना नहीं/);
+      rerender(<Template bioData={withIncome("5-10 LPA")} />);
+      expect(container.textContent).toContain("आय5-10 लाख सालाना");
+    }
+  );
+
+  it("leaves it out of the PDF, and stays chosen in the form", () => {
+    const pdf = (income: string) => JSON.stringify(getPdfContent(withIncome(income), getSharePresetPermissions("family")));
+    expect(pdf("Prefer not to say")).not.toMatch(/"आय"|बताना नहीं/);
+    expect(pdf("5-10 LPA")).toContain('"आय"');
+    store.dispatch(replaceBioData(withIncome("Prefer not to say")));
+    show(<Step1PersonalDetails />);
+    expect(screen.getByRole("option", { name: "बताना नहीं चाहते", selected: true })).toBeTruthy();
+  });
+});
+
+it.each([
+  ["english", "Terms", "By continuing you agree to our Terms."],
+  ["hindi", "शर्तों", "आगे बढ़कर आप हमारी शर्तों से सहमत होते हैं।"],
+  ["tamil", "விதிமுறைகளை", "தொடர்வதன் மூலம் எங்கள் விதிமுறைகளை ஏற்கிறீர்கள்."]
+] as const)("sign-up in %s links the Terms in a new tab", (language, name, sentence) => {
+  store.dispatch(setLanguage(language));
+  show(<AuthScreen />);
+  const link = screen.getByRole("link", { name });
+  expect([link.getAttribute("href"), link.getAttribute("target")]).toEqual(["https://daanyam.in/terms", "_blank"]);
+  expect(link.parentElement?.textContent).toBe(sentence);
 });

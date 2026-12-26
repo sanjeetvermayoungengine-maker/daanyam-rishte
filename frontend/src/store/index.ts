@@ -1,7 +1,8 @@
-import { configureStore } from "@reduxjs/toolkit";
+import { combineReducers, configureStore, type AnyAction } from "@reduxjs/toolkit";
 import { bioDataReducer, defaultBioDataState, replaceBioData, type BioDataState } from "./bioDataSlice";
 import { draftStorageKey, noteDraftChange, saveDraft, setDraftSync, type DraftSync } from "./draftStorage";
 import { normalizeDraft } from "./normalizeDraft";
+import { hasContent } from "../utils/contentKey";
 import { defaultOnboardingState, onboardingReducer, type Language, type Role } from "./onboardingSlice";
 
 const languageKey = "rishte:language";
@@ -49,11 +50,30 @@ function loadBioDataState(): BioDataState {
   }
 }
 
+const slices = combineReducers({ bioData: bioDataReducer, onboarding: onboardingReducer });
+
+/**
+ * A new biodata starts with headings in the language the family is using. Only
+ * its very first detail decides this, so one that is finished or already has
+ * links never changes. Nor does one opened from the account or this browser.
+ */
+function rootReducer(state: ReturnType<typeof slices> | undefined, action: AnyAction) {
+  const next = slices(state, action);
+  const isFirstDetail =
+    state !== undefined &&
+    next.bioData !== state.bioData &&
+    next.onboarding.language === "hindi" &&
+    next.bioData.headingLanguage === undefined &&
+    !next.bioData.submittedAt &&
+    !replaceBioData.match(action) &&
+    !hasContent(state.bioData) &&
+    hasContent(next.bioData);
+
+  return isFirstDetail ? { ...next, bioData: { ...next.bioData, headingLanguage: "hindi" as const } } : next;
+}
+
 export const store = configureStore({
-  reducer: {
-    bioData: bioDataReducer,
-    onboarding: onboardingReducer
-  },
+  reducer: rootReducer,
   preloadedState: {
     bioData: loadBioDataState(),
     onboarding: { ...defaultOnboardingState, language: loadLanguage(), role: loadRole() }
