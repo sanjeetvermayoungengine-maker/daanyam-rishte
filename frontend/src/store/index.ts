@@ -1,6 +1,7 @@
 import { configureStore } from "@reduxjs/toolkit";
-import { bioDataReducer, defaultBioDataState, type BioDataState } from "./bioDataSlice";
-import { draftStorageKey, saveDraft } from "./draftStorage";
+import { bioDataReducer, defaultBioDataState, replaceBioData, type BioDataState } from "./bioDataSlice";
+import { draftStorageKey, noteDraftChange, saveDraft, setDraftSync, type DraftSync } from "./draftStorage";
+import { normalizeDraft } from "./normalizeDraft";
 import { defaultOnboardingState, onboardingReducer, type Language, type Role } from "./onboardingSlice";
 
 const languageKey = "rishte:language";
@@ -37,48 +38,12 @@ function loadBioDataState(): BioDataState {
       return defaultBioDataState;
     }
 
-    const parsed = JSON.parse(storedValue) as Partial<BioDataState>;
-    // Shares are server-backed; keep local draft only.
-    const { shares: _ignoredShares, ...rest } = parsed;
-
-    const isObject = (value: unknown): value is Record<string, unknown> =>
-      typeof value === "object" && value !== null && !Array.isArray(value);
-
-    if (
-      !isObject(rest.personalDetails) ||
-      !isObject(rest.photos) ||
-      !isObject(rest.family) ||
-      !isObject(rest.horoscope)
-    ) {
-      return defaultBioDataState;
+    const parsed = JSON.parse(storedValue) as { sync?: Partial<DraftSync> };
+    const draft = normalizeDraft(parsed);
+    if (draft && parsed.sync) {
+      setDraftSync(parsed.sync);
     }
-
-    return {
-      ...defaultBioDataState,
-      ...rest,
-      personalDetails: {
-        ...defaultBioDataState.personalDetails,
-        ...rest.personalDetails
-      },
-      photos: {
-        ...defaultBioDataState.photos,
-        ...rest.photos
-      },
-      family: {
-        ...defaultBioDataState.family,
-        ...rest.family,
-        siblings: rest.family?.siblings?.length ? rest.family.siblings : defaultBioDataState.family.siblings
-      },
-      horoscope: {
-        ...defaultBioDataState.horoscope,
-        ...rest.horoscope,
-        computedKundli: {
-          ...defaultBioDataState.horoscope.computedKundli,
-          ...rest.horoscope?.computedKundli
-        }
-      },
-      shares: []
-    };
+    return draft ?? defaultBioDataState;
   } catch {
     return defaultBioDataState;
   }
@@ -95,6 +60,19 @@ export const store = configureStore({
   }
 });
 
+let isReplacingDraft = false;
+
+/** Swaps the whole draft, which is not a change made by the family. */
+export function replaceDraft(bioData: BioDataState, sync: Partial<DraftSync>) {
+  setDraftSync(sync);
+  isReplacingDraft = true;
+  try {
+    store.dispatch(replaceBioData(bioData));
+  } finally {
+    isReplacingDraft = false;
+  }
+}
+
 if (typeof window !== "undefined") {
   let savedBioData = store.getState().bioData;
   let savedLanguage = store.getState().onboarding.language;
@@ -106,6 +84,9 @@ if (typeof window !== "undefined") {
     const { bioData, onboarding } = store.getState();
 
     if (bioData !== savedBioData) {
+      if (!isReplacingDraft) {
+        noteDraftChange(savedBioData, bioData);
+      }
       savedBioData = bioData;
       saveDraft(bioData);
     }

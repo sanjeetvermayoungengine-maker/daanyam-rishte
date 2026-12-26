@@ -5,6 +5,9 @@ const defaultApiUrl = "https://daanyam.in";
 const parsedTimeout = Number(import.meta.env.VITE_API_TIMEOUT);
 const apiTimeoutMs = Number.isFinite(parsedTimeout) && parsedTimeout > 0 ? parsedTimeout : 30_000;
 
+/** A biodata with photos can be a few megabytes, on a slow phone connection. */
+export const PHOTO_UPLOAD_TIMEOUT_MS = 180_000;
+
 export const api = axios.create({
   baseURL: import.meta.env.VITE_API_URL ?? defaultApiUrl,
   timeout: apiTimeoutMs,

@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link, Navigate, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../auth/AuthContext";
+import { LinksUpdatePrompt } from "../components/LinksUpdatePrompt";
 import { PhotoGallery } from "../components/PhotoGallery";
 import { ShareModal } from "../components/ShareModal";
 import { TemplateViewModern } from "../components/TemplateView_Modern";
@@ -151,6 +152,8 @@ export function BioDataPreview() {
           ) : null}
         </div>
       </div>
+
+      {isSamplePreview ? null : <LinksUpdatePrompt />}
 
       <div className="preview-frame">
         {renderTemplate()}

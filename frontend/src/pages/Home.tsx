@@ -1,7 +1,9 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { useAuth } from "../auth/AuthContext";
+import { DeleteBioData } from "../components/DeleteBioData";
 import { HeroSection } from "../components/HeroSection";
+import { LinksUpdatePrompt } from "../components/LinksUpdatePrompt";
 import { listSharesApi, type ShareApiRecord } from "../services/shareApi";
 import { useAppSelector } from "../store/hooks";
 import { formatDisplayDate, getPublicShareUrl, hasStartedBioData } from "../utils/formHelpers";
@@ -26,6 +28,8 @@ export function Home() {
   return (
     <section className="page-shell">
       <HeroSection hasDraft={hasDraft} hasPublished={Boolean(bioData.submittedAt)} />
+
+      <LinksUpdatePrompt />
 
       <div className="dashboard-grid">
         <article className="summary-card">
@@ -74,6 +78,8 @@ export function Home() {
           )}
         </article>
       </div>
+
+      <DeleteBioData onDeleted={() => setShares([])} />
     </section>
   );
 }

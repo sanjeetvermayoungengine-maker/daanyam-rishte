@@ -4,6 +4,8 @@ import { BrowserRouter, Navigate, Route, Routes, useLocation } from "react-route
 import { trackPageview } from "./analytics/analytics";
 import { AuthProvider } from "./auth/AuthContext";
 import { Header } from "./components/Header";
+import { ChooseDraftDialog } from "./components/ChooseDraftDialog";
+import { SaveStatus } from "./components/SaveStatus";
 import { StorageFullNotice } from "./components/StorageFullNotice";
 import { OTPVerify } from "./components/OTPVerify";
 import { BioDataPreview } from "./pages/BioDataPreview";
@@ -53,6 +55,7 @@ function AppContent() {
   return (
     <div className="app-shell">
       {showHeader && <Header />}
+      <SaveStatus />
       <StorageFullNotice />
       <main>
         <Routes>
@@ -88,6 +91,7 @@ function AppContent() {
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </main>
+      <ChooseDraftDialog />
     </div>
   );
 }

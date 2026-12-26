@@ -120,6 +120,21 @@ export function getPresetExpiryDate(shareType: ShareType, baseDate = new Date())
   return nextDate.toISOString().slice(0, 10);
 }
 
+/**
+ * An active link that shows an older biodata. Links from before we kept a key
+ * count once the family has changed something after making them.
+ */
+export function isShareOutdated(
+  share: ShareRecord,
+  contentKey: string,
+  changedAt: string | null,
+  currentDate = new Date()
+) {
+  if (getShareStatus(share, currentDate) !== "active") return false;
+  if (share.contentKey) return share.contentKey !== contentKey;
+  return changedAt !== null && Date.parse(changedAt) > Date.parse(share.createdAt);
+}
+
 export type ShareStatusFilter = "all" | "active" | "revoked" | "expired";
 export type ShareAmountFilter = "all" | ShareAmount;
 
