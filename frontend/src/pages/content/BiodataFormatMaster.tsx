@@ -22,17 +22,17 @@ const FAQS = [
   {
     question: "Should I include horoscope details in my biodata?",
     answer:
-      "In Indian matrimonial contexts, yes — most families expect to see janma kundli details. Include date, time, and place of birth at minimum. On Rishte the horoscope step auto-generates a complete kundli using Daanyam's astrology engine.",
+      "In Indian matrimonial contexts, yes — most families expect to see janma kundli details. Include date, time, and place of birth at minimum. On Rishte the horoscope step works out the rashi, nakshatra, lagna, dasha and Manglik status using Daanyam's astrology engine.",
   },
   {
     question: "How do I share my marriage biodata privately?",
     answer:
-      "Avoid public matrimonial sites that list profiles for anyone to browse. Use a private sharing tool like Rishte, where you generate a unique link for each family and can revoke access at any time. WhatsApp and email are also fine for trusted families.",
+      "Avoid public matrimonial sites that list profiles for anyone to browse. Use a private sharing tool like Rishte, where you make a separate link for each family and can end it at any time. WhatsApp and email are also fine for trusted families.",
   },
   {
     question: "Is Rishte free to use?",
     answer:
-      "Yes, Rishte is free to start. You can create a complete biodata, generate your kundli, and share it privately with families at no cost.",
+      "Yes. You can create a biodata, make your kundli, and share it privately with families at no cost.",
   },
 ];
 
@@ -53,7 +53,7 @@ export function BiodataFormatMaster() {
 
         <p>
           This guide walks through exactly what to include, in what order, with sample text you can adapt. If you want to skip the formatting and jump straight to a finished biodata, you can{" "}
-          <Link to="/onboarding">create yours free on Rishte</Link> in about five minutes.
+          <Link to="/onboarding">create yours free on Rishte</Link> in about 15 minutes.
         </p>
 
         <h2>The sections every marriage biodata needs</h2>
@@ -122,7 +122,7 @@ export function BiodataFormatMaster() {
           In most Indian matrimonial conversations, horoscope details come up early. Include birth date, time, and place. If you have your <Link to="/kundli-milan">kundli</Link> ready, mention rashi, nakshatra, gotra, and manglik status — these are the fields families check first.
         </p>
         <p>
-          On Rishte, the horoscope step generates a full janma kundli for you, with auto-detected rashi/nakshatra/manglik using{" "}
+          On Rishte, the horoscope step works out your rashi, nakshatra, lagna, dasha and manglik status from the birth details, using{" "}
           <a href="https://daanyam.in" target="_blank" rel="noopener noreferrer">
             Daanyam's
           </a>{" "}
@@ -131,7 +131,7 @@ export function BiodataFormatMaster() {
 
         <h3>5. Photo</h3>
         <p>
-          One clear, recent, well-lit photo with a neutral background. Avoid filters, group photos, or photos where you're holding a baby (unless the baby is yours — even then, save it for later). On Rishte, photos are stored privately and only visible to families you explicitly share with.
+          One clear, recent, well-lit photo with a neutral background. Avoid filters, group photos, or photos where you're holding a baby (unless the baby is yours — even then, save it for later). On Rishte, photos are not public: only people with your link can see them, and you can hide them on any link.
         </p>
 
         <h3>6. Partner preferences (optional)</h3>
@@ -141,7 +141,7 @@ export function BiodataFormatMaster() {
 
         <h2>Format and visual style</h2>
         <p>
-          A biodata isn't a resume. Choose a format that feels warm — most families respond well to a single-page design with a tasteful header (your name and photo), section dividers, and a serif font. Rishte ships four templates by default: a traditional layout with marigold borders, a modern minimalist layout, a premium card-based layout, and a split-image layout. All are mobile-friendly because the reality is most biodatas are first viewed on WhatsApp.
+          A biodata isn't a resume. Choose a format that feels warm — most families respond well to a single-page design with a tasteful header (your name and photo), section dividers, and a serif font. Rishte ships four templates by default: a traditional one with gold ornaments, a modern one with a teal header, a premium one in dark navy and gold, and a split one with a crimson side panel. All are mobile-friendly because the reality is most biodatas are first viewed on WhatsApp.
         </p>
 
         <h2>Dos and don'ts</h2>
@@ -197,7 +197,7 @@ export function BiodataFormatMaster() {
         </p>
 
         <p>
-          Rishte was built specifically for this — every share gets its own link, you choose what's visible on each one, and you can revoke access whenever you want.
+          Rishte was built specifically for this — every share gets its own link, you choose what's visible on each one, and you can end a link whenever you want. Rishte does not have a place for "About me" or partner preferences yet, so share those in your message.
         </p>
 
         <FAQSection faqs={FAQS} />

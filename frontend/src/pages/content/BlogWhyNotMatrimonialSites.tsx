@@ -70,18 +70,18 @@ export function BlogWhyNotMatrimonialSites() {
           <li>Your family is involved in matchmaking and uses WhatsApp/word-of-mouth networks</li>
           <li>You want a polished biodata with kundli for sharing privately</li>
           <li>Privacy of your photos and contact details matters to you</li>
-          <li>You want to know who's viewed your biodata and when</li>
+          <li>You want to know when a link you shared was opened</li>
           <li>You don't want your face on a public directory</li>
         </ul>
 
         <h2>Can I use both?</h2>
         <p>
-          Many people do. Use a matrimonial site for active browsing, and use Rishte for the actual sharing — most families end up needing a clean PDF biodata anyway. Rishte specifically focuses on doing that part really well, with privacy built in.
+          Many people do. Use a matrimonial site for active browsing, and use Rishte for the actual sharing — a biodata by private link, which you can end at any time.
         </p>
 
         <h2>Trying Rishte</h2>
         <p>
-          Rishte is free to start. <Link to="/onboarding">Create your biodata</Link> in 5 minutes and see if the workflow fits. If your matchmaking is happening through families and brokers rather than a public directory, you'll find this works much better than uploading to a profile site.
+          Rishte is free. <Link to="/onboarding">Create your biodata</Link> in about 15 minutes and see if the workflow fits. If your matchmaking is happening through families and brokers rather than a public directory, you'll find this works much better than uploading to a profile site.
         </p>
 
         <p>

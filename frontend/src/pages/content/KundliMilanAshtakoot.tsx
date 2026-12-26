@@ -45,7 +45,7 @@ export function KundliMilanAshtakoot() {
         </p>
 
         <DaanyamCrossLink
-          href="https://daanyam.in/kundli-milan"
+          href="https://daanyam.in/kundli-matching"
           heading="Get your Ashtakoot breakdown"
           body="Daanyam's free kundli milan tool shows you the score for each of the 8 koots, with explanations for any low scores."
           cta="Check your Ashtakoot on Daanyam"
@@ -120,8 +120,8 @@ export function KundliMilanAshtakoot() {
 
         <h2>Get your own breakdown</h2>
         <p>
-          You can compute your full Ashtakoot breakdown in 30 seconds on{" "}
-          <a href="https://daanyam.in/kundli-milan" target="_blank" rel="noopener noreferrer">
+          You can compute your full Ashtakoot breakdown on{" "}
+          <a href="https://daanyam.in/kundli-matching" target="_blank" rel="noopener noreferrer">
             Daanyam
           </a>{" "}
           — enter both partners' birth details and you'll see all 8 koots with explanations, plus the overall recommendation.

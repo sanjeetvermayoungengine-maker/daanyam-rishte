@@ -31,7 +31,7 @@ export function ContentStub({
             <p>
               We're putting the finishing touches on this guide. In the meantime, you can{" "}
               <a href="/biodata-format">read our master guide to marriage biodata formats</a> or{" "}
-              <a href="/onboarding">create your biodata on Rishte</a> in five minutes.
+              <a href="/onboarding">create your biodata on Rishte</a> in about 15 minutes.
             </p>
           </>
         )}

@@ -1,4 +1,5 @@
 import type { HoroscopeDetails, SharePermissions } from "../store/bioDataSlice";
+import type { ContactName } from "../services/shareService";
 import type { Language } from "../store/onboardingSlice";
 import { getBirthPlaceLabel, getComputedKundli } from "./horoscope";
 import { normalizeSharePermissions } from "./sharePermissions";
@@ -35,7 +36,8 @@ function listTypedHoroscope(horoscope: HoroscopeDetails, withBirthDetails: boole
 export function describeWhatReceiverSees(
   input: Partial<SharePermissions>,
   photoCount = 1,
-  horoscope?: HoroscopeDetails
+  horoscope?: HoroscopeDetails,
+  contactName: ContactName = "phone and email"
 ): string {
   const permissions = normalizeSharePermissions(input);
   const shown: string[] = [];
@@ -67,7 +69,7 @@ export function describeWhatReceiverSees(
     const gotras = describeGotras(horoscope);
     if (gotras) shown.push(gotras);
   }
-  (permissions.viewContact ? shown : hidden).push("phone and email");
+  (permissions.viewContact ? shown : hidden).push(contactName);
 
   const seen = `They will see: ${shown.length ? shown.join("; ") : "nothing yet"}.`;
   return hidden.length ? `${seen} Hidden: ${hidden.join("; ")}.` : seen;

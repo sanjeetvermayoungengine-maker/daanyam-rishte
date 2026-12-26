@@ -42,9 +42,8 @@ export function validatePersonalDetails(values: PersonalDetails): ValidationErro
     errors.phone = "Enter a 10-digit Indian phone number";
   }
 
-  if (!values.email.trim()) {
-    errors.email = "Email is required";
-  } else if (!emailPattern.test(values.email.trim())) {
+  // Optional: many parents do not use email.
+  if (values.email.trim() && !emailPattern.test(values.email.trim())) {
     errors.email = "Enter a valid email";
   }
 

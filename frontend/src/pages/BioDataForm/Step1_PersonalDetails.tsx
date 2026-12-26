@@ -23,7 +23,7 @@ const fieldConfig: Array<{
   { key: "fullName", label: "Full Name", required: true },
   { key: "dob", label: "Date of Birth", type: "date", required: true },
   { key: "phone", label: "Phone Number", type: "tel", required: true },
-  { key: "email", label: "Email", type: "email", required: true },
+  { key: "email", label: "Email (optional)", type: "email" },
   { key: "religion", label: "Religion", type: "select", options: religionOptions, required: true },
   { key: "caste", label: "Caste" },
   { key: "height", label: "Height", type: "select", options: heightOptions, required: true },

@@ -47,7 +47,7 @@ export function KundliMilan() {
         </p>
 
         <DaanyamCrossLink
-          href="https://daanyam.in/kundli-milan"
+          href="https://daanyam.in/kundli-matching"
           heading="Check your compatibility now"
           body="Daanyam's free kundli milan tool gives you the full 36-guna breakdown, dosha analysis, and a recommendation — no signup required."
           cta="Check kundli milan on Daanyam"
@@ -127,7 +127,7 @@ export function KundliMilan() {
         </ul>
         <p>
           Plug these into{" "}
-          <a href="https://daanyam.in/kundli-milan" target="_blank" rel="noopener noreferrer">
+          <a href="https://daanyam.in/kundli-matching" target="_blank" rel="noopener noreferrer">
             Daanyam's kundli milan tool
           </a>{" "}
           and you'll get the full 36-guna breakdown, dosha analysis, and a clear recommendation. It's free and doesn't require an account.

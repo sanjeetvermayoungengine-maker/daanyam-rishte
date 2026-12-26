@@ -95,7 +95,7 @@ export function ContentLayout({ heading, subheading, breadcrumbs, picture, child
         <section className="content-cta">
           <h2 className="content-cta__heading">Ready to create your biodata?</h2>
           <p className="content-cta__body">
-            Build a beautiful marriage biodata on Rishte — share it privately with families, on your terms. Free to start.
+            Build a beautiful marriage biodata on Rishte — share it privately with families, on your terms. It is free.
           </p>
           <Link to="/onboarding" className="content-cta__button">
             Create Your Biodata Free

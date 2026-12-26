@@ -7,7 +7,7 @@ const FAQS = [
   {
     question: "How long does it take to make a marriage biodata?",
     answer:
-      "With a biodata builder like Rishte, about 5-10 minutes if you have your details handy (DOB, education, occupation, family details, photo). The horoscope auto-generates from your birth details — no separate kundli step needed.",
+      "With a biodata builder like Rishte, about 15 minutes if you have your details handy (DOB, education, occupation, family details, photo). The kundli is worked out from your birth details — no separate kundli step needed.",
   },
   {
     question: "What information do I need to gather first?",
@@ -29,14 +29,14 @@ export function WeddingChecklistBiodata() {
       <ContentLayout
         picture="wedding-list"
         heading="How to Make a Marriage Biodata — Step-by-Step"
-        subheading="A practical, 5-minute guide to creating a marriage biodata from scratch. What to gather, how to structure it, and how to share it safely."
+        subheading="A practical guide to creating a marriage biodata from scratch. What to gather, how to structure it, and how to share it safely."
         breadcrumbs={[
           { label: "Wedding Checklist", to: "/wedding-checklist" },
           { label: "Make a Biodata" },
         ]}
       >
         <p>
-          A marriage biodata is the first impression your family makes in any rishta conversation. Here's how to put one together in five minutes — and avoid the mistakes that make biodatas get skipped over.
+          A marriage biodata is the first impression your family makes in any rishta conversation. Here's how to put one together — and avoid the mistakes that make biodatas get skipped over.
         </p>
 
         <h2>Step 1: Gather your information (10 minutes)</h2>
@@ -57,7 +57,7 @@ export function WeddingChecklistBiodata() {
 
         <h2>Step 2: Pick a format (5 minutes)</h2>
         <p>
-          Choose a template that matches your family's style — traditional (marigold borders, devanagari touches), modern (minimalist, clean typography), premium (card-based with subtle gold), or split-photo (the photo gets equal weight to the text).
+          Choose a template that matches your family's style — traditional (gold ornaments, warm tones), modern (white with a teal header), premium (dark navy with gold), or split (a crimson side panel with the photo).
         </p>
         <p>
           Rishte ships with all four. Don't agonise over this — the content matters more than the design.
@@ -97,12 +97,12 @@ export function WeddingChecklistBiodata() {
 
         <h2>Step 6: Share privately (ongoing)</h2>
         <p>
-          Don't post your biodata publicly — share via private links. On Rishte, each share gets its own URL with its own privacy settings: you can hide photos, contact details, or even your full name on lower-trust shares. <Link to="/blog/biodata-sharing-etiquette">Read more on sharing etiquette</Link>.
+          Don't post your biodata publicly — share via private links. On Rishte, each share gets its own URL with its own privacy settings: you can hide photos, contact details or the horoscope, or share only the kundli without a name. <Link to="/blog/biodata-sharing-etiquette">Read more on sharing etiquette</Link>.
         </p>
 
-        <h2>Or: skip steps 2-6 and use Rishte</h2>
+        <h2>Or: let Rishte do the layout</h2>
         <p>
-          Rishte handles the formatting, kundli generation, template selection, and privacy controls. You answer step-by-step questions, and it generates a beautiful PDF + shareable link. <Link to="/onboarding">Create yours free</Link> — no credit card needed.
+          Rishte handles the formatting, kundli generation, template selection, and privacy controls. You answer step-by-step questions, and share the biodata by private link. Rishte does not have a place for "About me" or partner preferences yet, so share those in your message. <Link to="/onboarding">Create yours free</Link> — no credit card needed.
         </p>
 
         <FAQSection faqs={FAQS} />

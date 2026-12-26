@@ -39,7 +39,7 @@ export function BiodataFormatGirl() {
       <ContentLayout
         picture="height"
         heading="Biodata Format for Marriage for Girl"
-        subheading="A complete sample biodata format for brides — sections, sample text, photo guidance, and a free template you can use in 5 minutes."
+        subheading="A complete sample biodata format for brides — sections, sample text, photo guidance, and a free biodata you can make in about 15 minutes."
         breadcrumbs={[
           { label: "Biodata Format", to: "/biodata-format" },
           { label: "For Girl" },
@@ -150,7 +150,7 @@ export function BiodataFormatGirl() {
         <h3>4. Horoscope</h3>
         <p>
           Include DOB, time, place, rashi, nakshatra, and manglik status — these matter to most traditional families. If you don't know your rashi/nakshatra,{" "}
-          <a href="https://daanyam.in/kundli" target="_blank" rel="noopener noreferrer">
+          <a href="https://daanyam.in/free-vedic-birth-chart" target="_blank" rel="noopener noreferrer">
             Daanyam can generate your full kundli
           </a>{" "}
           from your birth details. <Link to="/kundli-milan/manglik">Read more about manglik dosha</Link> if you have questions about it.
@@ -179,7 +179,7 @@ export function BiodataFormatGirl() {
         </ul>
 
         <p>
-          Rishte was built specifically to solve this. Each share gets its own link with its own visibility settings — you can hide photos, contact, or even your full name on lower-trust shares. <Link to="/privacy-first-matchmaking">Learn more about privacy-first matchmaking</Link>.
+          Rishte was built specifically to solve this. Each share gets its own link with its own visibility settings — you can hide photos, contact details or the horoscope, or share only the kundli without a name. <Link to="/privacy-first-matchmaking">Learn more about privacy-first matchmaking</Link>.
         </p>
 
         <h2>Photo tips for a bride's biodata</h2>
@@ -191,9 +191,9 @@ export function BiodataFormatGirl() {
           <li>Avoid group photos, baby photos, and travel-destination photos as the primary</li>
         </ul>
 
-        <h2>Create your biodata in 5 minutes</h2>
+        <h2>Create your biodata in about 15 minutes</h2>
         <p>
-          Rishte's builder walks you through each section, suggests phrasing, generates your kundli automatically, and lets you choose between four beautiful templates. Your photos and horoscope are private by default and you control visibility on every share.
+          Rishte's builder walks you through personal details, photos, family and kundli, and lets you choose between four designs. Your phone and email stay hidden unless you turn them on, and for each link you choose whether photos and horoscope details show. Rishte does not have a place for "About me" or partner preferences yet, so share those in your message.
         </p>
 
         <FAQSection faqs={FAQS} />

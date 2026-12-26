@@ -50,9 +50,9 @@ export function KundliMilanManglik() {
         </p>
 
         <DaanyamCrossLink
-          href="https://daanyam.in/kundli"
+          href="https://daanyam.in/mangal-dosha"
           heading="Check your Manglik status"
-          body="Generate your kundli on Daanyam in 30 seconds to see if you're Manglik, the intensity (low/medium/high), and whether common cancellations apply."
+          body="Enter your birth details on Daanyam to see if you're Manglik, the intensity (low/medium/high), and whether common cancellations apply."
           cta="Check on Daanyam"
         />
 
@@ -132,8 +132,8 @@ export function KundliMilanManglik() {
         </p>
         <p>
           Many people read "Manglik" on a kundli and panic. That's rarely warranted. A proper Manglik analysis from{" "}
-          <a href="https://daanyam.in/kundli" target="_blank" rel="noopener noreferrer">
-            Daanyam's kundli engine
+          <a href="https://daanyam.in/mangal-dosha" target="_blank" rel="noopener noreferrer">
+            Daanyam's Mangal Dosha calculator
           </a>{" "}
           tells you the intensity, the cancellations that apply, and whether it's something to address or simply note.
         </p>

@@ -41,7 +41,7 @@ export function VivahMuhurat2026() {
       <SEOHead route={route} jsonLd={[faqPageJsonLd(FAQS)]} />
       <ContentLayout
         heading={`Vivah Muhurat ${VIVAH_MUHURAT_YEAR} — Auspicious Wedding Dates Month by Month`}
-        subheading="Complete list of shubh vivah muhurat dates with tithi, nakshatra, and timings — computed live from Daanyam's Swiss Ephemeris-backed astro engine."
+        subheading="Complete list of shubh vivah muhurat dates with tithi, nakshatra, and timings — computed with Daanyam's Swiss Ephemeris-backed astro engine."
         breadcrumbs={[
           { label: "Vivah Muhurat", to: "/vivah-muhurat/2026" },
           { label: String(VIVAH_MUHURAT_YEAR) },
@@ -66,10 +66,10 @@ export function VivahMuhurat2026() {
         </p>
 
         <DaanyamCrossLink
-          href="https://daanyam.in/muhurat/calendar/vivah/2026-01"
-          heading="See the full muhurat calendar"
-          body="Daanyam publishes a month-by-month vivah muhurat calendar with kundli personalisation, sunrise-relative timings, and the full panchang context for each date."
-          cta="Open the muhurat calendar on Daanyam"
+          href="https://daanyam.in/muhurat/vivah"
+          heading="See the current wedding dates on Daanyam"
+          body="Daanyam lists Delhi wedding dates from 21 November 2026 to 28 February 2027, with tithi, nakshatra, weekday and Abhijit."
+          cta="See the dates on Daanyam"
         />
 
         {!hasData ? (
@@ -77,7 +77,7 @@ export function VivahMuhurat2026() {
             <h4 className="content-sample__heading">Awaiting verified data</h4>
             <p style={{ margin: 0 }}>
               We're generating engine-verified muhurat dates. In the meantime, see the live calendar on{" "}
-              <a href="https://daanyam.in/muhurat/calendar/vivah/2026-01" target="_blank" rel="noopener noreferrer">
+              <a href="https://daanyam.in/muhurat/vivah" target="_blank" rel="noopener noreferrer">
                 Daanyam
               </a>
               .

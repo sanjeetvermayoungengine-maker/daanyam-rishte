@@ -10,20 +10,20 @@ export function VivahMuhurat2027() {
       <SEOHead route={route} />
       <ContentLayout
         heading="Shubh Vivah Muhurat 2027 — Auspicious Wedding Dates"
-        subheading="Auspicious wedding dates for 2027, based on Vedic panchang. Final dates are published closer to the year — use this page as a planning starting point."
+        subheading="The months usually chosen and avoided for weddings in 2027. This is an early outlook, not a list of dates."
         breadcrumbs={[
           { label: "Vivah Muhurat", to: "/vivah-muhurat/2026" },
           { label: "2027" },
         ]}
       >
         <p>
-          Looking ahead to a 2027 wedding? This page will be updated through 2026 with the final list of auspicious dates as the panchang for the year is published. For now, here's the early outlook plus how to plan around it.
+          Looking ahead to a 2027 wedding? We have not published a full list of 2027 dates here yet. Here's the early outlook, plus how to plan around it.
         </p>
 
         <DaanyamCrossLink
           href="https://daanyam.in/muhurat"
           heading="Get a personalised muhurat for 2027"
-          body="Daanyam's muhurat calculator works from your kundli — you can already get personalised suggestions for 2027 even before the public panchang is finalised."
+          body="Daanyam's muhurat calculator works from your kundli — you can already get personalised suggestions for 2027 now."
           cta="Plan my muhurat on Daanyam"
         />
 
@@ -58,10 +58,14 @@ export function VivahMuhurat2027() {
           <li>Adhik maas if it falls in 2027</li>
         </ul>
 
-        <h2>When will full dates be available?</h2>
+        <h2>Where can I find exact dates?</h2>
         <p>
-          We publish the complete vivah muhurat list 3-4 months ahead of the year. Check back in late 2026 for the full 2027 calendar with tithi, nakshatra, and timings. In the meantime,{" "}
-          <Link to="/vivah-muhurat/2026">see the complete 2026 muhurat calendar</Link>, or get a personalised 2027 muhurat directly on{" "}
+          For January and February 2027, see{" "}
+          <a href="https://daanyam.in/muhurat/vivah" target="_blank" rel="noopener noreferrer">
+            Daanyam's Delhi wedding dates
+          </a>
+          , with tithi and nakshatra. You can also{" "}
+          <Link to="/vivah-muhurat/2026">see the complete 2026 muhurat calendar</Link>, or look for a 2027 muhurat on{" "}
           <a href="https://daanyam.in/muhurat" target="_blank" rel="noopener noreferrer">
             Daanyam
           </a>

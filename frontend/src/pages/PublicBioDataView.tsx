@@ -78,6 +78,10 @@ export function PublicBioDataView() {
   const horoscopeAccess = getHoroscopeAccessLevel(share.permissions);
   const canShowTemplate = share.permissions.viewBasic;
   const firstName = (bioData.personalDetails?.fullName ?? "").split(" ")[0] ?? "";
+  // Email is optional, so the phone number is often the only way to reach the family.
+  const showsContact = share.permissions.viewContact;
+  const phone = showsContact ? (bioData.personalDetails?.phone ?? "").trim() : "";
+  const email = showsContact ? (bioData.personalDetails?.email ?? "").trim() : "";
   // A summary-only link hides these details, so there only the server can tell.
   const showsBirthDetails = horoscopeAccess === "detailed" && share.permissions.viewHoroscopeBirthDetails;
 
@@ -111,10 +115,19 @@ export function PublicBioDataView() {
             Access expires {formatDisplayDate(share.expiryDate)}.
           </p>
         </div>
-        {share.permissions.viewContact && bioData.personalDetails.email ? (
-          <a className="button button--primary" href={`mailto:${bioData.personalDetails.email}`}>
-            Contact
-          </a>
+        {phone || email ? (
+          <div className="toolbar-actions">
+            {phone ? (
+              <a className="button button--primary" href={`tel:+91${phone}`}>
+                Call {phone}
+              </a>
+            ) : null}
+            {email ? (
+              <a className={`button ${phone ? "button--secondary" : "button--primary"}`} href={`mailto:${email}`}>
+                Email
+              </a>
+            ) : null}
+          </div>
         ) : null}
       </div>
 

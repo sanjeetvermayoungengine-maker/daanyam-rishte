@@ -136,7 +136,7 @@ export function BiodataFormatSikh() {
         </p>
 
         <p>
-          Rishte's biodata builder works well for Sikh marriage biodatas — you can omit the kundli section if you prefer, use Punjabi script (ਪੰਜਾਬੀ) alongside English, and control who sees what on each share.
+          On Rishte you can skip the kundli, type names and details in Punjabi (ਪੰਜਾਬੀ) or English, and choose what each link shows. The headings are in English, and there is no separate field for amrit status yet.
         </p>
 
         <FAQSection faqs={FAQS} />

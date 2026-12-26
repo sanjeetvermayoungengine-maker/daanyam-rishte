@@ -82,8 +82,8 @@ export function BlogHoroscopePrivacy() {
         </p>
         <ul>
           <li>You enter birth details once</li>
-          <li>The kundli is generated automatically (via Daanyam) and stored against your account</li>
-          <li>For each share you create, you decide whether to show: no kundli, summary only, or full chart</li>
+          <li>Daanyam works out the kundli. It is kept in your browser, and a copy is saved with each link you make</li>
+          <li>For each share you create, you decide whether to show: no kundli, a summary, or the full kundli details</li>
           <li>You can revoke any share at any time</li>
         </ul>
 

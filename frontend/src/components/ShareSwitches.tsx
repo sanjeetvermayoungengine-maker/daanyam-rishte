@@ -1,3 +1,4 @@
+import type { ContactName } from "../services/shareService";
 import type { SharePermissions } from "../store/bioDataSlice";
 import { SharePermissionToggle } from "./SharePermissionToggle";
 
@@ -6,11 +7,15 @@ type ShareSwitchesProps = {
   onChange: (id: keyof SharePermissions, checked: boolean) => void;
 };
 
-export function ContactSwitch({ permissions, onChange }: ShareSwitchesProps) {
+export function ContactSwitch({
+  permissions,
+  onChange,
+  contactName = "phone and email",
+}: ShareSwitchesProps & { contactName?: ContactName }) {
   return (
     <SharePermissionToggle
       id="viewContact"
-      label="Show my phone and email"
+      label={`Show my ${contactName}`}
       description="Hidden unless you turn this on."
       checked={permissions.viewContact}
       onChange={onChange}

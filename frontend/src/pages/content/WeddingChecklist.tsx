@@ -47,7 +47,7 @@ export function WeddingChecklist() {
             <Link to="/biodata-format">Create your marriage biodata</Link> — name, education, family details, photo, kundli summary
           </li>
           <li>
-            <a href="https://daanyam.in/kundli" target="_blank" rel="noopener noreferrer">
+            <a href="https://daanyam.in/free-vedic-birth-chart" target="_blank" rel="noopener noreferrer">
               Generate your kundli on Daanyam
             </a>{" "}
             so you have it ready when families ask
@@ -129,7 +129,7 @@ export function WeddingChecklist() {
         <h2>Tools that help</h2>
         <p>
           For the biodata and kundli stages,{" "}
-          <Link to="/onboarding">Rishte creates your biodata</Link> in 5 minutes and{" "}
+          <Link to="/onboarding">Rishte creates your biodata</Link> in about 15 minutes and{" "}
           <a href="https://daanyam.in" target="_blank" rel="noopener noreferrer">
             Daanyam
           </a>{" "}

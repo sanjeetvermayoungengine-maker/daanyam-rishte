@@ -728,9 +728,7 @@
 }
 .lp-pricing-grid {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 24px;
-  max-width: 720px;
+  max-width: 440px;
   margin: 0 auto;
 }
 .lp-price-card {
@@ -744,22 +742,6 @@
 .lp-price-card:hover {
   background: #fff;
   box-shadow: 0 4px 20px rgba(184,134,11,0.1);
-}
-.lp-price-featured {
-  border: 2px solid var(--lp-gold);
-}
-.lp-price-popular {
-  position: absolute;
-  top: -10px;
-  right: 20px;
-  background: var(--lp-gold-text);
-  color: #fff;
-  font-size: 10px;
-  font-weight: 600;
-  letter-spacing: 0.8px;
-  text-transform: uppercase;
-  padding: 3px 14px;
-  border-radius: 100px;
 }
 .lp-price-header {
   display: flex;
@@ -783,11 +765,6 @@
   font-weight: 400;
   color: var(--lp-ink-soft);
   margin-right: 1px;
-}
-.lp-price-period {
-  font-size: 14px;
-  font-weight: 300;
-  color: var(--lp-ink-soft);
 }
 .lp-price-desc {
   font-size: 14px;
@@ -969,7 +946,6 @@
 
   /* Pricing */
   .lp-section-pricing { padding: 72px 28px; }
-  .lp-pricing-grid { grid-template-columns: 1fr; gap: 20px; }
 
   /* Trust */
   .lp-section-trust { padding: 72px 28px; }
@@ -1091,7 +1067,6 @@
 
   /* ── Pricing ── */
   .lp-section-pricing { padding: 56px 20px; }
-  .lp-pricing-grid { grid-template-columns: 1fr; gap: 16px; }
   .lp-price-card { padding: 24px 20px; }
   .lp-price-name { font-size: 20px; }
   .lp-price-amount { font-size: 24px; }
