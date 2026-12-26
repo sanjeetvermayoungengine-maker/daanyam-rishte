@@ -1,5 +1,6 @@
 import { createSlice, type PayloadAction } from "@reduxjs/toolkit";
 import type { GoogleReturn } from "../auth/googleReturn";
+import type { TextLanguage } from "../i18n/text";
 
 export type Language = "english" | "hindi" | "tamil";
 export type Role = "self" | "parent";
@@ -8,6 +9,11 @@ export type OnboardingStep = "language" | "role" | "dharm" | "auth" | "form" | "
 
 export interface OnboardingState {
   language: Language | null;
+  /**
+   * The language of the biodata being read on a shared link, for a reader who
+   * never chose one. Never saved: it is the sender's choice, not theirs.
+   */
+  sharedPageLanguage: TextLanguage | null;
   role: Role | null;
   dharm: Dharm | null;
   phone: string;
@@ -20,6 +26,7 @@ export interface OnboardingState {
 
 export const defaultOnboardingState: OnboardingState = {
   language: null,
+  sharedPageLanguage: null,
   role: null,
   dharm: null,
   phone: "",
@@ -35,6 +42,9 @@ const onboardingSlice = createSlice({
   reducers: {
     setLanguage(state, action: PayloadAction<Language>) {
       state.language = action.payload;
+    },
+    setSharedPageLanguage(state, action: PayloadAction<TextLanguage | null>) {
+      state.sharedPageLanguage = action.payload;
     },
     setRole(state, action: PayloadAction<Role>) {
       state.role = action.payload;
@@ -68,6 +78,7 @@ const onboardingSlice = createSlice({
 
 export const {
   setLanguage,
+  setSharedPageLanguage,
   setRole,
   setDharm,
   setPhone,
