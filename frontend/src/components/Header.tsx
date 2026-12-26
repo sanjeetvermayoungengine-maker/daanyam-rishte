@@ -5,8 +5,11 @@ import { saveDraftNow } from "../store/draftSync";
 import { hasStartedBioData } from "../utils/formHelpers";
 import { useAppSelector } from "../store/hooks";
 import { Modal } from "./Modal";
+import type { TextKey } from "../i18n/text";
+import { LanguageSwitch } from "./LanguageSwitch";
+import { useText } from "../i18n/useText";
 
-const navItems = [
+const navItems: Array<{ label: TextKey; to: string }> = [
   { label: "Home", to: "/dashboard" },
   { label: "Biodata", to: "/biodata/personal" },
   { label: "Preview", to: "/preview" },
@@ -14,6 +17,7 @@ const navItems = [
 ];
 
 export function Header() {
+  const t = useText();
   const [isOpen, setIsOpen] = useState(false);
   const navigate = useNavigate();
   const { user, isConfigured, signOut } = useAuth();
@@ -32,10 +36,10 @@ export function Header() {
   };
 
   const statusLabel = bioData.submittedAt
-    ? "Ready"
+    ? t("Ready")
     : hasStartedBioData(bioData)
-      ? "Not finished"
-      : "New";
+      ? t("Not finished")
+      : t("New");
 
   return (
     <>
@@ -51,6 +55,8 @@ export function Header() {
         </span>
       </NavLink>
 
+      <LanguageSwitch />
+
       <button
         className="menu-button"
         type="button"
@@ -58,7 +64,7 @@ export function Header() {
         aria-controls="primary-nav"
         onClick={() => setIsOpen((current) => !current)}
       >
-        Menu
+        {t("Menu")}
       </button>
 
       <nav className={isOpen ? "primary-nav primary-nav--open" : "primary-nav"} id="primary-nav">
@@ -69,7 +75,7 @@ export function Header() {
             className={({ isActive }) => (isActive ? "nav-link nav-link--active" : "nav-link")}
             onClick={() => setIsOpen(false)}
           >
-            {item.label}
+            {t(item.label)}
           </NavLink>
         ))}
         {isConfigured ? (
@@ -80,7 +86,7 @@ export function Header() {
               disabled={signOutStep === "saving"}
               onClick={() => void saveAndSignOut()}
             >
-              {signOutStep === "saving" ? "Saving..." : "Sign out"}
+              {signOutStep === "saving" ? t("Saving...") : t("Sign out")}
             </button>
           ) : (
             <button
@@ -91,7 +97,7 @@ export function Header() {
                 setIsOpen(false);
               }}
             >
-              Sign in
+              {t("Sign in")}
             </button>
           )
         ) : null}
@@ -99,14 +105,15 @@ export function Header() {
     </header>
 
       <Modal
-        title="Your latest changes are not saved"
+        title={t("Your latest changes are not saved")}
         isOpen={signOutStep === "not_saved"}
         onClose={() => setSignOutStep(null)}
       >
         <div className="modal-body">
           <p>
-            We could not save them to your account. If you sign out now, they will be lost. Check your internet and try
-            again.
+            {t(
+              "We could not save them to your account. If you sign out now, they will be lost. Check your internet and try again."
+            )}
           </p>
         </div>
         <div className="modal-actions">
@@ -118,10 +125,10 @@ export function Header() {
               void signOut();
             }}
           >
-            Sign out anyway
+            {t("Sign out anyway")}
           </button>
           <button className="button button--primary" type="button" onClick={() => setSignOutStep(null)}>
-            Stay signed in
+            {t("Stay signed in")}
           </button>
         </div>
       </Modal>

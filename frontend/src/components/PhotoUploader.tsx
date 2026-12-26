@@ -3,6 +3,7 @@ import { MAX_PHOTOS, addPhoto, removePhoto, setPrimaryPhoto, type BioPhoto } fro
 import { useAppDispatch, useAppSelector } from "../store/hooks";
 import { createLocalPhoto, encodePhotoFile } from "../services/uploadService";
 import type { PhotoCropperProps } from "./PhotoCropper";
+import { useText } from "../i18n/useText";
 
 /** If the crop screen cannot load, the photo keeps the square it already has. */
 function CropperUnavailable({ onClose }: PhotoCropperProps) {
@@ -18,6 +19,7 @@ const allowedTypes = ["image/jpeg", "image/png"];
 const maxBytes = 15 * 1024 * 1024;
 
 export function PhotoUploader() {
+  const t = useText();
   const dispatch = useAppDispatch();
   const inputRef = useRef<HTMLInputElement | null>(null);
   const photos = useAppSelector((state) => state.bioData.photos);
@@ -36,12 +38,12 @@ export function PhotoUploader() {
 
   const readFile = async (file: File) => {
     if (!allowedTypes.includes(file.type)) {
-      setError("Upload JPG or PNG photos only.");
+      setError(t("Upload JPG or PNG photos only."));
       return null;
     }
 
     if (file.size > maxBytes) {
-      setError("Each photo must be smaller than 15MB.");
+      setError(t("Each photo must be smaller than 15MB."));
       return null;
     }
 
@@ -55,7 +57,7 @@ export function PhotoUploader() {
       window.setTimeout(() => setProgress(0), 700);
       return photo.id;
     } catch {
-      setError("Could not read this photo. Try a different file.");
+      setError(t("Could not read this photo. Try a different file."));
       setProgress(0);
       return null;
     }
@@ -64,7 +66,7 @@ export function PhotoUploader() {
   const handleFiles = async (files: File[]) => {
     const remaining = MAX_PHOTOS - photos.items.length;
     if (remaining <= 0) {
-      setError(`You can add up to ${MAX_PHOTOS} photos.`);
+      setError(t("You can add up to {count} photos.", { count: MAX_PHOTOS }));
       return;
     }
 
@@ -99,10 +101,10 @@ export function PhotoUploader() {
         <div className="drop-zone__icon" aria-hidden="true">
           +
         </div>
-        <h3>Add profile photos</h3>
-        <p>Drag photos here or choose JPG/PNG files up to 15MB each.</p>
+        <h3>{t("Add profile photos")}</h3>
+        <p>{t("Drag photos here or choose JPG/PNG files up to 15MB each.")}</p>
         <button className="button button--primary" type="button" onClick={() => inputRef.current?.click()}>
-          Choose photos
+          {t("Choose photos")}
         </button>
         <input
           ref={inputRef}
@@ -120,7 +122,7 @@ export function PhotoUploader() {
       </div>
 
       {progress > 0 ? (
-        <div className="upload-progress" aria-label="Upload progress">
+        <div className="upload-progress" aria-label={t("Upload progress")}>
           <span style={{ width: `${progress}%` }} />
         </div>
       ) : null}
@@ -129,7 +131,10 @@ export function PhotoUploader() {
 
       {photos.items.length > MAX_PHOTOS ? (
         <p className="photo-limit" role="status">
-          You have {photos.items.length} photos. Choose the {MAX_PHOTOS} to share and delete the rest.
+          {t("You have {count} photos. Choose the {max} to share and delete the rest.", {
+            count: photos.items.length,
+            max: MAX_PHOTOS
+          })}
         </p>
       ) : null}
 
@@ -147,13 +152,13 @@ export function PhotoUploader() {
                     type="button"
                     onClick={() => dispatch(setPrimaryPhoto(photo.id))}
                   >
-                    {isPrimary ? "Primary" : "Set primary"}
+                    {isPrimary ? t("Primary") : t("Set primary")}
                   </button>
                   <button className="text-button" type="button" onClick={() => openCropper([photo.id])}>
-                    Adjust
+                    {t("Adjust")}
                   </button>
                   <button className="text-button" type="button" onClick={() => handleRemove(photo)}>
-                    Delete
+                    {t("Delete")}
                   </button>
                 </div>
               </article>
@@ -168,7 +173,7 @@ export function PhotoUploader() {
             key={photoToCrop.id}
             photo={photoToCrop}
             original={originals.current.get(photoToCrop.id)}
-            title={cropTotal > 1 ? `Photo ${cropTotal - cropQueue.length + 1} of ${cropTotal}` : "Adjust photo"}
+            title={cropTotal > 1 ? t("Photo {number} of {total}", { number: cropTotal - cropQueue.length + 1, total: cropTotal }) : t("Adjust photo")}
             onDone={() => setCropQueue((queue) => queue.slice(1))}
             onClose={() => setCropQueue([])}
           />

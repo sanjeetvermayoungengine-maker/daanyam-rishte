@@ -1,5 +1,7 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { Provider } from "react-redux";
+import { store } from "../store";
 import { MemoryRouter } from "react-router-dom";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import type { ShareMatch } from "../services/matchApi";
@@ -25,7 +27,11 @@ beforeEach(() => {
   track.mockReset();
   post.mockReset().mockResolvedValue(result());
   search.mockReset().mockResolvedValue([town("Maharashtra", 19.87), town("Bihar", 24.75)]);
-  render(<MemoryRouter><SharedMatchCheck token="test-token" name="Asha" missing={[]} /></MemoryRouter>);
+  render(
+    <Provider store={store}>
+      <MemoryRouter><SharedMatchCheck token="test-token" name="Asha" missing={[]} /></MemoryRouter>
+    </Provider>
+  );
 });
 afterEach(cleanup);
 

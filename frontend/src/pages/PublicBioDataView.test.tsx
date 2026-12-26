@@ -1,5 +1,7 @@
 // @vitest-environment jsdom
 import { cleanup, render, screen } from "@testing-library/react";
+import { Provider } from "react-redux";
+import { store } from "../store";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { defaultBioDataState, type BioDataState, type ShareType, type TemplateId } from "../store/bioDataSlice";
@@ -14,11 +16,13 @@ afterEach(cleanup);
 
 function renderShare() {
   render(
-    <MemoryRouter initialEntries={["/share/test-token"]}>
-      <Routes>
-        <Route path="/share/:token" element={<PublicBioDataView />} />
-      </Routes>
-    </MemoryRouter>
+    <Provider store={store}>
+      <MemoryRouter initialEntries={["/share/test-token"]}>
+        <Routes>
+          <Route path="/share/:token" element={<PublicBioDataView />} />
+        </Routes>
+      </MemoryRouter>
+    </Provider>
   );
 }
 

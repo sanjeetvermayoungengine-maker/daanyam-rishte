@@ -2,6 +2,9 @@ import type { HoroscopeDetails } from "../store/bioDataSlice";
 import { updateHoroscope } from "../store/bioDataSlice";
 import { useAppDispatch, useAppSelector } from "../store/hooks";
 import { FormField } from "./FormField";
+import type { TextKey } from "../i18n/text";
+import type { Role } from "../store/onboardingSlice";
+import { useText } from "../i18n/useText";
 
 type GotraKey = "gotra" | "motherGotra" | "dadiGotra" | "naniGotra";
 
@@ -10,46 +13,62 @@ type GotraKey = "gotra" | "motherGotra" | "dadiGotra" | "naniGotra";
  * nani's, so say whose relatives we mean. When we do not know who the biodata
  * is for (an older draft, another phone), the words fit either case.
  */
-const words = {
-  self: { own: "Your gotra", whose: "Your ", intro: "Add the ones you know." },
+const words: Record<Role | "unknown", Record<GotraKey | "own" | "intro", TextKey>> = {
+  self: {
+    own: "Your gotra",
+    gotra: "Father's side",
+    motherGotra: "Your mother's family, by birth",
+    dadiGotra: "Your father's mother, by birth",
+    naniGotra: "Your mother's mother, by birth",
+    intro: "Add the ones you know."
+  },
   parent: {
     own: "Your child's gotra",
-    whose: "Your child's ",
+    gotra: "Father's side",
+    motherGotra: "Your child's mother's family, by birth",
+    dadiGotra: "Your child's father's mother, by birth",
+    naniGotra: "Your child's mother's mother, by birth",
     intro: "These are your child's relatives, not yours. Add the ones you know."
   },
-  unknown: { own: "Gotra", whose: "", intro: "Relatives of the person this biodata is for. Add the ones you know." }
+  unknown: {
+    own: "Gotra",
+    gotra: "Father's side",
+    motherGotra: "Mother's family, by birth",
+    dadiGotra: "Father's mother, by birth",
+    naniGotra: "Mother's mother, by birth",
+    intro: "Relatives of the person this biodata is for. Add the ones you know."
+  }
 };
 
-const capitalize = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
-
 export function GotraFields() {
+  const t = useText();
   const dispatch = useAppDispatch();
   const horoscope = useAppSelector((state) => state.bioData.horoscope);
-  const { own, whose, intro } = words[useAppSelector((state) => state.onboarding.role) ?? "unknown"];
+  const help = words[useAppSelector((state) => state.onboarding.role) ?? "unknown"];
 
-  const fields: Array<{ key: GotraKey; label: string; help: string }> = [
-    { key: "gotra", label: own, help: "Father's side" },
-    { key: "motherGotra", label: "Mother's gotra", help: capitalize(`${whose}mother's family, by birth`) },
-    { key: "dadiGotra", label: "Dadi's gotra", help: capitalize(`${whose}father's mother, by birth`) },
-    { key: "naniGotra", label: "Nani's gotra", help: capitalize(`${whose}mother's mother, by birth`) }
+  const fields: Array<{ key: GotraKey; label: TextKey }> = [
+    { key: "gotra", label: help.own },
+    { key: "motherGotra", label: "Mother's gotra" },
+    { key: "dadiGotra", label: "Dadi's gotra" },
+    { key: "naniGotra", label: "Nani's gotra" }
   ];
 
   return (
     <section aria-labelledby="gotra-heading">
       <div className="subsection-header">
-        <h2 id="gotra-heading">Gotra</h2>
+        <h2 id="gotra-heading">{t("Gotra")}</h2>
       </div>
       <p className="muted-text gotra-intro">
-        {intro} For the women, give the gotra they were born into, not the one after marriage.
+        {t(help.intro)} {t("For the women, give the gotra they were born into, not the one after marriage.")}
       </p>
       <div className="form-grid gotra-grid">
-        {fields.map(({ key, label, help }) => (
+        {fields.map(({ key, label }) => (
           <FormField
             key={key}
-            label={label}
+            label={t(label)}
             name={key}
             value={horoscope[key] ?? ""}
-            helperText={help}
+            helperText={t(help[key])}
             onChange={(value) => dispatch(updateHoroscope({ [key]: value } as Partial<HoroscopeDetails>))}
           />
         ))}

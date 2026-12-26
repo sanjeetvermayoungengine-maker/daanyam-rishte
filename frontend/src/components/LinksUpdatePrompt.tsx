@@ -8,6 +8,8 @@ import { getDraftSync, saveDraft, setDraftSync } from "../store/draftStorage";
 import { useDraftSync } from "../store/draftSync";
 import { useAppSelector } from "../store/hooks";
 import { getContentKey, hasContent } from "../utils/contentKey";
+import { joinNames, type Translate } from "../i18n/text";
+import { useText } from "../i18n/useText";
 
 type LinksUpdatePromptProps = {
   /** On the Shares page the question stays after "Not now", so the family can still say yes. */
@@ -15,13 +17,12 @@ type LinksUpdatePromptProps = {
   onUpdated?: () => void;
 };
 
-const links = (count: number) => (count === 1 ? "link" : `${count} links`);
-
-const namesOf = (shares: ShareRecord[]) =>
-  shares.map((share) => share.label || share.recipient).join(", ").replace(/, ([^,]*)$/, " and $1");
+const namesOf = (shares: ShareRecord[], t: Translate) =>
+  joinNames(shares.map((share) => share.label || share.recipient), t);
 
 /** A shared link is a copy. This asks before putting a changed biodata behind the family's links. */
 export function LinksUpdatePrompt({ keepAsking = false, onUpdated }: LinksUpdatePromptProps) {
+  const t = useText();
   const { user } = useAuth();
   const { choice } = useDraftSync();
   const bioData = useAppSelector((state) => state.bioData);
@@ -47,7 +48,9 @@ export function LinksUpdatePrompt({ keepAsking = false, onUpdated }: LinksUpdate
   if (step === "done") {
     return (
       <p className="links-update" role="status">
-        {updatedCount === 1 ? "Your link now shows" : `Your ${updatedCount} links now show`} your latest biodata.
+        {updatedCount === 1
+          ? t("Your link now shows your latest biodata.")
+          : t("Your {count} links now show your latest biodata.", { count: updatedCount })}
       </p>
     );
   }
@@ -90,15 +93,21 @@ export function LinksUpdatePrompt({ keepAsking = false, onUpdated }: LinksUpdate
 
   return (
     <section className="links-update" aria-labelledby="links-update-title">
-      <h2 id="links-update-title">Update the {links(outdated.length)} you&rsquo;ve shared?</h2>
+      <h2 id="links-update-title">{outdated.length === 1
+          ? t("Update the link you’ve shared?")
+          : t("Update the {count} links you’ve shared?", { count: outdated.length })}</h2>
       <p>
-        You have changed your biodata. The {outdated.length === 1 ? "link" : "links"} for {namesOf(outdated)} still{" "}
-        {outdated.length === 1 ? "shows" : "show"} the old one. {outdated.length === 1 ? "The link keeps" : "Each link keeps"} showing only what you chose
-        for it.
+        {t(
+          outdated.length === 1
+            ? "You have changed your biodata. The link for {names} still shows the old one. The link keeps showing only what you chose for it."
+            : "You have changed your biodata. The links for {names} still show the old one. Each link keeps showing only what you chose for it.",
+          { names: namesOf(outdated, t) }
+        )}
       </p>
       {photoCount > MAX_PHOTOS ? (
         <p>
-          You have {photoCount} photos. <Link to="/biodata/photos">Choose the {MAX_PHOTOS} to share</Link> first.
+          {t("You have {count} photos.", { count: photoCount })}{" "}
+          <Link to="/biodata/photos">{t("Choose the {count} to share first", { count: MAX_PHOTOS })}</Link>
         </p>
       ) : (
         <>
@@ -106,23 +115,27 @@ export function LinksUpdatePrompt({ keepAsking = false, onUpdated }: LinksUpdate
             <label className="links-update__photos">
               <input type="checkbox" checked={showAllPhotos} onChange={(event) => setShowAllPhotos(event.target.checked)} />
               <span>
-                Also show all {photoCount} photos to {namesOf(onePhotoLinks)}.
-                {onePhotoLinks.length === 1 ? " This link shows" : " These links show"} only your main photo today.
+                {t(
+                  onePhotoLinks.length === 1
+                    ? "Also show all {count} photos to {names}. This link shows only your main photo today."
+                    : "Also show all {count} photos to {names}. These links show only your main photo today.",
+                  { count: photoCount, names: namesOf(onePhotoLinks, t) }
+                )}
               </span>
             </label>
           ) : null}
           {step === "failed" ? (
             <p className="field-error" role="alert">
-              Could not update every link. Please try again.
+              {t("Could not update every link. Please try again.")}
             </p>
           ) : null}
           <div className="modal-actions">
             <button className="button button--primary" type="button" disabled={step === "updating"} onClick={() => void update()}>
-              {step === "updating" ? "Updating..." : "Yes, update"}
+              {step === "updating" ? t("Updating...") : t("Yes, update")}
             </button>
             {keepAsking ? null : (
               <button className="button button--secondary" type="button" disabled={step === "updating"} onClick={notNow}>
-                Not now
+                {t("Not now")}
               </button>
             )}
           </div>

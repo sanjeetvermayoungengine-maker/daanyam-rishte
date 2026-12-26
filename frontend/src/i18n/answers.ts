@@ -1,0 +1,95 @@
+/**
+ * What a family picked from a list is stored in English, whatever language they
+ * used, so a biodata can be shown in either. Only these words are translated:
+ * names, castes and jobs stay as the family typed them.
+ */
+export const hindiAnswers: Record<string, string> = {
+  Hindu: "हिंदू",
+  Muslim: "मुस्लिम",
+  Sikh: "सिख",
+  Christian: "ईसाई",
+  Jain: "जैन",
+  Buddhist: "बौद्ध",
+  Other: "अन्य",
+  "High School": "हाई स्कूल",
+  Diploma: "डिप्लोमा",
+  "Bachelor's": "ग्रेजुएशन (स्नातक)",
+  "Master's": "पोस्ट ग्रेजुएशन (स्नातकोत्तर)",
+  Doctorate: "पीएचडी",
+  "Professional Degree": "प्रोफ़ेशनल डिग्री",
+  "Prefer not to say": "बताना नहीं चाहते",
+  "Under 5 LPA": "5 लाख सालाना से कम",
+  "5-10 LPA": "5-10 लाख सालाना",
+  "10-20 LPA": "10-20 लाख सालाना",
+  "20-35 LPA": "20-35 लाख सालाना",
+  "35 LPA+": "35 लाख सालाना से ज़्यादा",
+  Joint: "संयुक्त",
+  Nuclear: "एकल",
+  yes: "हाँ",
+  no: "नहीं",
+  unknown: "पता नहीं",
+  brother: "भाई",
+  sister: "बहन",
+  married: "विवाहित",
+  not_married: "अविवाहित"
+};
+
+/** The same answers in English, where what is stored is not fit to print. */
+export const englishAnswers: Record<string, string> = {
+  yes: "Yes",
+  no: "No",
+  unknown: "Not known",
+  not_married: "not married"
+};
+
+/** The kundli engine's names, "uttara_ashadha" or "Kanya", in English and Hindi. */
+export const chartNames: Record<string, [english: string, hindi: string]> = {
+  mesha: ["Mesha", "मेष"],
+  vrishabha: ["Vrishabha", "वृषभ"],
+  mithuna: ["Mithuna", "मिथुन"],
+  karka: ["Karka", "कर्क"],
+  simha: ["Simha", "सिंह"],
+  kanya: ["Kanya", "कन्या"],
+  tula: ["Tula", "तुला"],
+  vrischika: ["Vrischika", "वृश्चिक"],
+  dhanu: ["Dhanu", "धनु"],
+  makara: ["Makara", "मकर"],
+  kumbha: ["Kumbha", "कुंभ"],
+  meena: ["Meena", "मीन"],
+  ashwini: ["Ashwini", "अश्विनी"],
+  bharani: ["Bharani", "भरणी"],
+  krittika: ["Krittika", "कृत्तिका"],
+  rohini: ["Rohini", "रोहिणी"],
+  mrigashira: ["Mrigashira", "मृगशिरा"],
+  ardra: ["Ardra", "आर्द्रा"],
+  punarvasu: ["Punarvasu", "पुनर्वसु"],
+  pushya: ["Pushya", "पुष्य"],
+  ashlesha: ["Ashlesha", "आश्लेषा"],
+  magha: ["Magha", "मघा"],
+  purva_phalguni: ["Purva Phalguni", "पूर्वा फाल्गुनी"],
+  uttara_phalguni: ["Uttara Phalguni", "उत्तरा फाल्गुनी"],
+  hasta: ["Hasta", "हस्त"],
+  chitra: ["Chitra", "चित्रा"],
+  swati: ["Swati", "स्वाति"],
+  vishakha: ["Vishakha", "विशाखा"],
+  anuradha: ["Anuradha", "अनुराधा"],
+  jyeshtha: ["Jyeshtha", "ज्येष्ठा"],
+  mula: ["Mula", "मूल"],
+  purva_ashadha: ["Purva Ashadha", "पूर्वाषाढ़ा"],
+  uttara_ashadha: ["Uttara Ashadha", "उत्तराषाढ़ा"],
+  shravana: ["Shravana", "श्रवण"],
+  dhanishta: ["Dhanishta", "धनिष्ठा"],
+  shatabhisha: ["Shatabhisha", "शतभिषा"],
+  purva_bhadrapada: ["Purva Bhadrapada", "पूर्वा भाद्रपद"],
+  uttara_bhadrapada: ["Uttara Bhadrapada", "उत्तरा भाद्रपद"],
+  revati: ["Revati", "रेवती"],
+  sun: ["Sun", "सूर्य"],
+  moon: ["Moon", "चंद्र"],
+  mars: ["Mars", "मंगल"],
+  mercury: ["Mercury", "बुध"],
+  jupiter: ["Jupiter", "गुरु"],
+  venus: ["Venus", "शुक्र"],
+  saturn: ["Saturn", "शनि"],
+  rahu: ["Rahu", "राहु"],
+  ketu: ["Ketu", "केतु"]
+};

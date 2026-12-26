@@ -1,4 +1,5 @@
 import type { BioDataState } from "../store/bioDataSlice";
+import { getText } from "../i18n/text";
 import { describeSiblings, formatDisplayDate, getAgeFromDob, getPrimaryPhoto } from "../utils/formHelpers";
 import { getHoroscopeFieldsForAccess, getHoroscopeSectionTitle, type HoroscopeAccessLevel } from "../utils/sharePermissions";
 
@@ -76,7 +77,7 @@ function Field({ label, value }: { label: string; value: string }) {
     <div style={{ display: "grid", gap: 2 }}>
       <span
         style={{
-          fontSize: 8.5,
+          fontSize: "max(8.5px, var(--smallest-text, 0px))",
           fontWeight: 700,
           textTransform: "uppercase",
           letterSpacing: "0.1em",
@@ -97,19 +98,21 @@ export function TemplateViewPremium({
   showPhotos = true,
   horoscopeAccess = "detailed",
 }: TemplateViewProps) {
+  const t = getText(bioData.headingLanguage);
   const primaryPhoto = getPrimaryPhoto(bioData);
   const age = getAgeFromDob(bioData.personalDetails.dob);
-  const siblings = describeSiblings(bioData.family.siblings);
-  const horoscopeFields = getHoroscopeFieldsForAccess(bioData.horoscope, horoscopeAccess);
+  const siblings = describeSiblings(bioData.family.siblings, t);
+  const horoscopeFields = getHoroscopeFieldsForAccess(bioData.horoscope, horoscopeAccess, t);
 
   const pills = [
-    bioData.personalDetails.religion,
+    t.answer(bioData.personalDetails.religion),
     bioData.personalDetails.caste,
     bioData.personalDetails.height,
   ].filter(Boolean);
 
   return (
     <article
+      lang={t.language === "hindi" ? "hi" : "en"}
       style={{
         position: "relative",
         padding: "28px 30px",
@@ -158,14 +161,14 @@ export function TemplateViewPremium({
         </svg>
         <span
           style={{
-            fontSize: 8.5,
+            fontSize: "max(8.5px, var(--smallest-text, 0px))",
             fontWeight: 800,
             letterSpacing: "0.2em",
             color: "#d4a827",
             textTransform: "uppercase",
           }}
         >
-          Rishte · Vivah Biodata
+          Rishte · {t("Vivah Biodata")}
         </span>
         <svg width="10" height="10" viewBox="0 0 10 10">
           <polygon points="5,0 10,5 5,10 0,5" fill="#d4a827" />
@@ -225,11 +228,11 @@ export function TemplateViewPremium({
             textAlign: "center",
           }}
         >
-          {bioData.personalDetails.fullName || "Your Name"}
+          {bioData.personalDetails.fullName || t("Your Name")}
         </h2>
         <p style={{ fontSize: 12, color: "#7d91bb", margin: 0, textAlign: "center" }}>
           {[
-            age ? `${age} years` : null,
+            age ? t("{age} years", { age }) : null,
             bioData.personalDetails.profession,
           ]
             .filter(Boolean)
@@ -243,7 +246,7 @@ export function TemplateViewPremium({
                 background: "rgba(212,168,39,0.08)",
                 color: "#d4a827",
                 border: "1px solid rgba(212,168,39,0.2)",
-                fontSize: 10,
+                fontSize: "max(10px, var(--smallest-text, 0px))",
                 fontWeight: 600,
                 padding: "3px 11px",
                 borderRadius: 99,
@@ -269,58 +272,58 @@ export function TemplateViewPremium({
         <div style={{ display: "grid", gap: 10 }}>
           <span
             style={{
-              fontSize: 8.5,
+              fontSize: "max(8.5px, var(--smallest-text, 0px))",
               fontWeight: 900,
               letterSpacing: "0.14em",
               textTransform: "uppercase",
               color: "#d4a827",
             }}
           >
-            Personal
+            {t("Personal")}
           </span>
           <Field
-            label="Date of Birth"
+            label={t("Date of Birth")}
             value={
               age
-                ? `${formatDisplayDate(bioData.personalDetails.dob)} (Age ${age})`
-                : formatDisplayDate(bioData.personalDetails.dob)
+                ? `${formatDisplayDate(bioData.personalDetails.dob, t)} (${t("Age {age}", { age })})`
+                : formatDisplayDate(bioData.personalDetails.dob, t)
             }
           />
-          <Field label="Height" value={bioData.personalDetails.height} />
-          <Field label="Education" value={bioData.personalDetails.education} />
-          <Field label="Income" value={bioData.personalDetails.income} />
+          <Field label={t("Height")} value={bioData.personalDetails.height} />
+          <Field label={t("Education")} value={t.answer(bioData.personalDetails.education)} />
+          <Field label={t("Income")} value={t.answer(bioData.personalDetails.income)} />
         </div>
 
         {/* Right — Family */}
         <div style={{ display: "grid", gap: 10 }}>
           <span
             style={{
-              fontSize: 8.5,
+              fontSize: "max(8.5px, var(--smallest-text, 0px))",
               fontWeight: 900,
               letterSpacing: "0.14em",
               textTransform: "uppercase",
               color: "#d4a827",
             }}
           >
-            Family
+            {t("Family")}
           </span>
-          <Field label="Father" value={bioData.family.fatherName} />
+          <Field label={t("Father")} value={bioData.family.fatherName} />
           {bioData.family.fatherOccupation ? (
             <div style={{ fontSize: 12, color: "#7d91bb", marginTop: -8 }}>
               {bioData.family.fatherOccupation}
             </div>
           ) : null}
-          <Field label="Mother" value={bioData.family.motherName} />
+          <Field label={t("Mother")} value={bioData.family.motherName} />
           {bioData.family.motherOccupation ? (
             <div style={{ fontSize: 12, color: "#7d91bb", marginTop: -8 }}>
               {bioData.family.motherOccupation}
             </div>
           ) : null}
           <Field
-            label="Location"
-            value={[bioData.family.familyType, bioData.family.location].filter(Boolean).join(", ")}
+            label={t("Location")}
+            value={[t.answer(bioData.family.familyType), bioData.family.location].filter(Boolean).join(", ")}
           />
-          {siblings ? <Field label="Siblings" value={siblings} /> : null}
+          {siblings ? <Field label={t("Siblings")} value={siblings} /> : null}
         </div>
       </div>
 
@@ -328,8 +331,8 @@ export function TemplateViewPremium({
       {horoscopeFields.length > 0 && (
         <>
           <SlimDivider />
-          <div style={{ marginTop: -2, marginBottom: 12, fontSize: 8.5, fontWeight: 900, letterSpacing: "0.14em", textTransform: "uppercase", color: "#d4a827" }}>
-            {getHoroscopeSectionTitle(bioData.horoscope, horoscopeAccess)}
+          <div style={{ marginTop: -2, marginBottom: 12, fontSize: "max(8.5px, var(--smallest-text, 0px))", fontWeight: 900, letterSpacing: "0.14em", textTransform: "uppercase", color: "#d4a827" }}>
+            {getHoroscopeSectionTitle(bioData.horoscope, horoscopeAccess, t)}
           </div>
           <div
             style={{
@@ -361,7 +364,7 @@ export function TemplateViewPremium({
             background: "linear-gradient(90deg, transparent, rgba(212,168,39,0.4))",
           }}
         />
-        <span style={{ fontSize: 8.5, color: "rgba(212,168,39,0.53)" }}>
+        <span style={{ fontSize: "max(8.5px, var(--smallest-text, 0px))", color: "rgba(212,168,39,0.53)" }}>
           rishte.daanyam.in
         </span>
         <div

@@ -27,6 +27,8 @@ import { contentRouteEntries, isContentPath } from "./seo/ContentRoutes";
 import "./seo/content.css";
 import "./illustrations.css";
 import { store } from "./store";
+import { getPageLanguage } from "./i18n/pageLanguage";
+import { useAppSelector } from "./store/hooks";
 
 const defaultApiUrl = "http://localhost:3000";
 
@@ -42,6 +44,11 @@ function AppContent() {
   const location = useLocation();
   const showHeader =
     !HEADERLESS_EXACT_ROUTES.includes(location.pathname) && !isContentPath(location.pathname);
+
+  const language = useAppSelector((state) => state.onboarding.language);
+  useEffect(() => {
+    document.documentElement.lang = getPageLanguage(location.pathname, language);
+  }, [location.pathname, language]);
 
   useEffect(() => {
     trackPageview();

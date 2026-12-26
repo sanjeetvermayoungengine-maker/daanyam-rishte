@@ -1,0 +1,258 @@
+// @vitest-environment jsdom
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
+import type { ReactElement } from "react";
+import { Provider } from "react-redux";
+import { MemoryRouter, Route, Routes } from "react-router-dom";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+const shareApi = vi.hoisted(() => ({
+  listSharesApi: vi.fn(),
+  fetchShareAnalyticsSummaryApi: vi.fn(),
+  fetchPublicShareByToken: vi.fn(),
+  createShareApi: vi.fn()
+}));
+vi.mock("../services/shareApi", () => shareApi);
+vi.mock("../analytics/analytics", () => ({ track: () => undefined }));
+const auth = vi.hoisted(() => ({ isConfigured: true, isLoading: false, user: { id: "u1" }, session: {}, signOut: async () => undefined }));
+vi.mock("../auth/AuthContext", () => ({ useAuth: () => auth }));
+
+import { DeleteBioData } from "../components/DeleteBioData";
+import { Header } from "../components/Header";
+import { PdfModal } from "../components/PdfModal";
+import { ShareModal } from "../components/ShareModal";
+import { TemplateViewModern } from "../components/TemplateView_Modern";
+import { TemplateViewPremium } from "../components/TemplateView_Premium";
+import { TemplateViewSplit } from "../components/TemplateView_Split";
+import { TemplateViewTraditional } from "../components/TemplateView_Traditional";
+import { getPdfContent } from "../pdf/pdfContent";
+import { getSharePresetPermissions } from "../services/shareService";
+import { store } from "../store";
+import { defaultBioDataState, replaceBioData, setHeadingLanguage, type BioDataState } from "../store/bioDataSlice";
+import { setLanguage, setRole } from "../store/onboardingSlice";
+import { BioDataPreview } from "./BioDataPreview";
+import { Step1PersonalDetails } from "./BioDataForm/Step1_PersonalDetails";
+import { Step2Photos } from "./BioDataForm/Step2_Photos";
+import { Step3Family } from "./BioDataForm/Step3_Family";
+import { Step4Horoscope } from "./BioDataForm/Step4_Horoscope";
+import { Step5ChooseTemplate } from "./BioDataForm/Step5_ChooseTemplate";
+import { Step6Review } from "./BioDataForm/Step6_Review";
+import { Home } from "./Home";
+import { PublicBioDataView } from "./PublicBioDataView";
+import { SharePrivacySettings } from "./SharePrivacySettings";
+
+/** Made up. Everything typed is in Hindi, so any English left on a page is ours. */
+const filled: BioDataState = {
+  ...defaultBioDataState,
+  headingLanguage: "hindi",
+  submittedAt: "2026-12-01T00:00:00.000Z",
+  personalDetails: {
+    fullName: "आशा नमूना", dob: "1998-08-15", phone: "9000000001", email: "", religion: "Hindu", caste: "नमूना",
+    height: "5'4\"", profession: "शिक्षिका", education: "Master's", income: "5-10 LPA"
+  },
+  photos: { items: [1, 2].map((n) => ({ id: `p${n}`, url: "", name: "नमूना", uploadedAt: "" })), primaryPhotoId: "p1" },
+  family: {
+    ...defaultBioDataState.family,
+    fatherName: "रमेश नमूना", motherName: "सुनीता नमूना", fatherOccupation: "व्यापार", motherOccupation: "गृहिणी",
+    familyType: "Joint", location: "जयपुर",
+    siblings: [{ id: "s1", name: "अमन", occupation: "", relation: "brother", maritalStatus: "not_married" }]
+  },
+  horoscope: {
+    ...defaultBioDataState.horoscope,
+    dob: "1998-08-15", birthTime: "09:30", birthPlace: "जयपुर", selectedBirthPlaceLabel: "जयपुर",
+    birthLatitude: "26.9", birthLongitude: "75.8", gotra: "कश्यप", motherGotra: "भारद्वाज", dadiGotra: "वत्स", naniGotra: "गर्ग",
+    marsDosha: "unknown",
+    computedKundli: {
+      status: "ready", error: null,
+      result: {
+        rashi: "vrischika", nakshatra: "uttara_ashadha", pada: 2, lagna: "tula",
+        dashaSummary: "Maha: venus (2024-01-01 to 2044-01-01) | Antar: sun (2026-01-01 to 2027-01-01)",
+        generatedAt: "", source: "astro_engine", rawEngineResponse: null,
+        engine: { apiVersion: "", engineSemanticVersion: "", schemaVersion: "", ayanamsa: "", houseSystem: "" }
+      }
+    }
+  }
+};
+
+const share = {
+  id: "s1", token: "t", recipient: "शर्मा परिवार", label: null, shareType: "family", source: "share_dashboard",
+  permissions: getSharePresetPermissions("family"), expiryDate: "2099-01-01", createdAt: "2026-12-01",
+  status: "active", openCount: 3, lastOpenedAt: "2026-12-02T00:00:00Z", contentKey: "old", showsGallery: false
+};
+
+const names = /Rishte|Daanyam|Match Patrika|Google Maps|Google|WhatsApp|Chrome|Safari|PDF|JPG|PNG|MB|English|Asia\/Kolkata|rishte\.daanyam\.in|https?:\S+/g;
+
+function findEnglish(root: ParentNode = document.body): string[] {
+  const texts: string[] = [];
+  const walk = document.createTreeWalker(root as Node, NodeFilter.SHOW_TEXT);
+  while (walk.nextNode()) texts.push(walk.currentNode.textContent ?? "");
+  root.querySelectorAll("*").forEach((element) =>
+    ["aria-label", "placeholder", "alt", "title"].forEach((name) => texts.push(element.getAttribute(name) ?? ""))
+  );
+  return texts.filter((text) => /[A-Za-z]{2,}/.test(text.replace(names, "")));
+}
+
+const show = (page: ReactElement, path = "/dashboard") =>
+  render(
+    <Provider store={store}>
+      <MemoryRouter initialEntries={[path]}>{page}</MemoryRouter>
+    </Provider>
+  );
+
+beforeEach(() => {
+  store.dispatch(setLanguage("hindi"));
+  store.dispatch(setRole("parent"));
+  store.dispatch(replaceBioData(filled));
+  shareApi.listSharesApi.mockResolvedValue([share, { ...share, id: "s2", status: "revoked", label: "मामा जी" }]);
+  shareApi.createShareApi.mockResolvedValue(share);
+  shareApi.fetchShareAnalyticsSummaryApi.mockResolvedValue({
+    totals: { shares: 2, active: 1, expired: 1, opens: 3, openedShares: 1, uniqueVisitors: 2 },
+    opensWindow: { last7Days: 1 },
+    bySource: [{ source: "preview_page", opens: 3 }],
+    topShares: [{ shareId: "s1", label: "शर्मा परिवार", openCount: 3 }],
+    recentActivity: ["share_created", "share_opened", "share_revoked", "permissions_updated"].map((eventType) => ({
+      shareId: "s1", label: "शर्मा परिवार", eventType, occurredAt: "2026-12-02T00:00:00Z"
+    }))
+  });
+});
+afterEach(cleanup);
+
+describe("in Hindi, no English is left on", () => {
+  it.each([
+    ["the menu", <Header />],
+    ["Personal", <Step1PersonalDetails />],
+    ["Photos", <Step2Photos />],
+    ["Family", <Step3Family />],
+    ["Kundli", <Step4Horoscope />],
+    ["Design", <Step5ChooseTemplate />],
+    ["Review", <Step6Review />],
+    ["the preview", <BioDataPreview />],
+    ["the PDF popup", <PdfModal onClose={() => undefined} />],
+    ["the home page", <Home />],
+    ["the links page", <SharePrivacySettings />]
+  ])("%s", async (_name, page) => {
+    show(page);
+    await act(async () => undefined);
+    expect(findEnglish()).toEqual([]);
+  });
+
+  it.each([
+    ["Personal", <Step1PersonalDetails />],
+    ["Family", <Step3Family />],
+    ["Kundli", <Step4Horoscope />]
+  ])("%s when it is empty and has errors", (_name, page) => {
+    store.dispatch(replaceBioData(defaultBioDataState));
+    window.HTMLElement.prototype.scrollIntoView = () => undefined;
+    show(page);
+    fireEvent.click(screen.getByRole("button", { name: "आगे बढ़ें" }));
+    expect(document.querySelectorAll(".field-error").length).toBeGreaterThan(2);
+    expect(findEnglish()).toEqual([]);
+  });
+
+  it("the share popup, before and after the link is made", async () => {
+    show(<ShareModal isOpen onClose={() => undefined} />);
+    expect(findEnglish()).toEqual([]);
+    fireEvent.click(screen.getByRole("button", { name: "लिंक बनाएँ" }));
+    await screen.findByText("आपका लिंक तैयार है");
+    expect(findEnglish()).toEqual([]);
+  });
+
+  it("the delete question", () => {
+    show(<DeleteBioData onDeleted={() => undefined} />);
+    fireEvent.click(screen.getByRole("button", { name: "मेरा बायोडाटा मिटाएँ" }));
+    expect(findEnglish()).toEqual([]);
+  });
+
+  it.each([
+    ["family", {}],
+    ["horoscope_only", {}],
+    ["horoscope_only", { horoscope: { ...defaultBioDataState.horoscope, gotra: "कश्यप" } }],
+    ["prospect", {}]
+  ] as const)("a %s link", async (shareType, changes) => {
+    const permissions = { ...getSharePresetPermissions(shareType), viewContact: true };
+    const photos = { ...filled.photos, gallery: true };
+    shareApi.fetchPublicShareByToken.mockResolvedValue({
+      share: { ...share, shareType, permissions },
+      bioData: { ...filled, photos, ...changes }
+    });
+    show(<Routes><Route path="/share/:token" element={<PublicBioDataView />} /></Routes>, "/share/t");
+    await screen.findByText("साझा किया गया बायोडाटा");
+    expect(findEnglish()).toEqual([]);
+  });
+
+  it.each(["expired", "revoked", "not_found"])("a link that is %s", async (code) => {
+    shareApi.fetchPublicShareByToken.mockRejectedValue({ code });
+    show(<Routes><Route path="/share/:token" element={<PublicBioDataView />} /></Routes>, "/share/t");
+    await screen.findByRole("heading");
+    expect(findEnglish()).toEqual([]);
+  });
+});
+
+describe("the biodata's own headings", () => {
+  const templates = [TemplateViewTraditional, TemplateViewModern, TemplateViewPremium, TemplateViewSplit];
+
+  it("follow the biodata, not the person reading", () => {
+    store.dispatch(setLanguage("english"));
+    for (const Template of templates) {
+      const { container, unmount } = render(<Template bioData={filled} />);
+      expect(findEnglish(container)).toEqual([]);
+      expect(container.textContent).toMatch(/पिता.*मांगलिक/s);
+      unmount();
+    }
+    store.dispatch(setLanguage("hindi"));
+    for (const Template of templates) {
+      const { container, unmount } = render(<Template bioData={{ ...filled, headingLanguage: undefined }} />);
+      expect(container.textContent).toMatch(/Date of Birth.*Father.*Uttara Ashadha/s);
+      expect(container.textContent).not.toMatch(/जन्म|पिता/);
+      unmount();
+    }
+  });
+
+  it("are the same in the PDF", () => {
+    const text = (headingLanguage?: "hindi") =>
+      JSON.stringify(getPdfContent({ ...filled, headingLanguage }, getSharePresetPermissions("family")));
+    expect(text("hindi")).toMatch(/विवाह बायोडाटा.*28 वर्ष|विवाह बायोडाटा/);
+    expect(text("hindi")).toContain("महादशा: शुक्र");
+    expect(text()).toContain("Vivah Biodata");
+    expect(text()).toContain("Maha: Venus");
+  });
+
+  it("are chosen on the design step and change nothing the family typed or picked", () => {
+    store.dispatch(replaceBioData({ ...filled, headingLanguage: undefined }));
+    show(<Step5ChooseTemplate />);
+    expect(screen.getByRole("button", { name: "English" }).getAttribute("aria-pressed")).toBe("true");
+    fireEvent.click(screen.getByRole("button", { name: "हिंदी" }));
+    expect(store.getState().bioData).toEqual(filled);
+    act(() => void store.dispatch(setHeadingLanguage("english")));
+    expect(document.body.textContent).toContain("Date of Birth");
+  });
+});
+
+describe("the form in Hindi", () => {
+  it("still stores answers in English, so the biodata can be shown in either language", () => {
+    show(<Step1PersonalDetails />);
+    fireEvent.change(screen.getByLabelText(/धर्म/), { target: { value: "Jain" } });
+    expect(store.getState().bioData.personalDetails.religion).toBe("Jain");
+    expect(screen.getByRole("option", { name: "जैन", selected: true })).toBeTruthy();
+  });
+});
+
+describe("the language switch", () => {
+  it("names the other language and changes the page at once", () => {
+    show(<Header />);
+    fireEvent.click(screen.getByRole("button", { name: "English" }));
+    expect(screen.getByRole("button", { name: "Menu" })).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "हिंदी" }));
+    expect(screen.getByRole("button", { name: "मेनू" })).toBeTruthy();
+    expect(window.localStorage.getItem("rishte:language")).toBe("hindi");
+  });
+
+  it("shows English to a family who signed up in Tamil, and is not on pages that are only in English", () => {
+    store.dispatch(setLanguage("tamil"));
+    const { unmount } = show(<Header />);
+    expect(screen.getByRole("button", { name: "Menu" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "हिंदी" })).toBeTruthy();
+    unmount();
+    show(<Header />, "/about");
+    expect(screen.queryByRole("button", { name: "हिंदी" })).toBeNull();
+  });
+});

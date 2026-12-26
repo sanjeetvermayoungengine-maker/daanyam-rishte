@@ -595,7 +595,7 @@ export function LandingPage() {
                   </svg>
                 ),
                 title: "No ads, ever",
-                desc: <>Your <span className="lp-deva">बायोडेटा</span> is not a product. We will never sell your family's data to anyone.</>,
+                desc: <>Your <span className="lp-deva">बायोडाटा</span> is not a product. We will never sell your family's data to anyone.</>,
                 delay: "lp-d2",
               },
               {

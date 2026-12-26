@@ -1,4 +1,5 @@
 import type { BioDataState } from "../store/bioDataSlice";
+import { getText } from "../i18n/text";
 import { describeSiblings, formatDisplayDate, getAgeFromDob, getPrimaryPhoto } from "../utils/formHelpers";
 import { getHoroscopeFieldsForAccess, type HoroscopeAccessLevel } from "../utils/sharePermissions";
 
@@ -40,7 +41,7 @@ function Field({ label, value, labelColor = "#526071" }: { label: string; value:
     <div style={{ display: "grid", gap: 1 }}>
       <span
         style={{
-          fontSize: 9,
+          fontSize: "max(9px, var(--smallest-text, 0px))",
           fontWeight: 800,
           textTransform: "uppercase",
           letterSpacing: "0.09em",
@@ -61,21 +62,23 @@ export function TemplateViewModern({
   showPhotos = true,
   horoscopeAccess = "detailed",
 }: TemplateViewProps) {
+  const t = getText(bioData.headingLanguage);
   const primaryPhoto = getPrimaryPhoto(bioData);
   const age = getAgeFromDob(bioData.personalDetails.dob);
-  const siblings = describeSiblings(bioData.family.siblings);
-  const horoscopeFields = getHoroscopeFieldsForAccess(bioData.horoscope, horoscopeAccess);
+  const siblings = describeSiblings(bioData.family.siblings, t);
+  const horoscopeFields = getHoroscopeFieldsForAccess(bioData.horoscope, horoscopeAccess, t);
 
   const tagPills = [
-    bioData.personalDetails.religion,
+    t.answer(bioData.personalDetails.religion),
     bioData.personalDetails.caste,
     bioData.personalDetails.height,
     bioData.family.location,
-    bioData.family.familyType,
+    t.answer(bioData.family.familyType),
   ].filter(Boolean);
 
   return (
     <article
+      lang={t.language === "hindi" ? "hi" : "en"}
       style={{
         background: "#ffffff",
         color: "#172033",
@@ -128,7 +131,7 @@ export function TemplateViewModern({
           <div>
             <p
               style={{
-                fontSize: 9.5,
+                fontSize: "max(9.5px, var(--smallest-text, 0px))",
                 fontWeight: 800,
                 letterSpacing: "0.14em",
                 color: "#99dcd8",
@@ -137,7 +140,7 @@ export function TemplateViewModern({
                 marginTop: 0,
               }}
             >
-              Matrimonial Biodata
+              {t("Matrimonial Biodata")}
             </p>
             <h2
               style={{
@@ -148,11 +151,11 @@ export function TemplateViewModern({
                 margin: "0 0 5px",
               }}
             >
-              {bioData.personalDetails.fullName || "Your Name"}
+              {bioData.personalDetails.fullName || t("Your Name")}
             </h2>
             <p style={{ fontSize: 12.5, color: "#cceeec", margin: 0 }}>
               {[
-                age ? `${age} yrs` : null,
+                age ? t("{age} yrs", { age }) : null,
                 bioData.personalDetails.profession,
               ]
                 .filter(Boolean)
@@ -196,7 +199,7 @@ export function TemplateViewModern({
           <span
             key={pill}
             style={{
-              fontSize: 10.5,
+              fontSize: "max(10.5px, var(--smallest-text, 0px))",
               fontWeight: 600,
               padding: "3px 11px",
               background: "#f0faf9",
@@ -224,42 +227,42 @@ export function TemplateViewModern({
           <div style={{ display: "grid", gap: 10 }}>
             <span
               style={{
-                fontSize: 9,
+                fontSize: "max(9px, var(--smallest-text, 0px))",
                 fontWeight: 900,
                 letterSpacing: "0.12em",
                 textTransform: "uppercase",
                 color: "#0f766e",
               }}
             >
-              Personal
+              {t("Personal")}
             </span>
             <Field
-              label="Date of Birth"
+              label={t("Date of Birth")}
               value={
                 age
-                  ? `${formatDisplayDate(bioData.personalDetails.dob)} (Age ${age})`
-                  : formatDisplayDate(bioData.personalDetails.dob)
+                  ? `${formatDisplayDate(bioData.personalDetails.dob, t)} (${t("Age {age}", { age })})`
+                  : formatDisplayDate(bioData.personalDetails.dob, t)
               }
             />
-            <Field label="Education" value={bioData.personalDetails.education} />
-            <Field label="Income" value={bioData.personalDetails.income} />
+            <Field label={t("Education")} value={t.answer(bioData.personalDetails.education)} />
+            <Field label={t("Income")} value={t.answer(bioData.personalDetails.income)} />
           </div>
 
           {/* Right — Family */}
           <div style={{ display: "grid", gap: 10 }}>
             <span
               style={{
-                fontSize: 9,
+                fontSize: "max(9px, var(--smallest-text, 0px))",
                 fontWeight: 900,
                 letterSpacing: "0.12em",
                 textTransform: "uppercase",
                 color: "#0f766e",
               }}
             >
-              Family
+              {t("Family")}
             </span>
             <Field
-              label="Father"
+              label={t("Father")}
               value={
                 [bioData.family.fatherName, bioData.family.fatherOccupation]
                   .filter(Boolean)
@@ -267,14 +270,14 @@ export function TemplateViewModern({
               }
             />
             <Field
-              label="Mother"
+              label={t("Mother")}
               value={
                 [bioData.family.motherName, bioData.family.motherOccupation]
                   .filter(Boolean)
                   .join(", ")
               }
             />
-            {siblings ? <Field label="Siblings" value={siblings} /> : null}
+            {siblings ? <Field label={t("Siblings")} value={siblings} /> : null}
           </div>
         </div>
 
@@ -302,11 +305,11 @@ export function TemplateViewModern({
         style={{
           padding: "10px 28px 16px",
           borderTop: "1px solid #e2e8f0",
-          fontSize: 9.5,
+          fontSize: "max(9.5px, var(--smallest-text, 0px))",
           color: "#526071",
         }}
       >
-        Shared via{" "}
+        {t("Shared via")}{" "}
         <strong style={{ color: "#0f766e" }}>rishte.daanyam.in</strong>
       </div>
     </article>

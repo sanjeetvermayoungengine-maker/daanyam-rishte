@@ -12,6 +12,7 @@ import { TemplateViewTraditional } from "../components/TemplateView_Traditional"
 import type { BioDataState } from "../store/bioDataSlice";
 import { useAppSelector } from "../store/hooks";
 import { getGalleryPhotos, hasStartedBioData } from "../utils/formHelpers";
+import { useText } from "../i18n/useText";
 
 const sampleBioData: BioDataState = {
   personalDetails: {
@@ -92,6 +93,7 @@ const sampleBioData: BioDataState = {
 };
 
 export function BioDataPreview() {
+  const t = useText();
   const bioData = useAppSelector((state) => state.bioData);
   const { session, isLoading } = useAuth();
   const location = useLocation();
@@ -135,25 +137,25 @@ export function BioDataPreview() {
     <section className="page-shell">
       <div className="page-toolbar">
         <div>
-          <p className="eyebrow">Preview</p>
-          <h1>{isSamplePreview ? "Sample Biodata" : "Biodata Preview"}</h1>
+          <p className="eyebrow">{t("Preview")}</p>
+          <h1>{isSamplePreview ? t("Sample Biodata") : t("Biodata Preview")}</h1>
           <p className="muted-text">
             {isSamplePreview
-              ? "Explore how a finished biodata looks before creating your own."
-              : "Review the selected template before sharing with families or recipients."}
+              ? t("Explore how a finished biodata looks before creating your own.")
+              : t("Review the selected template before sharing with families or recipients.")}
           </p>
         </div>
         <div className="toolbar-actions">
           <Link className="button button--secondary" to="/biodata/personal">
-            {isSamplePreview ? "Create yours" : "Edit"}
+            {isSamplePreview ? t("Create yours") : t("Edit")}
           </Link>
           {!isSamplePreview ? (
             <>
               <button className="button button--secondary" type="button" onClick={() => setIsPdfOpen(true)}>
-                Download PDF
+                {t("Download PDF")}
               </button>
               <button className="button button--primary" type="button" onClick={() => setIsShareOpen(true)}>
-                Share
+                {t("Share")}
               </button>
             </>
           ) : null}

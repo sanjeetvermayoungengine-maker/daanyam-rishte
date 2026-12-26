@@ -106,7 +106,11 @@ describe("gotras on the biodata", () => {
   });
 
   it("show on a horoscope-only link", () => {
-    render(<PublicHoroscopeCard horoscope={biodata(gotras).horoscope} accessLevel="detailed" />);
+    render(
+      <Provider store={store}>
+        <PublicHoroscopeCard horoscope={biodata(gotras).horoscope} accessLevel="detailed" />
+      </Provider>
+    );
     expect(screen.getByText("Nani's Gotra")).toBeTruthy();
   });
 

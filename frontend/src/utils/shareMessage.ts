@@ -3,6 +3,7 @@ import type { ContactName } from "../services/shareService";
 import type { Language } from "../store/onboardingSlice";
 import { getBirthPlaceLabel, getComputedKundli } from "./horoscope";
 import { normalizeSharePermissions } from "./sharePermissions";
+import { english, joinNames, type TextKey, type Translate } from "../i18n/text";
 
 /** Holds only the link: no name, birth details, caste, income or contact details. */
 export function buildShareMessage(link: string, language: Language | null): string {
@@ -17,19 +18,20 @@ export function getWhatsAppUrl(message: string): string {
   return `https://wa.me/?text=${encodeURIComponent(message)}`;
 }
 
-function describeGotras(horoscope: HoroscopeDetails): string {
+function describeGotras(horoscope: HoroscopeDetails): "family gotras" | "gotra" | "" {
   if (horoscope.motherGotra || horoscope.dadiGotra || horoscope.naniGotra) return "family gotras";
   return horoscope.gotra ? "gotra" : "";
 }
 
 /** What there is to share when no kundli was made: only what the family typed. */
-function listTypedHoroscope(horoscope: HoroscopeDetails, withBirthDetails: boolean): string[] {
-  return [
+function listTypedHoroscope(horoscope: HoroscopeDetails, withBirthDetails: boolean): TextKey[] {
+  const typed: Array<TextKey | ""> = [
     withBirthDetails && horoscope.birthTime ? "birth time" : "",
     withBirthDetails && getBirthPlaceLabel(horoscope) ? "birth place" : "",
     describeGotras(horoscope),
     horoscope.marsDosha ? "Mars dosha" : "",
-  ].filter(Boolean);
+  ];
+  return typed.filter((name): name is TextKey => name !== "");
 }
 
 /** One line saying what the receiver will see. Pass photoCount and horoscope when they are known. */
@@ -38,40 +40,45 @@ export function describeWhatReceiverSees(
   photoCount = 1,
   horoscope?: HoroscopeDetails,
   contactName: ContactName = "phone and email",
-  photosName = photoCount > 1 ? `all ${photoCount} photos` : "photos"
+  photosName: TextKey = photoCount > 1 ? "all {count} photos" : "photos",
+  t: Translate = english
 ): string {
   const permissions = normalizeSharePermissions(input);
   const shown: string[] = [];
   const hidden: string[] = [];
 
-  (permissions.viewBasic ? shown : hidden).push("personal and family details, with date of birth and income");
-  if (photoCount) (permissions.viewPhotos ? shown : hidden).push(photosName);
+  (permissions.viewBasic ? shown : hidden).push(t("personal and family details, with date of birth and income"));
+  if (photoCount) (permissions.viewPhotos ? shown : hidden).push(t(photosName, { count: photoCount }));
 
   if (horoscope && !getComputedKundli(horoscope)) {
     if (permissions.viewHoroscopeSummary) {
-      shown.push(...listTypedHoroscope(horoscope, permissions.viewHoroscopeBirthDetails));
+      shown.push(...listTypedHoroscope(horoscope, permissions.viewHoroscopeBirthDetails).map((name) => t(name)));
     } else if (listTypedHoroscope(horoscope, true).length) {
-      hidden.push("horoscope");
+      hidden.push(t("horoscope"));
     }
   } else if (permissions.viewDetailedKundli) {
-    shown.push("full kundli with birth time and place");
+    shown.push(t("full kundli with birth time and place"));
   } else if (permissions.viewHoroscopeSummary) {
     const extras = [
-      permissions.viewHoroscopeBirthDetails ? "birth time and place" : "",
-      permissions.viewHoroscopeDasha ? "dasha" : "",
+      permissions.viewHoroscopeBirthDetails ? t("birth time and place") : "",
+      permissions.viewHoroscopeDasha ? t("dasha") : "",
     ].filter(Boolean);
-    shown.push(extras.length ? `horoscope summary with ${extras.join(" and ")}` : "horoscope summary");
+    shown.push(
+      extras.length
+        ? t("horoscope summary with {extras}", { extras: joinNames(extras, t) })
+        : t("horoscope summary")
+    );
   } else {
-    hidden.push("horoscope");
+    hidden.push(t("horoscope"));
   }
 
   // The list above already names the gotras when there is no kundli.
   if (horoscope && getComputedKundli(horoscope) && permissions.viewHoroscopeSummary) {
     const gotras = describeGotras(horoscope);
-    if (gotras) shown.push(gotras);
+    if (gotras) shown.push(t(gotras));
   }
-  (permissions.viewContact ? shown : hidden).push(contactName);
+  (permissions.viewContact ? shown : hidden).push(t(contactName));
 
-  const seen = `They will see: ${shown.length ? shown.join("; ") : "nothing yet"}.`;
-  return hidden.length ? `${seen} Hidden: ${hidden.join("; ")}.` : seen;
+  const seen = t("They will see: {list}.", { list: shown.length ? shown.join("; ") : t("nothing yet") });
+  return hidden.length ? `${seen} ${t("Hidden: {list}.", { list: hidden.join("; ") })}` : seen;
 }

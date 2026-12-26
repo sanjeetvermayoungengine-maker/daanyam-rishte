@@ -1,5 +1,6 @@
 import type { HoroscopeDetails, SharePermissions, ShareRecord } from "../store/bioDataSlice";
 import { getBirthPlaceLabel, getComputedKundli, getHoroscopeField } from "./horoscope";
+import { english, type TextKey, type Translate } from "../i18n/text";
 
 export type HoroscopeAccessLevel = "none" | "summary" | "detailed";
 
@@ -91,34 +92,41 @@ export function getHoroscopeAccessLabel(accessLevel: HoroscopeAccessLevel) {
   return "Hidden";
 }
 
-export function describeHoroscopeSharing(permissions: Partial<SharePermissions> | null | undefined) {
+export function describeHoroscopeSharing(
+  permissions: Partial<SharePermissions> | null | undefined,
+  t: Translate = english
+) {
   const normalized = normalizeSharePermissions(permissions);
   const extras = [
-    normalized.viewHoroscopeBirthDetails ? "birth details" : null,
-    normalized.viewHoroscopeDasha ? "dasha" : null,
+    normalized.viewHoroscopeBirthDetails ? t("birth details") : null,
+    normalized.viewHoroscopeDasha ? t("dasha") : null,
   ].filter(Boolean);
 
   if (normalized.viewDetailedKundli) {
-    return "Full kundli";
+    return t("Full kundli");
   }
 
   if (!normalized.viewHoroscopeSummary) {
-    return "Hidden";
+    return t("Hidden");
   }
 
-  return extras.length ? `Summary + ${extras.join(" + ")}` : "Summary only";
+  return extras.length ? t("Summary + {extras}", { extras: extras.join(" + ") }) : t("Summary only");
 }
 
 /** A family can share without a kundli, so only call it one when it is there. */
-export function getHoroscopeSectionTitle(horoscope: HoroscopeDetails, accessLevel: HoroscopeAccessLevel) {
+export function getHoroscopeSectionTitle(
+  horoscope: HoroscopeDetails,
+  accessLevel: HoroscopeAccessLevel,
+  t: Translate = english
+) {
   if (!getComputedKundli(horoscope)) {
-    return "Horoscope";
+    return t("Horoscope");
   }
 
-  return accessLevel === "detailed" ? "Detailed Kundli" : "Horoscope Summary";
+  return accessLevel === "detailed" ? t("Detailed Kundli") : t("Horoscope Summary");
 }
 
-function listGotraFields(horoscope: HoroscopeDetails) {
+function listGotraFields(horoscope: HoroscopeDetails): HoroscopeField[] {
   return [
     { label: "Gotra", value: horoscope.gotra },
     { label: "Mother's Gotra", value: horoscope.motherGotra ?? "" },
@@ -129,33 +137,46 @@ function listGotraFields(horoscope: HoroscopeDetails) {
 
 export function getHoroscopeFieldsForAccess(
   horoscope: HoroscopeDetails,
-  accessLevel: HoroscopeAccessLevel
+  accessLevel: HoroscopeAccessLevel,
+  t: Translate = english
 ): Array<{ label: string; value: string }> {
+  return listHoroscopeFields(horoscope, accessLevel, t)
+    .filter((field) => field.value)
+    .map(({ label, value }) => ({ label: t(label), value }));
+}
+
+type HoroscopeField = { label: TextKey; value: string };
+
+function listHoroscopeFields(
+  horoscope: HoroscopeDetails,
+  accessLevel: HoroscopeAccessLevel,
+  t: Translate
+): HoroscopeField[] {
   if (accessLevel === "none") {
     return [];
   }
 
   if (accessLevel === "summary") {
     return [
-      { label: "Rashi", value: getHoroscopeField(horoscope, "rashi") },
-      { label: "Nakshatra", value: getHoroscopeField(horoscope, "nakshatra") },
+      { label: "Rashi", value: t.chart(getHoroscopeField(horoscope, "rashi")) },
+      { label: "Nakshatra", value: t.chart(getHoroscopeField(horoscope, "nakshatra")) },
       ...listGotraFields(horoscope),
-      { label: "Mars Dosha", value: horoscope.marsDosha },
-      { label: "Dasha", value: getHoroscopeField(horoscope, "dashaSummary") },
+      { label: "Mars Dosha", value: t.answer(horoscope.marsDosha) },
+      { label: "Dasha", value: t.dasha(getHoroscopeField(horoscope, "dashaSummary")) },
       { label: "Birth Time", value: horoscope.birthTime },
       { label: "Birth Place", value: getBirthPlaceLabel(horoscope) },
-    ].filter((field) => field.value);
+    ];
   }
 
   return [
-    { label: "Rashi", value: getHoroscopeField(horoscope, "rashi") },
-    { label: "Nakshatra", value: getHoroscopeField(horoscope, "nakshatra") },
-    { label: "Lagna", value: getHoroscopeField(horoscope, "lagna") },
+    { label: "Rashi", value: t.chart(getHoroscopeField(horoscope, "rashi")) },
+    { label: "Nakshatra", value: t.chart(getHoroscopeField(horoscope, "nakshatra")) },
+    { label: "Lagna", value: t.chart(getHoroscopeField(horoscope, "lagna")) },
     { label: "Pada", value: getHoroscopeField(horoscope, "pada") },
     ...listGotraFields(horoscope),
-    { label: "Mars Dosha", value: horoscope.marsDosha },
+    { label: "Mars Dosha", value: t.answer(horoscope.marsDosha) },
     { label: "Birth Time", value: horoscope.birthTime },
     { label: "Birth Place", value: getBirthPlaceLabel(horoscope) },
-    { label: "Dasha", value: getHoroscopeField(horoscope, "dashaSummary") },
-  ].filter((field) => field.value);
+    { label: "Dasha", value: t.dasha(getHoroscopeField(horoscope, "dashaSummary")) },
+  ];
 }

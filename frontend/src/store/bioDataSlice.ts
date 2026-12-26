@@ -1,4 +1,5 @@
 import { createSlice, type PayloadAction } from "@reduxjs/toolkit";
+import type { TextLanguage } from "../i18n/text";
 
 export type TemplateId = "traditional" | "modern" | "premium" | "split";
 export type MarsDosha = "" | "yes" | "no" | "unknown";
@@ -159,6 +160,8 @@ export interface BioDataState {
   family: FamilyDetails;
   horoscope: HoroscopeDetails;
   template: TemplateId;
+  /** The language of the biodata's own headings, whatever the form is in. Missing means English. */
+  headingLanguage?: TextLanguage;
   currentStep: number;
   shares: ShareRecord[];
   submittedAt: string | null;
@@ -394,6 +397,9 @@ const bioDataSlice = createSlice({
     setTemplate(state, action: PayloadAction<TemplateId>) {
       state.template = action.payload;
     },
+    setHeadingLanguage(state, action: PayloadAction<TextLanguage>) {
+      state.headingLanguage = action.payload;
+    },
     setCurrentStep(state, action: PayloadAction<number>) {
       state.currentStep = action.payload;
     },
@@ -475,6 +481,7 @@ export const {
   resetBioData,
   resetForm,
   revokeShare,
+  setHeadingLanguage,
   setCurrentStep,
   setError,
   setHoroscopeComputationError,

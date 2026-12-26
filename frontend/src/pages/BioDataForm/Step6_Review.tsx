@@ -9,8 +9,10 @@ import { TemplateViewTraditional } from "../../components/TemplateView_Tradition
 import { track } from "../../analytics/analytics";
 import { setCurrentStep, submitBioData } from "../../store/bioDataSlice";
 import { useAppDispatch, useAppSelector } from "../../store/hooks";
+import type { TextKey } from "../../i18n/text";
+import { useText } from "../../i18n/useText";
 
-const editLinks = [
+const editLinks: Array<{ label: TextKey; to: string }> = [
   { label: "Personal", to: "/biodata/personal" },
   { label: "Photos", to: "/biodata/photos" },
   { label: "Family", to: "/biodata/family" },
@@ -19,6 +21,7 @@ const editLinks = [
 ];
 
 export function Step6Review() {
+  const t = useText();
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
   const bioData = useAppSelector((state) => state.bioData);
@@ -48,15 +51,15 @@ export function Step6Review() {
         <aside className="review-sidebar">
           <div className="review-heading">
             <StepIndicator current={6} />
-            <h1>Check your biodata</h1>
+            <h1>{t("Check your biodata")}</h1>
           </div>
 
           <div className="review-edit">
-            <p className="muted-text">Tap a section to change it. Nobody can see this until you share it.</p>
-            <nav className="edit-list" aria-label="Change a section">
+            <p className="muted-text">{t("Tap a section to change it. Nobody can see this until you share it.")}</p>
+            <nav className="edit-list" aria-label={t("Change a section")}>
               {editLinks.map((link) => (
                 <Link key={link.to} to={link.to}>
-                  {link.label}
+                  {t(link.label)}
                 </Link>
               ))}
             </nav>
@@ -74,7 +77,7 @@ export function Step6Review() {
               disabled={isSaving}
               onClick={handleSubmit}
             >
-              {isSaving ? "Saving..." : "Looks good, continue"}
+              {isSaving ? t("Saving...") : t("Looks good, continue")}
             </button>
           </FormBar>
         </aside>

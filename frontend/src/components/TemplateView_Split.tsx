@@ -1,4 +1,5 @@
 import type { BioDataState } from "../store/bioDataSlice";
+import { getText } from "../i18n/text";
 import { describeSiblings, formatDisplayDate, getAgeFromDob, getPrimaryPhoto } from "../utils/formHelpers";
 import { getHoroscopeFieldsForAccess, getHoroscopeSectionTitle, type HoroscopeAccessLevel } from "../utils/sharePermissions";
 
@@ -40,7 +41,7 @@ function QuickStat({ label, value }: { label: string; value: string }) {
     <div>
       <div
         style={{
-          fontSize: 8,
+          fontSize: "max(8px, var(--smallest-text, 0px))",
           fontWeight: 800,
           textTransform: "uppercase",
           letterSpacing: "0.09em",
@@ -49,7 +50,7 @@ function QuickStat({ label, value }: { label: string; value: string }) {
       >
         {label}
       </div>
-      <div style={{ fontSize: 11, color: "#fff", fontWeight: 500 }}>{value}</div>
+      <div style={{ fontSize: "max(11px, var(--smallest-text, 0px))", color: "#fff", fontWeight: 500 }}>{value}</div>
     </div>
   );
 }
@@ -59,7 +60,7 @@ function Field({ label, value }: { label: string; value: string }) {
     <div style={{ display: "grid", gap: 1 }}>
       <span
         style={{
-          fontSize: 8.5,
+          fontSize: "max(8.5px, var(--smallest-text, 0px))",
           fontWeight: 800,
           textTransform: "uppercase",
           letterSpacing: "0.09em",
@@ -80,7 +81,7 @@ function SectionLabel({ children }: { children: React.ReactNode }) {
     <>
       <span
         style={{
-          fontSize: 8.5,
+          fontSize: "max(8.5px, var(--smallest-text, 0px))",
           fontWeight: 900,
           letterSpacing: "0.12em",
           color: "#b42318",
@@ -99,13 +100,15 @@ export function TemplateViewSplit({
   showPhotos = true,
   horoscopeAccess = "detailed",
 }: TemplateViewProps) {
+  const t = getText(bioData.headingLanguage);
   const primaryPhoto = getPrimaryPhoto(bioData);
   const age = getAgeFromDob(bioData.personalDetails.dob);
-  const siblings = describeSiblings(bioData.family.siblings);
-  const horoscopeFields = getHoroscopeFieldsForAccess(bioData.horoscope, horoscopeAccess);
+  const siblings = describeSiblings(bioData.family.siblings, t);
+  const horoscopeFields = getHoroscopeFieldsForAccess(bioData.horoscope, horoscopeAccess, t);
 
   return (
     <article
+      lang={t.language === "hindi" ? "hi" : "en"}
       style={{
         display: "flex",
         overflow: "hidden",
@@ -177,7 +180,7 @@ export function TemplateViewSplit({
         >
           <span
             style={{
-              fontSize: 8,
+              fontSize: "max(8px, var(--smallest-text, 0px))",
               fontWeight: 900,
               letterSpacing: "0.2em",
               color: "rgba(251,228,225,0.73)",
@@ -215,10 +218,10 @@ export function TemplateViewSplit({
               margin: 0,
             }}
           >
-            {bioData.personalDetails.fullName || "Your Name"}
+            {bioData.personalDetails.fullName || t("Your Name")}
           </h2>
-          <span style={{ fontSize: 10.5, color: "rgba(251,228,225,0.67)" }}>
-            {age ? `${age} years` : ""}
+          <span style={{ fontSize: "max(10.5px, var(--smallest-text, 0px))", color: "rgba(251,228,225,0.67)" }}>
+            {age ? t("{age} years", { age }) : ""}
           </span>
         </div>
 
@@ -233,11 +236,11 @@ export function TemplateViewSplit({
             gap: 8,
           }}
         >
-          <QuickStat label="Height" value={bioData.personalDetails.height} />
-          <QuickStat label="Location" value={bioData.family.location} />
-          <QuickStat label="Religion" value={bioData.personalDetails.religion} />
-          <QuickStat label="Caste" value={bioData.personalDetails.caste} />
-          <QuickStat label="Family" value={bioData.family.familyType} />
+          <QuickStat label={t("Height")} value={bioData.personalDetails.height} />
+          <QuickStat label={t("Location")} value={bioData.family.location} />
+          <QuickStat label={t("Religion")} value={t.answer(bioData.personalDetails.religion)} />
+          <QuickStat label={t("Caste")} value={bioData.personalDetails.caste} />
+          <QuickStat label={t("Family")} value={t.answer(bioData.family.familyType)} />
         </div>
       </div>
 
@@ -254,30 +257,30 @@ export function TemplateViewSplit({
       >
         {/* Personal */}
         <div style={{ display: "grid", gap: 8 }}>
-          <SectionLabel>Personal</SectionLabel>
+          <SectionLabel>{t("Personal")}</SectionLabel>
           <Field
-            label="Date of Birth"
+            label={t("Date of Birth")}
             value={
               age
-                ? `${formatDisplayDate(bioData.personalDetails.dob)} (Age ${age})`
-                : formatDisplayDate(bioData.personalDetails.dob)
+                ? `${formatDisplayDate(bioData.personalDetails.dob, t)} (${t("Age {age}", { age })})`
+                : formatDisplayDate(bioData.personalDetails.dob, t)
             }
           />
           <Field
-            label="Profession"
+            label={t("Profession")}
             value={
               bioData.personalDetails.profession || ""
             }
           />
-          <Field label="Education" value={bioData.personalDetails.education} />
-          <Field label="Income" value={bioData.personalDetails.income} />
+          <Field label={t("Education")} value={t.answer(bioData.personalDetails.education)} />
+          <Field label={t("Income")} value={t.answer(bioData.personalDetails.income)} />
         </div>
 
         {/* Family */}
         <div style={{ display: "grid", gap: 8 }}>
-          <SectionLabel>Family</SectionLabel>
+          <SectionLabel>{t("Family")}</SectionLabel>
           <Field
-            label="Father"
+            label={t("Father")}
             value={
               [bioData.family.fatherName, bioData.family.fatherOccupation]
                 .filter(Boolean)
@@ -285,20 +288,20 @@ export function TemplateViewSplit({
             }
           />
           <Field
-            label="Mother"
+            label={t("Mother")}
             value={
               [bioData.family.motherName, bioData.family.motherOccupation]
                 .filter(Boolean)
                 .join(" · ")
             }
           />
-          {siblings ? <Field label="Siblings" value={siblings} /> : null}
+          {siblings ? <Field label={t("Siblings")} value={siblings} /> : null}
         </div>
 
         {/* Horoscope */}
         {horoscopeFields.length > 0 && (
           <div style={{ display: "grid", gap: 8 }}>
-            <SectionLabel>{getHoroscopeSectionTitle(bioData.horoscope, horoscopeAccess)}</SectionLabel>
+            <SectionLabel>{getHoroscopeSectionTitle(bioData.horoscope, horoscopeAccess, t)}</SectionLabel>
             <div
               style={{
                 display: "grid",
@@ -314,8 +317,8 @@ export function TemplateViewSplit({
         )}
 
         {/* Footer */}
-        <p style={{ fontSize: 9, color: "#526071", margin: 0 }}>
-          via{" "}
+        <p style={{ fontSize: "max(9px, var(--smallest-text, 0px))", color: "#526071", margin: 0 }}>
+          {t("via")}{" "}
           <strong style={{ color: "#b42318" }}>rishte.daanyam.in</strong>
         </p>
       </div>

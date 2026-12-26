@@ -4,6 +4,7 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { Provider } from "react-redux";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { bioDataReducer, defaultBioDataState } from "../store/bioDataSlice";
+import { onboardingReducer } from "../store/onboardingSlice";
 import { PdfModal } from "./PdfModal";
 
 const { makePdf, track } = vi.hoisted(() => ({ makePdf: vi.fn(), track: vi.fn() }));
@@ -17,7 +18,7 @@ const open = (fatherName = "Ramesh") => {
     personalDetails: { ...defaultBioDataState.personalDetails, fullName: "Asha Example", phone: "9000000001", email: "a@example.com" },
     family: { ...defaultBioDataState.family, fatherName }
   };
-  const store = configureStore({ reducer: { bioData: bioDataReducer }, preloadedState: { bioData } });
+  const store = configureStore({ reducer: { bioData: bioDataReducer, onboarding: onboardingReducer }, preloadedState: { bioData } });
   render(<Provider store={store}><PdfModal onClose={() => undefined} /></Provider>);
 };
 const download = () => fireEvent.click(screen.getByRole("button", { name: "Download PDF" }));

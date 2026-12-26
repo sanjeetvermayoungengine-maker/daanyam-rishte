@@ -7,6 +7,8 @@ import { setCurrentStep, updatePersonalDetails, type PersonalDetails } from "../
 import { useAppDispatch, useAppSelector } from "../../store/hooks";
 import { showFirstProblem } from "../../utils/showFirstProblem";
 import { hasErrors, validatePersonalDetails } from "../../utils/validation";
+import type { TextKey } from "../../i18n/text";
+import { useText } from "../../i18n/useText";
 
 const religionOptions = ["Hindu", "Muslim", "Sikh", "Christian", "Jain", "Buddhist", "Other"];
 const heightOptions = ["4'10\"", "4'11\"", "5'0\"", "5'1\"", "5'2\"", "5'3\"", "5'4\"", "5'5\"", "5'6\"", "5'7\"", "5'8\"", "5'9\"", "5'10\"", "5'11\"", "6'0\"", "6'1\"+"];
@@ -15,7 +17,7 @@ const incomeOptions = ["Prefer not to say", "Under 5 LPA", "5-10 LPA", "10-20 LP
 
 const fieldConfig: Array<{
   key: keyof PersonalDetails;
-  label: string;
+  label: TextKey;
   type?: "text" | "date" | "email" | "tel" | "select";
   options?: string[];
   required?: boolean;
@@ -33,12 +35,15 @@ const fieldConfig: Array<{
 ];
 
 export function Step1PersonalDetails() {
+  const t = useText();
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
   const values = useAppSelector((state) => state.bioData.personalDetails);
   const [submitted, setSubmitted] = useState(false);
   const errors = useMemo(() => validatePersonalDetails(values), [values]);
   const isInvalid = hasErrors(errors);
+
+  const showError = (problem?: TextKey) => (submitted && problem ? t(problem) : undefined);
 
   const updateField = (key: keyof PersonalDetails, value: string) => {
     dispatch(updatePersonalDetails({ [key]: value }));
@@ -62,22 +67,22 @@ export function Step1PersonalDetails() {
       <form className="form-panel" onSubmit={handleSubmit}>
         <StepIndicator current={1} />
         <div className="section-heading">
-          <p className="eyebrow">Personal details</p>
-          <h1>Start with the essentials</h1>
-          <p className="muted-text">These details appear at the top of your biodata.</p>
+          <p className="eyebrow">{t("Personal details")}</p>
+          <h1>{t("Start with the essentials")}</h1>
+          <p className="muted-text">{t("These details appear at the top of your biodata.")}</p>
         </div>
 
         <div className="form-grid form-grid--two">
           {fieldConfig.map((field) => (
             <FormField
               key={field.key}
-              label={field.label}
+              label={t(field.label)}
               name={field.key}
               value={values[field.key]}
               type={field.type}
-              options={field.options}
+              options={field.options?.map((option) => ({ value: option, label: t.answer(option) }))}
               required={field.required}
-              error={submitted ? errors[field.key] : undefined}
+              error={showError(errors[field.key])}
               onChange={(value) => updateField(field.key, value)}
             />
           ))}
@@ -85,7 +90,7 @@ export function Step1PersonalDetails() {
 
         <FormBar onBack={() => navigate("/")}>
           <button className="button button--primary" type="submit">
-            Next
+            {t("Next")}
           </button>
         </FormBar>
       </form>

@@ -4,8 +4,10 @@ import { PhotoUploader } from "../../components/PhotoUploader";
 import { StepIndicator } from "../../components/StepIndicator";
 import { MAX_PHOTOS, setCurrentStep } from "../../store/bioDataSlice";
 import { useAppDispatch, useAppSelector } from "../../store/hooks";
+import { useText } from "../../i18n/useText";
 
 export function Step2Photos() {
+  const t = useText();
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
   const photoCount = useAppSelector((state) => state.bioData.photos.items.length);
@@ -20,11 +22,13 @@ export function Step2Photos() {
       <div className="form-panel">
         <StepIndicator current={2} />
         <div className="section-heading">
-          <p className="eyebrow">Photos</p>
-          <h1>Add profile photos</h1>
+          <p className="eyebrow">{t("Photos")}</p>
+          <h1>{t("Add profile photos")}</h1>
           <p className="muted-text">
-            Add up to {MAX_PHOTOS} photos. The primary photo goes on the biodata. Families you share with can see all of
-            these photos.
+            {t(
+              "Add up to {count} photos. The primary photo goes on the biodata. Families you share with can see all of these photos.",
+              { count: MAX_PHOTOS }
+            )}
           </p>
         </div>
 
@@ -37,7 +41,7 @@ export function Step2Photos() {
           }}
         >
           <button className="button button--primary" type="button" onClick={goNext}>
-            {photoCount ? "Next" : "Skip for Now"}
+            {photoCount ? t("Next") : t("Skip for now")}
           </button>
         </FormBar>
       </div>

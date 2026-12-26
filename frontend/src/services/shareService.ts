@@ -1,5 +1,6 @@
 import type { SharePermissions, ShareRecord, ShareSource, ShareType } from "../store/bioDataSlice";
 import { normalizeSharePermissions } from "../utils/sharePermissions";
+import { english, type TextKey, type Translate } from "../i18n/text";
 
 const sharePresetMap: Record<ShareType, SharePermissions> = {
   family: {
@@ -58,7 +59,7 @@ const defaultExpiryDays: Record<ShareType, number> = {
 };
 
 /** What a family sees for each saved share type. The first three can be chosen for a new link. */
-const shareAmountLabels: Record<ShareType, string> = {
+const shareAmountLabels: Record<ShareType, TextKey> = {
   family: "Everything except phone and email",
   broker: "Biodata, with only a short horoscope",
   horoscope_only: "Only the kundli",
@@ -99,11 +100,12 @@ export function getContactName(email: string): ContactName {
 export function describeShareAmount(
   amount: ShareAmount,
   viewContact = false,
-  contactName: ContactName = "phone and email"
+  contactName: ContactName = "phone and email",
+  t: Translate = english
 ) {
-  if (amount === "custom") return "Your own choice";
-  if (amount !== "family") return shareAmountLabels[amount];
-  return `Everything${viewContact ? ", with" : " except"} ${contactName}`;
+  if (amount === "custom") return t("Your own choice");
+  if (amount !== "family") return t(shareAmountLabels[amount]);
+  return t(viewContact ? "Everything, with {contact}" : "Everything except {contact}", { contact: t(contactName) });
 }
 
 export const defaultShareType: ShareType = "family";
@@ -137,6 +139,12 @@ export function isShareOutdated(
 
 export type ShareStatusFilter = "all" | "active" | "revoked" | "expired";
 export type ShareAmountFilter = "all" | ShareAmount;
+
+export const shareStatusLabels = {
+  active: "Active",
+  revoked: "Revoked",
+  expired: "Expired"
+} satisfies Record<string, TextKey>;
 
 export function getShareStatus(share: Pick<ShareRecord, "status" | "expiryDate">, currentDate = new Date()): "active" | "revoked" | "expired" {
   if (share.status === "revoked") {
@@ -188,7 +196,7 @@ export function createShareDraftFromRecord(share: ShareRecord): ShareDraftPrefil
   };
 }
 
-export function summarizeShareSource(source: ShareSource) {
+export function summarizeShareSource(source: ShareSource): TextKey {
   if (source === "preview_page") {
     return "Preview";
   }

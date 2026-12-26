@@ -16,14 +16,19 @@ import {
 import { useAppDispatch, useAppSelector } from "../../store/hooks";
 import { showFirstProblem } from "../../utils/showFirstProblem";
 import { hasErrors, validateFamilyDetails } from "../../utils/validation";
+import type { TextKey } from "../../i18n/text";
+import { useText } from "../../i18n/useText";
 
 export function Step3Family() {
+  const t = useText();
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
   const family = useAppSelector((state) => state.bioData.family);
   const [submitted, setSubmitted] = useState(false);
   const errors = useMemo(() => validateFamilyDetails(family), [family]);
   const isInvalid = hasErrors(errors);
+
+  const showError = (problem?: TextKey) => (submitted && problem ? t(problem) : undefined);
 
   const updateField = (key: keyof Omit<FamilyDetails, "siblings">, value: string) => {
     dispatch(updateFamily({ [key]: value }));
@@ -47,56 +52,56 @@ export function Step3Family() {
       <form className="form-panel" onSubmit={handleSubmit}>
         <StepIndicator current={3} />
         <div className="section-heading">
-          <p className="eyebrow">Family</p>
-          <h1>Family background</h1>
-          <p className="muted-text">Add parents, gotras, siblings, and home location.</p>
+          <p className="eyebrow">{t("Family")}</p>
+          <h1>{t("Family background")}</h1>
+          <p className="muted-text">{t("Add parents, gotras, siblings, and home location.")}</p>
         </div>
 
         <div className="form-grid form-grid--two">
           <FormField
-            label="Father's Name"
+            label={t("Father's Name")}
             name="fatherName"
             value={family.fatherName}
             required
-            error={submitted ? errors.fatherName : undefined}
+            error={showError(errors.fatherName)}
             onChange={(value) => updateField("fatherName", value)}
           />
           <FormField
-            label="Mother's Name"
+            label={t("Mother's Name")}
             name="motherName"
             value={family.motherName}
             required
-            error={submitted ? errors.motherName : undefined}
+            error={showError(errors.motherName)}
             onChange={(value) => updateField("motherName", value)}
           />
           <FormField
-            label="Father's Occupation"
+            label={t("Father's Occupation")}
             name="fatherOccupation"
             value={family.fatherOccupation}
             onChange={(value) => updateField("fatherOccupation", value)}
           />
           <FormField
-            label="Mother's Occupation"
+            label={t("Mother's Occupation")}
             name="motherOccupation"
             value={family.motherOccupation}
             onChange={(value) => updateField("motherOccupation", value)}
           />
           <FormField
-            label="Family Type"
+            label={t("Family Type")}
             name="familyType"
             type="select"
-            options={["Joint", "Nuclear"]}
+            options={["Joint", "Nuclear"].map((option) => ({ value: option, label: t.answer(option) }))}
             value={family.familyType}
             required
-            error={submitted ? errors.familyType : undefined}
+            error={showError(errors.familyType)}
             onChange={(value) => updateField("familyType", value)}
           />
           <FormField
-            label="Location / City"
+            label={t("Location / City")}
             name="location"
             value={family.location}
             required
-            error={submitted ? errors.location : undefined}
+            error={showError(errors.location)}
             onChange={(value) => updateField("location", value)}
           />
         </div>
@@ -104,9 +109,9 @@ export function Step3Family() {
         <GotraFields />
 
         <div className="subsection-header">
-          <h2>Siblings</h2>
+          <h2>{t("Siblings")}</h2>
           <button className="button button--secondary" type="button" onClick={() => dispatch(addSibling())}>
-            Add sibling
+            {t("Add sibling")}
           </button>
         </div>
 
@@ -130,7 +135,7 @@ export function Step3Family() {
           }}
         >
           <button className="button button--primary" type="submit">
-            Next
+            {t("Next")}
           </button>
         </FormBar>
       </form>

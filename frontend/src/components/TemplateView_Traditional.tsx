@@ -1,4 +1,5 @@
 import type { BioDataState } from "../store/bioDataSlice";
+import { getText } from "../i18n/text";
 import { describeSiblings, formatDisplayDate, getAgeFromDob, getPrimaryPhoto } from "../utils/formHelpers";
 import { getHoroscopeFieldsForAccess, getHoroscopeSectionTitle, type HoroscopeAccessLevel } from "../utils/sharePermissions";
 
@@ -91,7 +92,7 @@ function Field({ label, value }: { label: string; value: string }) {
     <div style={{ display: "grid", gap: 1 }}>
       <span
         style={{
-          fontSize: 9,
+          fontSize: "max(9px, var(--smallest-text, 0px))",
           fontWeight: 800,
           textTransform: "uppercase",
           letterSpacing: "0.09em",
@@ -112,19 +113,21 @@ export function TemplateViewTraditional({
   showPhotos = true,
   horoscopeAccess = "detailed",
 }: TemplateViewProps) {
+  const t = getText(bioData.headingLanguage);
   const primaryPhoto = getPrimaryPhoto(bioData);
   const age = getAgeFromDob(bioData.personalDetails.dob);
-  const siblings = describeSiblings(bioData.family.siblings);
-  const horoscopeFields = getHoroscopeFieldsForAccess(bioData.horoscope, horoscopeAccess);
+  const siblings = describeSiblings(bioData.family.siblings, t);
+  const horoscopeFields = getHoroscopeFieldsForAccess(bioData.horoscope, horoscopeAccess, t);
 
   const pills = [
-    bioData.personalDetails.religion,
+    t.answer(bioData.personalDetails.religion),
     bioData.personalDetails.caste,
     bioData.family.location,
   ].filter(Boolean);
 
   return (
     <article
+      lang={t.language === "hindi" ? "hi" : "en"}
       style={{
         position: "relative",
         padding: "28px 30px",
@@ -156,7 +159,7 @@ export function TemplateViewTraditional({
       <p
         style={{
           textAlign: "center",
-          fontSize: 9.5,
+          fontSize: "max(9.5px, var(--smallest-text, 0px))",
           fontWeight: 900,
           letterSpacing: "0.18em",
           color: "#b42318",
@@ -165,7 +168,7 @@ export function TemplateViewTraditional({
           marginTop: 0,
         }}
       >
-        ✦ Vivah Biodata ✦
+        ✦ {t("Vivah Biodata")} ✦
       </p>
 
       <GoldDivider />
@@ -200,10 +203,10 @@ export function TemplateViewTraditional({
               margin: "0 0 4px",
             }}
           >
-            {bioData.personalDetails.fullName || "Your Name"}
+            {bioData.personalDetails.fullName || t("Your Name")}
           </h2>
           <p style={{ fontSize: 12.5, color: "#7a5c3a", margin: "0 0 8px" }}>
-            {[age ? `${age} years` : null, bioData.personalDetails.profession]
+            {[age ? t("{age} years", { age }) : null, bioData.personalDetails.profession]
               .filter(Boolean)
               .join(" · ")}
           </p>
@@ -212,7 +215,7 @@ export function TemplateViewTraditional({
               <span
                 key={pill}
                 style={{
-                  fontSize: 9.5,
+                  fontSize: "max(9.5px, var(--smallest-text, 0px))",
                   fontWeight: 700,
                   padding: "3px 9px",
                   background: "#f5e9ca",
@@ -243,49 +246,49 @@ export function TemplateViewTraditional({
         <div style={{ display: "grid", gap: 10 }}>
           <span
             style={{
-              fontSize: 9,
+              fontSize: "max(9px, var(--smallest-text, 0px))",
               fontWeight: 900,
               letterSpacing: "0.12em",
               textTransform: "uppercase",
               color: "#b42318",
             }}
           >
-            Personal
+            {t("Personal")}
           </span>
           <Field
-            label="Date of Birth"
+            label={t("Date of Birth")}
             value={
               age
-                ? `${formatDisplayDate(bioData.personalDetails.dob)} (Age ${age})`
-                : formatDisplayDate(bioData.personalDetails.dob)
+                ? `${formatDisplayDate(bioData.personalDetails.dob, t)} (${t("Age {age}", { age })})`
+                : formatDisplayDate(bioData.personalDetails.dob, t)
             }
           />
-          <Field label="Height" value={bioData.personalDetails.height} />
-          <Field label="Education" value={bioData.personalDetails.education} />
+          <Field label={t("Height")} value={bioData.personalDetails.height} />
+          <Field label={t("Education")} value={t.answer(bioData.personalDetails.education)} />
           <Field
-            label="Profession"
+            label={t("Profession")}
             value={
               bioData.personalDetails.profession || ""
             }
           />
-          <Field label="Income" value={bioData.personalDetails.income} />
+          <Field label={t("Income")} value={t.answer(bioData.personalDetails.income)} />
         </div>
 
         {/* Right — Family */}
         <div style={{ display: "grid", gap: 10 }}>
           <span
             style={{
-              fontSize: 9,
+              fontSize: "max(9px, var(--smallest-text, 0px))",
               fontWeight: 900,
               letterSpacing: "0.12em",
               textTransform: "uppercase",
               color: "#b42318",
             }}
           >
-            Family
+            {t("Family")}
           </span>
           <Field
-            label="Father"
+            label={t("Father")}
             value={
               [bioData.family.fatherName, bioData.family.fatherOccupation]
                 .filter(Boolean)
@@ -293,18 +296,18 @@ export function TemplateViewTraditional({
             }
           />
           <Field
-            label="Mother"
+            label={t("Mother")}
             value={
               [bioData.family.motherName, bioData.family.motherOccupation]
                 .filter(Boolean)
                 .join(", ")
             }
           />
-          {siblings ? <Field label="Siblings" value={siblings} /> : null}
+          {siblings ? <Field label={t("Siblings")} value={siblings} /> : null}
           <Field
-            label="Family Type"
+            label={t("Family Type")}
             value={
-              [bioData.family.familyType, bioData.family.location].filter(Boolean).join(", ")
+              [t.answer(bioData.family.familyType), bioData.family.location].filter(Boolean).join(", ")
             }
           />
         </div>
@@ -314,8 +317,8 @@ export function TemplateViewTraditional({
       {horoscopeFields.length > 0 && (
         <>
           <GoldDivider />
-          <div style={{ marginTop: 4, marginBottom: 12, fontSize: 9, fontWeight: 900, letterSpacing: "0.14em", textTransform: "uppercase", color: "#b42318" }}>
-            {getHoroscopeSectionTitle(bioData.horoscope, horoscopeAccess)}
+          <div style={{ marginTop: 4, marginBottom: 12, fontSize: "max(9px, var(--smallest-text, 0px))", fontWeight: 900, letterSpacing: "0.14em", textTransform: "uppercase", color: "#b42318" }}>
+            {getHoroscopeSectionTitle(bioData.horoscope, horoscopeAccess, t)}
           </div>
           <div
             style={{
@@ -336,14 +339,14 @@ export function TemplateViewTraditional({
       <p
         style={{
           textAlign: "center",
-          fontSize: 9,
+          fontSize: "max(9px, var(--smallest-text, 0px))",
           color: "#a07040",
           letterSpacing: "0.1em",
           marginTop: 4,
           marginBottom: 0,
         }}
       >
-        rishte.daanyam.in · Shared with love
+        rishte.daanyam.in · {t("Shared with love")}
       </p>
     </article>
   );

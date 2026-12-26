@@ -1,5 +1,6 @@
-import { differenceInYears, format, parseISO } from "date-fns";
+import { differenceInYears, format, isValid, parseISO } from "date-fns";
 import type { BioDataState, BioPhoto, PhotosState, Sibling } from "../store/bioDataSlice";
+import { english, type Translate } from "../i18n/text";
 
 export const stepRoutes = [
   "/biodata/personal",
@@ -10,25 +11,37 @@ export const stepRoutes = [
   "/biodata/review"
 ];
 
-export function formatDisplayDate(value: string) {
+const hindiMonths = [
+  "जनवरी", "फ़रवरी", "मार्च", "अप्रैल", "मई", "जून",
+  "जुलाई", "अगस्त", "सितंबर", "अक्टूबर", "नवंबर", "दिसंबर"
+];
+
+const formatDay = (date: Date, t: Translate) =>
+  t.language === "hindi"
+    ? `${date.getDate()} ${hindiMonths[date.getMonth()]} ${date.getFullYear()}`
+    : format(date, "dd MMM yyyy");
+
+export function formatDisplayDate(value: string, t: Translate = english) {
   if (!value) {
-    return "Not provided";
+    return t("Not provided");
   }
 
   try {
-    return format(parseISO(value), "dd MMM yyyy");
+    const date = parseISO(value);
+    return isValid(date) ? formatDay(date, t) : value;
   } catch {
     return value;
   }
 }
 
 /** "25 Dec 2026, 6:05 pm", in the family's own time. */
-export function formatMoment(value: string | null) {
-  if (!value) return "Not known";
+export function formatMoment(value: string | null, t: Translate = english) {
+  if (!value) return t("Not known");
   try {
-    return format(parseISO(value), "dd MMM yyyy, h:mm aaa");
+    const date = parseISO(value);
+    return `${formatDay(date, t)}, ${format(date, "h:mm aaa")}`;
   } catch {
-    return "Not known";
+    return t("Not known");
   }
 }
 
@@ -64,16 +77,15 @@ export function getGalleryPhotos({ items, primaryPhotoId }: PhotosState): BioPho
   return photos.length > 1 ? photos : [];
 }
 
-function describeSibling({ name, relation, occupation, maritalStatus }: Sibling) {
-  const married = maritalStatus === "married" ? "married" : maritalStatus === "not_married" ? "not married" : "";
-  const text = [name, relation, occupation, married].filter(Boolean).join(", ");
+function describeSibling({ name, relation, occupation, maritalStatus }: Sibling, t: Translate) {
+  const text = [name, t.answer(relation ?? ""), occupation, t.answer(maritalStatus ?? "")].filter(Boolean).join(", ");
   // A name is shown as typed; without one the line starts with "Sister" or "Married".
   return name ? text : text.charAt(0).toUpperCase() + text.slice(1);
 }
 
 /** "Aman, brother, Consultant, married · Sister, married". Empty when nothing is filled in. */
-export function describeSiblings(siblings: Sibling[]) {
-  return siblings.map(describeSibling).filter(Boolean).join(" · ");
+export function describeSiblings(siblings: Sibling[], t: Translate = english) {
+  return siblings.map((sibling) => describeSibling(sibling, t)).filter(Boolean).join(" · ");
 }
 
 export function getPublicShareUrl(token: string) {

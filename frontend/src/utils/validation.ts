@@ -1,14 +1,15 @@
 import type { FamilyDetails, HoroscopeDetails, PersonalDetails } from "../store/bioDataSlice";
 import { hasResolvedBirthPlace } from "./horoscope";
+import type { TextKey } from "../i18n/text";
 
-export type ValidationErrors<T> = Partial<Record<keyof T, string>>;
+export type ValidationErrors<T> = Partial<Record<keyof T, TextKey>>;
 
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const phonePattern = /^\d{10}$/;
 
 const MIN_BIRTH_YEAR = 1900;
 
-function birthDateError(value: string): string | undefined {
+function birthDateError(value: string): TextKey | undefined {
   const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
   if (!match) {
     return "Enter a valid date";

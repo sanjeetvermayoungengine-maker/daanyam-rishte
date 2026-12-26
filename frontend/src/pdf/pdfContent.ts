@@ -2,6 +2,7 @@ import type { BioDataState, HoroscopeDetails, SharePermissions, TemplateId } fro
 import { describeSiblings, formatDisplayDate, getAgeFromDob, getPrimaryPhoto } from "../utils/formHelpers";
 import { getHoroscopeAccessLevel, getHoroscopeFieldsForAccess, getHoroscopeSectionTitle, normalizeSharePermissions } from "../utils/sharePermissions";
 import { findUnprintable } from "./pdfText";
+import { getText, type TextLanguage } from "../i18n/text";
 
 export type PdfField = { label: string; value: string };
 export type PdfSection = { title: string; fields: PdfField[] };
@@ -9,6 +10,9 @@ export type PdfSection = { title: string; fields: PdfField[] };
 /** Everything that will be printed, and nothing else. */
 export type PdfContent = {
   template: TemplateId;
+  /** The language of the headings. The file name stays in English, which every phone can save. */
+  language: TextLanguage;
+  isKundliOnly: boolean;
   title: string;
   name: string;
   subtitle: string;
@@ -35,8 +39,6 @@ function hideHoroscopeDetails(horoscope: HoroscopeDetails, permissions: SharePer
   };
 }
 
-const marsDoshaText: Record<string, string> = { yes: "Yes", no: "No", unknown: "Not known" };
-
 function section(title: string, fields: PdfField[]): PdfSection | null {
   const filled = fields.filter((field) => field.value.trim());
   return filled.length ? { title, fields: filled } : null;
@@ -46,6 +48,7 @@ const join = (...parts: string[]) => parts.filter(Boolean).join(", ");
 
 export function getPdfContent(bioData: BioDataState, input: SharePermissions): PdfContent {
   const permissions = normalizeSharePermissions(input);
+  const t = getText(bioData.headingLanguage);
   const { personalDetails: person, family } = bioData;
   const showsBasic = permissions.viewBasic;
   const age = getAgeFromDob(person.dob);
@@ -54,40 +57,40 @@ export function getPdfContent(bioData: BioDataState, input: SharePermissions): P
 
   return {
     template: bioData.template,
-    title: showsBasic ? "Vivah Biodata" : "Kundli",
+    language: t.language,
+    isKundliOnly: !showsBasic,
+    title: showsBasic ? t("Vivah Biodata") : t("Kundli"),
     name: showsBasic ? person.fullName.trim() : "",
-    subtitle: showsBasic ? [age ? `${age} years` : "", person.profession].filter(Boolean).join(" · ") : "",
+    subtitle: showsBasic ? [age ? t("{age} years", { age }) : "", person.profession].filter(Boolean).join(" · ") : "",
     photoUrl: (permissions.viewPhotos && getPrimaryPhoto(bioData)?.url) || null,
     personal: showsBasic
-      ? section("Personal", [
-          { label: "Date of Birth", value: person.dob ? formatDisplayDate(person.dob) : "" },
-          { label: "Height", value: person.height },
-          { label: "Religion", value: person.religion },
-          { label: "Caste", value: person.caste },
-          { label: "Education", value: person.education },
-          { label: "Profession", value: person.profession },
-          { label: "Income", value: person.income }
+      ? section(t("Personal"), [
+          { label: t("Date of Birth"), value: person.dob ? formatDisplayDate(person.dob, t) : "" },
+          { label: t("Height"), value: person.height },
+          { label: t("Religion"), value: t.answer(person.religion) },
+          { label: t("Caste"), value: person.caste },
+          { label: t("Education"), value: t.answer(person.education) },
+          { label: t("Profession"), value: person.profession },
+          { label: t("Income"), value: t.answer(person.income) }
         ])
       : null,
     family: showsBasic
-      ? section("Family", [
-          { label: "Father", value: join(family.fatherName, family.fatherOccupation) },
-          { label: "Mother", value: join(family.motherName, family.motherOccupation) },
-          { label: "Siblings", value: describeSiblings(family.siblings) },
-          { label: "Family Type", value: family.familyType },
-          { label: "Location", value: family.location }
+      ? section(t("Family"), [
+          { label: t("Father"), value: join(family.fatherName, family.fatherOccupation) },
+          { label: t("Mother"), value: join(family.motherName, family.motherOccupation) },
+          { label: t("Siblings"), value: describeSiblings(family.siblings, t) },
+          { label: t("Family Type"), value: t.answer(family.familyType) },
+          { label: t("Location"), value: family.location }
         ])
       : null,
     horoscope: section(
-      getHoroscopeSectionTitle(horoscope, access),
-      getHoroscopeFieldsForAccess(horoscope, access).map((field) =>
-        field.label === "Mars Dosha" ? { ...field, value: marsDoshaText[field.value] ?? field.value } : field
-      )
+      getHoroscopeSectionTitle(horoscope, access, t),
+      getHoroscopeFieldsForAccess(horoscope, access, t)
     ),
     contact: permissions.viewContact
-      ? section("Contact", [
-          { label: "Phone", value: person.phone },
-          { label: "Email", value: person.email }
+      ? section(t("Contact"), [
+          { label: t("Phone"), value: person.phone },
+          { label: t("Email"), value: person.email }
         ])
       : null
   };
@@ -104,7 +107,7 @@ export function findUnprintableLetters(content: PdfContent): string[] {
 }
 
 /** Never a name that is hidden in the PDF itself. */
-export function getPdfFileName({ name, title }: PdfContent): string {
+export function getPdfFileName({ name, isKundliOnly }: PdfContent): string {
   const safeName = name.replace(/[\\/:*?"<>|\u0000-\u001f]/g, " ").replace(/\s+/g, " ").trim().slice(0, 60);
-  return `${safeName ? `${safeName} - ` : ""}${title === "Kundli" ? "Kundli" : "Biodata"}.pdf`;
+  return `${safeName ? `${safeName} - ` : ""}${isKundliOnly ? "Kundli" : "Biodata"}.pdf`;
 }
