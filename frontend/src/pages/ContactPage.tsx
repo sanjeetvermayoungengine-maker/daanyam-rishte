@@ -1,8 +1,11 @@
 import { Link } from "react-router-dom";
+import { SEOHead } from "../seo/SEOHead";
+import { getSeoForPath } from "../seo/routes";
 
 export function ContactPage() {
   return (
     <section className="page-shell" style={{ maxWidth: 720, margin: "0 auto", padding: "48px 24px 80px" }}>
+      <SEOHead route={getSeoForPath("/contact")} />
       <Link to="/" className="button button--secondary" style={{ marginBottom: 32, display: "inline-flex" }}>
         ← Back to Rishte
       </Link>

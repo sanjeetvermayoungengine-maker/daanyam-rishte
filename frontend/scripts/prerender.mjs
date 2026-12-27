@@ -34,7 +34,17 @@ const template = fs.readFileSync(templatePath, "utf8");
 // dist/index.html is overwritten below with the prerendered landing page, and
 // `cleanUrls` makes a rewrite to "/index.html" 404 on Vercel, so app routes
 // are rewritten to this file instead (see vercel.json).
-fs.writeFileSync(path.join(distDir, "spa.html"), template, "utf8");
+//
+// It answers every address without a page of its own, including mistyped ones,
+// so it must stay out of search and must not claim to be the homepage.
+const spaShell = template
+  .replace(/<link\s+rel="canonical"[^>]*>/i, '<meta name="robots" content="noindex" />')
+  .replace(/<meta\s+property="og:url"[^>]*>/i, "");
+if (!spaShell.includes('content="noindex"')) {
+  console.error("[prerender] could not mark spa.html noindex: no canonical link in index.html.");
+  process.exit(1);
+}
+fs.writeFileSync(path.join(distDir, "spa.html"), spaShell, "utf8");
 
 // ─── Load routes manifest via TS → JS transpile ───────────────────────────
 // We can't `import` TypeScript directly from a Node script without a loader.

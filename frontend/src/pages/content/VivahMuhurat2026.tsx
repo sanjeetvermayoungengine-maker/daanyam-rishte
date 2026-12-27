@@ -2,12 +2,18 @@ import { Link } from "react-router-dom";
 import { ContentLayout, DaanyamCrossLink, FAQSection } from "../../seo/ContentLayout";
 import { SEOHead, faqPageJsonLd } from "../../seo/SEOHead";
 import { getSeoForPath } from "../../seo/routes";
+import { isAvoidedForWeddings } from "../../seo/avoidedWeddingDates";
 import {
   VIVAH_MUHURAT_LOCATION,
   VIVAH_MUHURAT_MONTHS,
   VIVAH_MUHURAT_VERIFIED,
   VIVAH_MUHURAT_YEAR,
 } from "../../seo/vivahMuhurat2026.data";
+
+const MONTHS = VIVAH_MUHURAT_MONTHS.map((month) => ({
+  ...month,
+  entries: month.entries.filter((entry) => !isAvoidedForWeddings(entry.isoDate)),
+})).filter((month) => month.entries.length > 0);
 
 const FAQS = [
   {
@@ -18,12 +24,12 @@ const FAQS = [
   {
     question: "Which months in 2026 are best for marriage?",
     answer:
-      "In 2026, peak vivah muhurat months are January, February, March, April, May, June (early), November, and December. The Chaturmas period (July–November) is generally avoided. Specific dates depend on family panchang and the couple's kundli — use a personalised tool like Daanyam's muhurat calculator.",
+      "In 2026, vivah muhurat dates fall from mid-January to mid-May, in the second half of June, and from 21 November to mid-December. Adhik maas (17 May to 15 June), Chaturmas (July to 20 November) and Kharmas (16 December to 14 January) are generally avoided. Specific dates depend on family panchang and the couple's kundli — use a personalised tool like Daanyam's muhurat calculator.",
   },
   {
     question: "Are there months with no vivah muhurat?",
     answer:
-      "Yes — Chaturmas (roughly July to mid-November when Lord Vishnu is believed to be in yog nidra) typically has fewer or no muhurats. Adhik maas (a leap month every 3 years) is also avoided. Late June through October 2026 has minimal muhurat dates.",
+      "Yes — Chaturmas (roughly July to mid-November when Lord Vishnu is believed to be in yog nidra) typically has fewer or no muhurats. Adhik maas (a leap month every 3 years) is also avoided. In 2026 it runs from 17 May to 15 June.",
   },
   {
     question: "Can I get a personalised muhurat for my wedding?",
@@ -34,7 +40,7 @@ const FAQS = [
 
 export function VivahMuhurat2026() {
   const route = getSeoForPath("/vivah-muhurat/2026");
-  const hasData = VIVAH_MUHURAT_MONTHS.length > 0;
+  const hasData = MONTHS.length > 0;
 
   return (
     <>
@@ -48,7 +54,7 @@ export function VivahMuhurat2026() {
         ]}
       >
         <p>
-          This page lists every shubh vivah muhurat for {VIVAH_MUHURAT_YEAR}, computed from the underlying panchang (tithi, nakshatra, vara) using{" "}
+          This page lists shubh vivah muhurat dates for {VIVAH_MUHURAT_YEAR}, computed from the underlying panchang (tithi, nakshatra, vara), leaving out the periods below when weddings are avoided. It uses{" "}
           <a href="https://daanyam.in" target="_blank" rel="noopener noreferrer">
             Daanyam
           </a>
@@ -85,7 +91,7 @@ export function VivahMuhurat2026() {
           </div>
         ) : null}
 
-        {VIVAH_MUHURAT_MONTHS.map((m) => (
+        {MONTHS.map((m) => (
           <section key={m.name}>
             <h2>{m.name}</h2>
             <table>
@@ -116,7 +122,10 @@ export function VivahMuhurat2026() {
         <h2>Months to avoid in {VIVAH_MUHURAT_YEAR}</h2>
         <ul>
           <li>
-            <strong>July to mid-November (Chaturmas):</strong> Lord Vishnu is in yog nidra; weddings are traditionally avoided.
+            <strong>July to 20 November (Chaturmas):</strong> Lord Vishnu is in yog nidra; weddings are traditionally avoided.
+          </li>
+          <li>
+            <strong>Adhik maas (May 17 – Jun 15, 2026):</strong> An extra lunar month, kept for prayer rather than weddings.
           </li>
           <li>
             <strong>Pitru paksha (Sep 26 – Oct 11, 2026 approx):</strong> 15-day period of remembrance for ancestors; avoid auspicious ceremonies.
@@ -125,6 +134,10 @@ export function VivahMuhurat2026() {
             <strong>Kharmas / Dhanu sankranti (Dec 16 – Jan 14):</strong> Period when the Sun transits Sagittarius; weddings avoided.
           </li>
         </ul>
+
+        <p>
+          Planning for next year? See the <Link to="/vivah-muhurat/2027">vivah muhurat 2027 outlook</Link>.
+        </p>
 
         <h2>How to pick the right date</h2>
         <p>

@@ -9,6 +9,7 @@
  *   ✓ Every SEO_ROUTES path has a generated index.html
  *   ✓ Each generated index.html has <title>, description, canonical, og:title
  *   ✓ Generated tags match the manifest (sanity check)
+ *   ✓ The app shell is noindex, and no page with its own HTML is
  */
 
 import * as fs from "node:fs";
@@ -90,6 +91,7 @@ for (const r of SEO_ROUTES) {
     { label: "canonical", ok: html.includes(`rel="canonical"`) && html.includes(`href="${expectedCanonical}"`) },
     { label: "og:title", ok: html.includes(`property="og:title"`) },
     { label: "og:image", ok: html.includes(`property="og:image"`) },
+    { label: "indexable", ok: !html.includes('content="noindex"') },
     { label: "twitter:card", ok: html.includes(`name="twitter:card"`) },
   ];
   const allOk = checks.every((c) => c.ok);
@@ -100,6 +102,12 @@ for (const r of SEO_ROUTES) {
     log.fail(`${r.path}  →  missing: ${missing}`);
   }
 }
+
+// 4. App shell: answers every address without a page of its own
+const shellPath = path.join(distDir, "spa.html");
+const shell = fs.existsSync(shellPath) ? fs.readFileSync(shellPath, "utf8") : "";
+if (shell.includes('content="noindex"') && !shell.includes('rel="canonical"')) log.ok("spa.html is noindex");
+else log.fail("spa.html must be noindex, with no canonical link");
 
 console.log("");
 if (failures > 0) {

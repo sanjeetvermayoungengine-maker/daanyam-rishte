@@ -26,7 +26,7 @@ export type SeoRoute = {
   priority?: number;
   /** Sitemap changefreq */
   changefreq?: "always" | "hourly" | "daily" | "weekly" | "monthly" | "yearly" | "never";
-  /** ISO date used for <lastmod>. Defaults to build date. */
+  /** ISO date the page last really changed, for <lastmod>. Left out of the sitemap when unset. */
   lastmod?: string;
 };
 
@@ -34,11 +34,12 @@ export const SEO_ROUTES: SeoRoute[] = [
   // ─── Root ────────────────────────────────────────────────────────────────
   {
     path: "/",
-    title: "Rishte by Daanyam — Private Marriage Biodata Creator",
+    title: "Free Marriage Biodata Maker — Private Link & PDF | Rishte by Daanyam",
     description:
-      "Create and share beautiful marriage biodatas with privacy controls. Free biodata maker with horoscope integration, powered by Daanyam's Vedic astrology engine.",
+      "Make a marriage biodata free in Hindi or English. Kundli from the birth details, four designs, a one-page PDF, and private links you can end at any time.",
     priority: 1.0,
     changefreq: "weekly",
+    lastmod: "2026-12-27",
   },
 
   // ─── Pillar 1: Biodata Formats ───────────────────────────────────────────
@@ -115,6 +116,7 @@ export const SEO_ROUTES: SeoRoute[] = [
       "Complete list of vivah muhurat dates for 2026. Auspicious shubh wedding dates by month with nakshatra, tithi, and timing details. Powered by Daanyam.",
     priority: 0.85,
     changefreq: "monthly",
+    lastmod: "2026-12-27",
   },
   {
     path: "/vivah-muhurat/2027",
@@ -207,6 +209,35 @@ export const SEO_ROUTES: SeoRoute[] = [
       "Your birth time and horoscope are sensitive data. Why kundli privacy matters in matrimonial sharing, and how Rishte keeps it under your control.",
     priority: 0.6,
     changefreq: "monthly",
+  },
+
+  // ─── About Rishte ────────────────────────────────────────────────────────
+  {
+    path: "/about",
+    title: "About Rishte by Daanyam — Private Marriage Biodatas",
+    description:
+      "Rishte is a free, private marriage biodata maker for Hindu and Jain families, built in India by Daanyam. Who we are and why we made it.",
+    priority: 0.5,
+    changefreq: "yearly",
+    lastmod: "2026-12-27",
+  },
+  {
+    path: "/contact",
+    title: "Contact Rishte by Daanyam",
+    description:
+      "Email the Rishte team for help with your marriage biodata or account, privacy and data requests, feedback, or press.",
+    priority: 0.3,
+    changefreq: "yearly",
+    lastmod: "2026-12-27",
+  },
+  {
+    path: "/privacy",
+    title: "Privacy Policy | Rishte by Daanyam",
+    description:
+      "What Rishte stores when you make a marriage biodata, who can see it, how private links work, and how to delete your data.",
+    priority: 0.3,
+    changefreq: "yearly",
+    lastmod: "2026-12-27",
   },
 ];
 

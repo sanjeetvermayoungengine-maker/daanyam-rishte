@@ -154,6 +154,9 @@ export function ContentLayout({ heading, subheading, breadcrumbs, picture, child
                 <Link to="/vivah-muhurat/2026">Vivah Muhurat 2026</Link>
               </li>
               <li>
+                <Link to="/vivah-muhurat/2027">Vivah Muhurat 2027</Link>
+              </li>
+              <li>
                 <Link to="/wedding-checklist">Wedding Checklist</Link>
               </li>
             </ul>

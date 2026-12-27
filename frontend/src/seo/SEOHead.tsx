@@ -5,7 +5,7 @@ type SEOHeadProps = {
   route: SeoRoute;
   /** Optional override for the canonical URL. Defaults to SITE_ORIGIN + route.path */
   canonical?: string;
-  /** Optional additional JSON-LD blocks to inject under <head>. */
+  /** Optional JSON-LD blocks. Rendered in the page, so crawlers that run no JavaScript get them too. */
   jsonLd?: Array<Record<string, unknown>>;
 };
 
@@ -46,20 +46,21 @@ export function SEOHead({ route, canonical, jsonLd }: SEOHeadProps) {
     upsertMeta({ name: "twitter:description" }, route.description);
     upsertMeta({ name: "twitter:image" }, ogImage);
 
-    // Replace any prior JSON-LD blocks owned by this component
-    document.querySelectorAll('script[data-managed-by="seo-head"]').forEach((el) => el.remove());
-    if (jsonLd && jsonLd.length > 0) {
-      jsonLd.forEach((block) => {
-        const s = document.createElement("script");
-        s.type = "application/ld+json";
-        s.setAttribute("data-managed-by", "seo-head");
-        s.textContent = JSON.stringify(block);
-        document.head.appendChild(s);
-      });
-    }
-  }, [route, canonical, jsonLd]);
+    // The app shell is noindex. A page with its own SEO tags is not.
+    document.head.querySelector('meta[name="robots"]')?.remove();
+  }, [route, canonical]);
 
-  return null;
+  return (
+    <>
+      {jsonLd?.map((block, i) => (
+        <script
+          key={i}
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(block).replace(/</g, "\\u003c") }}
+        />
+      ))}
+    </>
+  );
 }
 
 function upsertMeta(selector: { name?: string; property?: string }, content: string) {

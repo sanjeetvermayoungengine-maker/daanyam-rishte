@@ -41,3 +41,19 @@ describe("prerendered pictures", () => {
     }
   });
 });
+
+describe("prerendered structured data", () => {
+  const blocks = (html: string) =>
+    [...html.matchAll(/<script type="application\/ld\+json">(.*?)<\/script>/g)].map(([, json]) => JSON.parse(json));
+
+  it("is in the HTML itself, for crawlers that run no JavaScript", () => {
+    const [faq] = blocks(renderContentRoute("/biodata-format"));
+    expect(faq["@type"]).toBe("FAQPage");
+    expect(faq.mainEntity.length).toBeGreaterThan(3);
+    expect(blocks(renderContentRoute("/blog/horoscope-privacy"))[0]["@type"]).toBe("Article");
+  });
+});
+
+it.each(["/about", "/contact", "/privacy"])("%s is prerendered with its text", (path) => {
+  expect(renderContentRoute(path)).toMatch(/<h1[^>]*>[^<]+<\/h1>/);
+});
