@@ -17,6 +17,7 @@ type EventProperties = {
   // The method only: never a word of the message.
   rishte_text_shared: { method: "photo_and_text" | "text" | "copy" };
   rishte_shared_biodata_opened: { share_type: string };
+  rishte_video_played: { placement: string };
   rishte_match_clicked: { placement: string };
   rishte_create_own_clicked: { placement: string };
   // Never add the score, a dosha or a birth detail to these two.
