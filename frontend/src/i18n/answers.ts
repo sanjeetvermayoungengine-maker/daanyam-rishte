@@ -31,6 +31,10 @@ export const hindiAnswers: Record<string, string> = {
   brother: "भाई",
   sister: "बहन",
   married: "विवाहित",
+  never_married: "अविवाहित",
+  divorced: "तलाकशुदा",
+  // विधवा and विधुर would each assume whether it is a woman or a man.
+  widowed: "जीवनसाथी का देहांत हो चुका है",
   not_married: "अविवाहित"
 };
 
@@ -39,7 +43,10 @@ export const englishAnswers: Record<string, string> = {
   yes: "Yes",
   no: "No",
   unknown: "Not known",
-  not_married: "not married"
+  not_married: "not married",
+  never_married: "Never married",
+  divorced: "Divorced",
+  widowed: "Widowed"
 };
 
 /** The kundli engine's names, "uttara_ashadha" or "Kanya", in English and Hindi. */

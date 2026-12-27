@@ -85,6 +85,16 @@ export const hindi = {
   "Profession is required": "पेशा लिखें",
   "Education is required": "शिक्षा चुनें",
   "Income range is required": "आय चुनें",
+  "Write the income, or choose Prefer not to say": "आय लिखें, या “बताना नहीं चाहते” चुनें",
+  "Second phone number (optional)": "दूसरा फ़ोन नंबर (ज़रूरी नहीं)",
+  "Marital status (optional)": "वैवाहिक स्थिति (ज़रूरी नहीं)",
+  "Degree and college (optional)": "डिग्री और कॉलेज (ज़रूरी नहीं)",
+  "Such as B.Com, Example College, Jaipur": "जैसे बी.कॉम, नमूना कॉलेज, जयपुर",
+  "Income in your own words": "आय, अपने शब्दों में",
+  "What you are looking for (optional)": "आप कैसा रिश्ता चाहते हैं (ज़रूरी नहीं)",
+  "Other details (optional)": "अन्य जानकारी (ज़रूरी नहीं)",
+  "One per line, such as Weight: 55 kg. Everyone who gets your biodata sees these, so leave out phone numbers.":
+    "हर जानकारी नई लाइन में लिखें, जैसे वज़न: 55 किलो। यह बायोडाटा पाने वाले सभी लोगों को दिखेगी, इसलिए फ़ोन नंबर न लिखें।",
 
   // Step 2: Photos
   "Add profile photos": "फ़ोटो जोड़ें",
@@ -256,6 +266,16 @@ export const hindi = {
   "Horoscope Summary": "कुंडली का सार",
   Contact: "संपर्क",
   Phone: "फ़ोन",
+  "Second phone number": "दूसरा फ़ोन नंबर",
+  "Marital status": "वैवाहिक स्थिति",
+  "Degree and college": "डिग्री और कॉलेज",
+  "Looking for": "कैसा रिश्ता चाहिए",
+  "Other details": "अन्य जानकारी",
+  Work: "पेशा",
+  Self: "स्वयं",
+  Dadi: "दादी",
+  Nani: "नानी",
+  "Private link": "निजी लिंक",
   Email: "ईमेल",
   "Shared with love": "स्नेह सहित",
   "Shared via": "साभार:",
@@ -286,6 +306,7 @@ export const hindi = {
   "Hidden: {list}.": "छिपा रहेगा: {list}।",
   "nothing yet": "अभी कुछ नहीं",
   "personal and family details, with date of birth and income": "व्यक्तिगत और परिवार की जानकारी, जन्म तिथि और आय के साथ",
+  "personal and family details, with date of birth": "व्यक्तिगत और परिवार की जानकारी, जन्म तिथि के साथ",
   photos: "फ़ोटो",
   "all {count} photos": "सभी {count} फ़ोटो",
   "your main photo": "आपकी मुख्य फ़ोटो",
@@ -326,6 +347,7 @@ export const hindi = {
   "Choose exactly what to show": "एक-एक करके चुनें कि क्या दिखे",
   "Personal and family details": "व्यक्तिगत और परिवार की जानकारी",
   "With date of birth and income.": "जन्म तिथि और आय के साथ।",
+  "With date of birth.": "जन्म तिथि के साथ।",
   "The photos you added.": "आपकी जोड़ी हुई फ़ोटो।",
   "Horoscope summary": "कुंडली का सार",
   "Rashi, nakshatra, gotras and Mars dosha.": "राशि, नक्षत्र, गोत्र और मांगलिक।",
@@ -351,6 +373,33 @@ export const hindi = {
   "The link works until {date}.": "यह लिंक {date} तक चलेगा।",
   "Create another": "एक और बनाएँ",
   "Open link": "लिंक खोलें",
+
+  // WhatsApp message popup
+  "Send as a WhatsApp message": "WhatsApp संदेश की तरह भेजें",
+  "A message can be forwarded and can’t be taken back. A link can.":
+    "संदेश आगे भेजा जा सकता है और उसे वापस नहीं ले सकते। लिंक को बंद कर सकते हैं।",
+  "The photo that goes with the message": "संदेश के साथ जाने वाली फ़ोटो",
+  "Getting the photo ready...": "फ़ोटो तैयार हो रही है...",
+  "The photo could not be made ready. You can still send the text.": "फ़ोटो तैयार नहीं हो पाई। आप संदेश फिर भी भेज सकते हैं।",
+  "There is nothing to send yet. Add your details first, or choose to show more.":
+    "भेजने के लिए अभी कुछ नहीं है। पहले अपनी जानकारी भरें, या ज़्यादा दिखाना चुनें।",
+  "Add phone number": "फ़ोन नंबर जोड़ें",
+  "Off each time. Anyone it is forwarded to can call you.":
+    "हर बार बंद रहता है। संदेश जिसे भी आगे भेजा जाए, वह आपको फ़ोन कर सकेगा।",
+  "Add my private link": "मेरा निजी लिंक जोड़ें",
+  "Anyone it is forwarded to can open the link, until you end it.":
+    "संदेश जिसे भी आगे भेजा जाए, वह लिंक खोल सकेगा, जब तक आप उसे बंद न करें।",
+  "On the link:": "लिंक पर:",
+  "To add your private link, tap Share and create one first.": "निजी लिंक जोड़ना हो तो पहले “साझा करें” पर टैप करके लिंक बनाएँ।",
+  "Copy text": "संदेश कॉपी करें",
+  "Text copied. Paste it in WhatsApp.": "संदेश कॉपी हो गया। इसे WhatsApp में पेस्ट करें।",
+  "The text is selected. Press and hold it to copy.": "संदेश चुन लिया है। कॉपी करने के लिए उसे दबाकर रखें।",
+  "Save photo": "फ़ोटो सेव करें",
+  "Press and hold the photo to save it.": "सेव करने के लिए फ़ोटो को दबाकर रखें।",
+  "Send photo and text": "फ़ोटो और संदेश भेजें",
+  "1. Send the photo": "1. फ़ोटो भेजें",
+  "2. Send the text": "2. संदेश भेजें",
+  "Send the text": "संदेश भेजें",
 
   // PDF popup
   "A PDF can be forwarded and can’t be taken back. A link can.":

@@ -1,10 +1,15 @@
-import type { BioDataState, HoroscopeDetails, SharePermissions, TemplateId } from "../store/bioDataSlice";
-import { describeSiblings, formatDisplayDate, getAgeFromDob, getPrimaryPhoto, isIncomeWithheld } from "../utils/formHelpers";
+import type { BioDataState, HoroscopeDetails, SharePermissions, Sibling, TemplateId } from "../store/bioDataSlice";
+import { describeSiblings, formatDisplayDate, formatLongDate, getAgeFromDob, getIncome, getLongAnswers, getPrimaryPhoto } from "../utils/formHelpers";
 import { getHoroscopeAccessLevel, getHoroscopeFieldsForAccess, getHoroscopeSectionTitle, normalizeSharePermissions } from "../utils/sharePermissions";
 import { findUnprintable } from "./pdfText";
-import { getText, type TextLanguage } from "../i18n/text";
+import { getText, type TextLanguage, type Translate } from "../i18n/text";
 
-export type PdfField = { label: string; value: string };
+type Line = { label: string; value: string };
+export type PdfField = Line & {
+  id?: string;
+  /** How the same detail is written in a WhatsApp message, where that differs. */
+  message?: Line[];
+};
 export type PdfSection = { title: string; fields: PdfField[] };
 
 /** Everything that will be printed, and nothing else. */
@@ -19,6 +24,8 @@ export type PdfContent = {
   photoUrl: string | null;
   personal: PdfSection | null;
   family: PdfSection | null;
+  /** Longer answers, across the page. */
+  more: PdfSection | null;
   horoscope: PdfSection | null;
   contact: PdfSection | null;
 };
@@ -44,6 +51,25 @@ function section(title: string, fields: PdfField[]): PdfSection | null {
   return filled.length ? { title, fields: filled } : null;
 }
 
+/** "Ramesh Sharma (Business)" */
+const withWork = (name: string, work: string) => (name && work ? `${name} (${work})` : name || work);
+
+/** One line each, but two brothers without a name become "Brother: 2, married". */
+function listSiblings(siblings: Sibling[], t: Translate): Line[] {
+  const lines = new Map<string, { label: string; who: string; rest: string; count: number }>();
+  siblings.forEach(({ id, name, relation, occupation, maritalStatus }) => {
+    const label = relation ? t(relation === "brother" ? "Brother" : "Sister") : t("Siblings");
+    const rest = name.trim() ? "" : occupation.trim();
+    const status = t.answer(maritalStatus ?? "");
+    if (!relation && !name.trim() && !rest && !status) return;
+    const key = name.trim() ? id : [relation, rest, status].join("|");
+    const same = lines.get(key);
+    if (same) same.count++;
+    else lines.set(key, { label, who: name.trim() && withWork(name.trim(), occupation.trim()), rest: join(rest, status), count: 1 });
+  });
+  return [...lines.values()].map(({ label, who, rest, count }) => ({ label, value: join(who || String(count), rest) }));
+}
+
 const join = (...parts: string[]) => parts.filter(Boolean).join(", ");
 
 export function getPdfContent(bioData: BioDataState, input: SharePermissions): PdfContent {
@@ -65,39 +91,56 @@ export function getPdfContent(bioData: BioDataState, input: SharePermissions): P
     photoUrl: (permissions.viewPhotos && getPrimaryPhoto(bioData)?.url) || null,
     personal: showsBasic
       ? section(t("Personal"), [
-          { label: t("Date of Birth"), value: person.dob ? formatDisplayDate(person.dob, t) : "" },
-          { label: t("Height"), value: person.height },
+          {
+            id: "dob",
+            label: t("Date of Birth"),
+            value: person.dob ? formatDisplayDate(person.dob, t) : "",
+            message: [{ label: t("Date of Birth"), value: formatLongDate(person.dob, t) }]
+          },
+          { id: "height", label: t("Height"), value: person.height },
+          { id: "maritalStatus", label: t("Marital status"), value: t.answer(person.maritalStatus ?? "") },
           { label: t("Religion"), value: t.answer(person.religion) },
           { label: t("Caste"), value: person.caste },
-          { label: t("Education"), value: t.answer(person.education) },
-          { label: t("Profession"), value: person.profession },
-          { label: t("Income"), value: isIncomeWithheld(person.income) ? "" : t.answer(person.income) }
+          { id: "education", label: t("Education"), value: t.answer(person.education) },
+          { id: "degree", label: t("Degree and college"), value: person.degree ?? "", message: [{ label: t("Education"), value: person.degree ?? "" }] },
+          { id: "work", label: t("Profession"), value: person.profession, message: [{ label: t("Work"), value: person.profession }] },
+          { id: "income", label: t("Income"), value: getIncome(person, t) ?? "" }
         ])
       : null,
     family: showsBasic
       ? section(t("Family"), [
-          { label: t("Father"), value: join(family.fatherName, family.fatherOccupation) },
-          { label: t("Mother"), value: join(family.motherName, family.motherOccupation) },
-          { label: t("Siblings"), value: describeSiblings(family.siblings, t) },
+          {
+            label: t("Father"),
+            value: join(family.fatherName, family.fatherOccupation),
+            message: [{ label: t("Father"), value: withWork(family.fatherName, family.fatherOccupation) }]
+          },
+          {
+            label: t("Mother"),
+            value: join(family.motherName, family.motherOccupation),
+            message: [{ label: t("Mother"), value: withWork(family.motherName, family.motherOccupation) }]
+          },
+          { label: t("Siblings"), value: describeSiblings(family.siblings, t), message: listSiblings(family.siblings, t) },
           { label: t("Family Type"), value: t.answer(family.familyType) },
           { label: t("Location"), value: family.location }
         ])
       : null,
+    more: showsBasic ? section("", getLongAnswers(person, t)) : null,
     horoscope: section(
       getHoroscopeSectionTitle(horoscope, access, t),
       getHoroscopeFieldsForAccess(horoscope, access, t)
     ),
     contact: permissions.viewContact
       ? section(t("Contact"), [
-          { label: t("Phone"), value: person.phone },
+          { id: "phone", label: t("Phone"), value: person.phone },
+          { id: "secondPhone", label: t("Second phone number"), value: person.secondPhone ?? "" },
           { label: t("Email"), value: person.email }
         ])
       : null
   };
 }
 
-const getSections = ({ personal, family, horoscope, contact }: PdfContent) =>
-  [personal, family, horoscope, contact].filter((item): item is PdfSection => item !== null);
+const getSections = ({ personal, family, more, horoscope, contact }: PdfContent) =>
+  [personal, family, more, horoscope, contact].filter((item): item is PdfSection => item !== null);
 
 export const isPdfEmpty = (content: PdfContent) => !content.name && getSections(content).length === 0;
 

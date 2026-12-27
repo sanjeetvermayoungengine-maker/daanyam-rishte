@@ -1,6 +1,6 @@
 import type { BioDataState } from "../store/bioDataSlice";
 import { getText } from "../i18n/text";
-import { describeSiblings, formatDisplayDate, getAgeFromDob, getPrimaryPhoto, isIncomeWithheld } from "../utils/formHelpers";
+import { describeSiblings, formatDisplayDate, getAgeFromDob, getIncome, getLongAnswers, getPrimaryPhoto } from "../utils/formHelpers";
 import { getHoroscopeFieldsForAccess, getHoroscopeSectionTitle, type HoroscopeAccessLevel } from "../utils/sharePermissions";
 
 type TemplateViewProps = {
@@ -86,7 +86,7 @@ function Field({ label, value }: { label: string; value: string }) {
       >
         {label}
       </span>
-      <span style={{ fontSize: 12, color: "#dde4f4", lineHeight: 1.4 }}>
+      <span style={{ fontSize: 12, color: "#dde4f4", lineHeight: 1.4, overflowWrap: "anywhere", whiteSpace: "pre-line" }}>
         {value || "—"}
       </span>
     </div>
@@ -102,6 +102,9 @@ export function TemplateViewPremium({
   const primaryPhoto = getPrimaryPhoto(bioData);
   const age = getAgeFromDob(bioData.personalDetails.dob);
   const siblings = describeSiblings(bioData.family.siblings, t);
+  const { maritalStatus, degree } = bioData.personalDetails;
+  const income = getIncome(bioData.personalDetails, t);
+  const longAnswers = getLongAnswers(bioData.personalDetails, t);
   const horoscopeFields = getHoroscopeFieldsForAccess(bioData.horoscope, horoscopeAccess, t);
 
   const pills = [
@@ -269,7 +272,7 @@ export function TemplateViewPremium({
         }}
       >
         {/* Left — Personal */}
-        <div style={{ display: "grid", gap: 10 }}>
+        <div style={{ display: "grid", gap: 10, alignContent: "start" }}>
           <span
             style={{
               fontSize: "max(8.5px, var(--smallest-text, 0px))",
@@ -290,14 +293,14 @@ export function TemplateViewPremium({
             }
           />
           <Field label={t("Height")} value={bioData.personalDetails.height} />
+          {maritalStatus ? <Field label={t("Marital status")} value={t.answer(maritalStatus)} /> : null}
           <Field label={t("Education")} value={t.answer(bioData.personalDetails.education)} />
-          {isIncomeWithheld(bioData.personalDetails.income) ? null : (
-            <Field label={t("Income")} value={t.answer(bioData.personalDetails.income)} />
-          )}
+          {degree ? <Field label={t("Degree and college")} value={degree} /> : null}
+          {income === null ? null : <Field label={t("Income")} value={income} />}
         </div>
 
         {/* Right — Family */}
-        <div style={{ display: "grid", gap: 10 }}>
+        <div style={{ display: "grid", gap: 10, alignContent: "start" }}>
           <span
             style={{
               fontSize: "max(8.5px, var(--smallest-text, 0px))",
@@ -328,6 +331,15 @@ export function TemplateViewPremium({
           {siblings ? <Field label={t("Siblings")} value={siblings} /> : null}
         </div>
       </div>
+
+      {/* What the family wrote in its own words */}
+      {longAnswers.length ? (
+        <div style={{ display: "grid", gap: 10, marginTop: 14 }}>
+          {longAnswers.map(({ id, label, value }) => (
+            <Field key={id} label={label} value={value} />
+          ))}
+        </div>
+      ) : null}
 
       {/* Horoscope */}
       {horoscopeFields.length > 0 && (

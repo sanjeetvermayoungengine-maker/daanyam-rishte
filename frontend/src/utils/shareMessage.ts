@@ -41,13 +41,21 @@ export function describeWhatReceiverSees(
   horoscope?: HoroscopeDetails,
   contactName: ContactName = "phone and email",
   photosName: TextKey = photoCount > 1 ? "all {count} photos" : "photos",
-  t: Translate = english
+  t: Translate = english,
+  /** False when the biodata itself leaves income out. */
+  showsIncome = true
 ): string {
   const permissions = normalizeSharePermissions(input);
   const shown: string[] = [];
   const hidden: string[] = [];
 
-  (permissions.viewBasic ? shown : hidden).push(t("personal and family details, with date of birth and income"));
+  (permissions.viewBasic ? shown : hidden).push(
+    t(
+      showsIncome
+        ? "personal and family details, with date of birth and income"
+        : "personal and family details, with date of birth"
+    )
+  );
   if (photoCount) (permissions.viewPhotos ? shown : hidden).push(t(photosName, { count: photoCount }));
 
   if (horoscope && !getComputedKundli(horoscope)) {

@@ -1,6 +1,6 @@
 import type { BioDataState } from "../store/bioDataSlice";
 import { getText } from "../i18n/text";
-import { describeSiblings, formatDisplayDate, getAgeFromDob, getPrimaryPhoto, isIncomeWithheld } from "../utils/formHelpers";
+import { describeSiblings, formatDisplayDate, getAgeFromDob, getIncome, getLongAnswers, getPrimaryPhoto } from "../utils/formHelpers";
 import { getHoroscopeFieldsForAccess, getHoroscopeSectionTitle, type HoroscopeAccessLevel } from "../utils/sharePermissions";
 
 type TemplateViewProps = {
@@ -69,7 +69,7 @@ function Field({ label, value }: { label: string; value: string }) {
       >
         {label}
       </span>
-      <span style={{ fontSize: 12.5, lineHeight: 1.45, color: "#172033" }}>
+      <span style={{ fontSize: 12.5, lineHeight: 1.45, color: "#172033", overflowWrap: "anywhere", whiteSpace: "pre-line" }}>
         {value || "—"}
       </span>
     </div>
@@ -104,6 +104,9 @@ export function TemplateViewSplit({
   const primaryPhoto = getPrimaryPhoto(bioData);
   const age = getAgeFromDob(bioData.personalDetails.dob);
   const siblings = describeSiblings(bioData.family.siblings, t);
+  const { maritalStatus, degree } = bioData.personalDetails;
+  const income = getIncome(bioData.personalDetails, t);
+  const longAnswers = getLongAnswers(bioData.personalDetails, t);
   const horoscopeFields = getHoroscopeFieldsForAccess(bioData.horoscope, horoscopeAccess, t);
 
   return (
@@ -272,10 +275,10 @@ export function TemplateViewSplit({
               bioData.personalDetails.profession || ""
             }
           />
+          {maritalStatus ? <Field label={t("Marital status")} value={t.answer(maritalStatus)} /> : null}
           <Field label={t("Education")} value={t.answer(bioData.personalDetails.education)} />
-          {isIncomeWithheld(bioData.personalDetails.income) ? null : (
-            <Field label={t("Income")} value={t.answer(bioData.personalDetails.income)} />
-          )}
+          {degree ? <Field label={t("Degree and college")} value={degree} /> : null}
+          {income === null ? null : <Field label={t("Income")} value={income} />}
         </div>
 
         {/* Family */}
@@ -299,6 +302,15 @@ export function TemplateViewSplit({
           />
           {siblings ? <Field label={t("Siblings")} value={siblings} /> : null}
         </div>
+
+        {/* What the family wrote in its own words */}
+        {longAnswers.length ? (
+          <div style={{ display: "grid", gap: 10 }}>
+            {longAnswers.map(({ id, label, value }) => (
+              <Field key={id} label={label} value={value} />
+            ))}
+          </div>
+        ) : null}
 
         {/* Horoscope */}
         {horoscopeFields.length > 0 && (

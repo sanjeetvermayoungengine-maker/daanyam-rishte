@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link, Navigate, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../auth/AuthContext";
 import { LinksUpdatePrompt } from "../components/LinksUpdatePrompt";
+import { MessageModal } from "../components/MessageModal";
 import { PdfModal } from "../components/PdfModal";
 import { PhotoGallery } from "../components/PhotoGallery";
 import { ShareModal } from "../components/ShareModal";
@@ -102,6 +103,7 @@ export function BioDataPreview() {
   const arrivedToShare = Boolean((location.state as { openShare?: boolean } | null)?.openShare);
   const [isShareOpen, setIsShareOpen] = useState(arrivedToShare);
   const [isPdfOpen, setIsPdfOpen] = useState(false);
+  const [isMessageOpen, setIsMessageOpen] = useState(false);
   const isSamplePreview = !hasStartedBioData(bioData);
   const previewData = isSamplePreview ? sampleBioData : bioData;
 
@@ -154,6 +156,9 @@ export function BioDataPreview() {
               <button className="button button--secondary" type="button" onClick={() => setIsPdfOpen(true)}>
                 {t("Download PDF")}
               </button>
+              <button className="button button--secondary" type="button" onClick={() => setIsMessageOpen(true)}>
+                {t("Send as a WhatsApp message")}
+              </button>
               <button className="button button--primary" type="button" onClick={() => setIsShareOpen(true)}>
                 {t("Share")}
               </button>
@@ -173,6 +178,7 @@ export function BioDataPreview() {
         <ShareModal isOpen={isShareOpen} onClose={closeShare} source="preview_page" />
       ) : null}
       {!isSamplePreview && isPdfOpen ? <PdfModal onClose={() => setIsPdfOpen(false)} /> : null}
+      {!isSamplePreview && isMessageOpen ? <MessageModal onClose={() => setIsMessageOpen(false)} /> : null}
     </section>
   );
 }

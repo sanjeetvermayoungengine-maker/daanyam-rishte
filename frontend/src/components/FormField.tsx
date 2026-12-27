@@ -11,6 +11,7 @@ type BaseProps = {
   placeholder?: string;
   options?: Array<string | { label: string; value: string }>;
   type?: InputHTMLAttributes<HTMLInputElement>["type"] | "textarea" | "select";
+  maxLength?: number;
   rows?: TextareaHTMLAttributes<HTMLTextAreaElement>["rows"];
   onChange: (value: string) => void;
 };
@@ -26,6 +27,7 @@ export function FormField({
   options = [],
   type = "text",
   rows = 4,
+  maxLength,
   onChange
 }: BaseProps) {
   const t = useText();
@@ -73,6 +75,7 @@ export function FormField({
           value={value}
           placeholder={placeholder}
           rows={rows}
+          maxLength={maxLength}
           aria-invalid={Boolean(error)}
           aria-describedby={descriptionId}
           onChange={handleChange}
@@ -84,6 +87,7 @@ export function FormField({
           type={type}
           value={value}
           placeholder={placeholder}
+          maxLength={maxLength}
           aria-invalid={Boolean(error)}
           aria-describedby={descriptionId}
           onChange={handleChange}

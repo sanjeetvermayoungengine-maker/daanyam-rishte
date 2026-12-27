@@ -88,3 +88,9 @@ describe("cleanEvent", () => {
     expect(safeSlug("create_own")).toBe("create_own");
   });
 });
+
+it("counts how a message was sent and nothing of what it says", () => {
+  const sent = (method: string) => cleanEvent(event({ method, text: "Asha Example" }, "rishte_text_shared"), HOST);
+  expect(sent("photo_and_text")?.properties.method).toBe("photo_and_text");
+  expect(JSON.stringify(sent("Name: Asha Example"))).not.toContain("Asha");
+});

@@ -18,6 +18,7 @@ vi.mock("../auth/AuthContext", () => ({ useAuth: () => auth }));
 
 import { DeleteBioData } from "../components/DeleteBioData";
 import { Header } from "../components/Header";
+import { MessageModal } from "../components/MessageModal";
 import { PdfModal } from "../components/PdfModal";
 import { ShareModal } from "../components/ShareModal";
 import { TemplateViewModern } from "../components/TemplateView_Modern";
@@ -48,7 +49,8 @@ const filled: BioDataState = {
   submittedAt: "2026-12-01T00:00:00.000Z",
   personalDetails: {
     fullName: "आशा नमूना", dob: "1998-08-15", phone: "9000000001", email: "", religion: "Hindu", caste: "नमूना",
-    height: "5'4\"", profession: "शिक्षिका", education: "Master's", income: "5-10 LPA"
+    height: "5'4\"", profession: "शिक्षिका", education: "Master's", income: "5-10 LPA",
+    secondPhone: "9000000002", maritalStatus: "widowed", degree: "बी.एड, नमूना कॉलेज", incomeDetails: "", lookingFor: "अच्छा परिवार", otherDetails: "वज़न: 55 किलो\nसंगीत का शौक"
   },
   photos: { items: [1, 2].map((n) => ({ id: `p${n}`, url: "", name: "नमूना", uploadedAt: "" })), primaryPhotoId: "p1" },
   family: {
@@ -128,6 +130,7 @@ describe("in Hindi, no English is left on", () => {
     ["Review", <Step6Review />],
     ["the preview", <BioDataPreview />],
     ["the PDF popup", <PdfModal onClose={() => undefined} />],
+    ["the WhatsApp message popup", <MessageModal onClose={() => undefined} />],
     ["the home page", <Home />],
     ["the links page", <SharePrivacySettings />]
   ])("%s", async (_name, page) => {
@@ -378,4 +381,67 @@ it.each([
   const link = screen.getByRole("link", { name });
   expect([link.getAttribute("href"), link.getAttribute("target")]).toEqual(["https://daanyam.in/terms", "_blank"]);
   expect(link.parentElement?.textContent).toBe(sentence);
+});
+
+describe("the details families add in their own words", () => {
+  const designs = [TemplateViewTraditional, TemplateViewModern, TemplateViewPremium, TemplateViewSplit];
+  const added = ["जीवनसाथी का देहांत हो चुका है", "बी.एड, नमूना कॉलेज", "अच्छा परिवार", "वज़न: 55 किलो\nसंगीत का शौक"];
+
+  it.each(designs)("are in every design, as plain text, and absent when empty (%#)", (Design) => {
+    const { container, rerender } = render(<Design bioData={filled} />);
+    for (const value of added) expect(container.textContent).toContain(value);
+    expect(container.textContent).not.toContain("9000000002");
+    const typed = { ...filled.personalDetails, degree: "<img src=x>", lookingFor: "", otherDetails: "", maritalStatus: "" as const };
+    rerender(<Design bioData={{ ...filled, personalDetails: typed }} />);
+    expect(container.querySelector("img[src=x]")).toBeNull();
+    expect(container.textContent).toContain("<img src=x>");
+    expect(container.textContent).not.toMatch(/कैसा रिश्ता|अन्य जानकारी|वैवाहिक/);
+  });
+
+  it("are in the PDF, with the second phone only beside the first", () => {
+    const pdf = (viewContact: boolean) => JSON.stringify(getPdfContent(filled, { ...getSharePresetPermissions("family"), viewContact }));
+    for (const value of added) expect(pdf(false)).toContain(JSON.stringify(value).slice(1, -1));
+    expect(pdf(false)).not.toMatch(/9000000001|9000000002/);
+    expect(pdf(true)).toMatch(/9000000001.*9000000002/);
+  });
+
+  it("show both phone numbers on a link only when contact is on", async () => {
+    const openWith = async (viewContact: boolean) => {
+      shareApi.fetchPublicShareByToken.mockResolvedValue({ share: { ...share, permissions: { ...share.permissions, viewContact } }, bioData: filled });
+      const view = show(<Routes><Route path="/share/:token" element={<PublicBioDataView />} /></Routes>, "/share/t");
+      await screen.findByText("आशा नमूना", { selector: "h1" });
+      const calls = [...document.querySelectorAll("a[href^='tel:']")].map((link) => link.getAttribute("href"));
+      view.unmount();
+      return calls;
+    };
+    expect(await openWith(true)).toEqual(["tel:+919000000001", "tel:+919000000002"]);
+    expect(await openWith(false)).toEqual([]);
+  });
+
+  it("are optional in the form, a saved height stays, and Other asks for the income", () => {
+    const height = "6'1\"+";
+    store.dispatch(replaceBioData({ ...filled, personalDetails: { ...filled.personalDetails, height, income: "Other" } }));
+    show(<Step1PersonalDetails />);
+    const heights = screen.getAllByRole("option").map((option) => (option as HTMLOptionElement).value);
+    expect(heights).toEqual(expect.arrayContaining(["6'1\"", "6'6\"", height]));
+    expect((document.querySelector("[name=height]") as HTMLSelectElement).value).toBe(height);
+    const required = [...document.querySelectorAll(".form-field")].filter((field) => field.textContent?.includes("*"));
+    expect(required.map((field) => field.querySelector("[name]")?.getAttribute("name"))).toEqual([
+      "fullName", "dob", "phone", "religion", "height", "profession", "education", "income", "incomeDetails"
+    ]);
+    fireEvent.submit(document.querySelector("form")!);
+    expect(screen.getByText("आय लिखें, या “बताना नहीं चाहते” चुनें")).toBeTruthy();
+  });
+});
+
+it("the share popup does not promise an income the biodata leaves out", () => {
+  const openShare = (income: string) => {
+    store.dispatch(replaceBioData({ ...filled, personalDetails: { ...filled.personalDetails, income } }));
+    const view = show(<ShareModal isOpen onClose={() => undefined} />);
+    const text = view.container.textContent;
+    view.unmount();
+    return text;
+  };
+  expect(openShare("5-10 LPA")).toContain("जन्म तिथि और आय के साथ");
+  expect(openShare("Prefer not to say")).not.toContain("आय के साथ");
 });

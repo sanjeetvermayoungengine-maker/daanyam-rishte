@@ -11,28 +11,46 @@ import type { TextKey } from "../../i18n/text";
 import { useText } from "../../i18n/useText";
 
 const religionOptions = ["Hindu", "Muslim", "Sikh", "Christian", "Jain", "Buddhist", "Other"];
-const heightOptions = ["4'10\"", "4'11\"", "5'0\"", "5'1\"", "5'2\"", "5'3\"", "5'4\"", "5'5\"", "5'6\"", "5'7\"", "5'8\"", "5'9\"", "5'10\"", "5'11\"", "6'0\"", "6'1\"+"];
+const heightOptions = ["4'10\"", "4'11\"", "5'0\"", "5'1\"", "5'2\"", "5'3\"", "5'4\"", "5'5\"", "5'6\"", "5'7\"", "5'8\"", "5'9\"", "5'10\"", "5'11\"", "6'0\"", "6'1\"", "6'2\"", "6'3\"", "6'4\"", "6'5\"", "6'6\""];
+const maritalOptions = ["never_married", "divorced", "widowed"];
 const educationOptions = ["High School", "Diploma", "Bachelor's", "Master's", "Doctorate", "Professional Degree"];
-const incomeOptions = ["Prefer not to say", "Under 5 LPA", "5-10 LPA", "10-20 LPA", "20-35 LPA", "35 LPA+"];
+const incomeOptions = ["Prefer not to say", "Under 5 LPA", "5-10 LPA", "10-20 LPA", "20-35 LPA", "35 LPA+", "Other"];
 
 const fieldConfig: Array<{
   key: keyof PersonalDetails;
   label: TextKey;
-  type?: "text" | "date" | "email" | "tel" | "select";
+  type?: "text" | "date" | "email" | "tel" | "select" | "textarea";
   options?: string[];
   required?: boolean;
+  maxLength?: number;
+  helperText?: TextKey;
 }> = [
   { key: "fullName", label: "Full Name", required: true },
   { key: "dob", label: "Date of Birth", type: "date", required: true },
   { key: "phone", label: "Phone Number", type: "tel", required: true },
+  { key: "secondPhone", label: "Second phone number (optional)", type: "tel" },
   { key: "email", label: "Email (optional)", type: "email" },
   { key: "religion", label: "Religion", type: "select", options: religionOptions, required: true },
   { key: "caste", label: "Caste" },
   { key: "height", label: "Height", type: "select", options: heightOptions, required: true },
+  { key: "maritalStatus", label: "Marital status (optional)", type: "select", options: maritalOptions },
   { key: "profession", label: "Profession", required: true },
   { key: "education", label: "Education", type: "select", options: educationOptions, required: true },
-  { key: "income", label: "Income", type: "select", options: incomeOptions, required: true }
+  { key: "degree", label: "Degree and college (optional)", maxLength: 150, helperText: "Such as B.Com, Example College, Jaipur" },
+  { key: "income", label: "Income", type: "select", options: incomeOptions, required: true },
+  { key: "incomeDetails", label: "Income in your own words", required: true, maxLength: 80 },
+  { key: "lookingFor", label: "What you are looking for (optional)", type: "textarea", maxLength: 300 },
+  {
+    key: "otherDetails",
+    label: "Other details (optional)",
+    type: "textarea",
+    maxLength: 500,
+    helperText: "One per line, such as Weight: 55 kg. Everyone who gets your biodata sees these, so leave out phone numbers."
+  }
 ];
+
+/** A biodata saved with "6'1\"+", from when the list ended there, keeps it. */
+const withSaved = (options: string[], saved: string) => (saved && !options.includes(saved) ? [...options, saved] : options);
 
 export function Step1PersonalDetails() {
   const t = useText();
@@ -73,15 +91,18 @@ export function Step1PersonalDetails() {
         </div>
 
         <div className="form-grid form-grid--two">
-          {fieldConfig.map((field) => (
+          {fieldConfig.filter(({ key }) => key !== "incomeDetails" || values.income === "Other").map((field) => (
             <FormField
               key={field.key}
               label={t(field.label)}
               name={field.key}
-              value={values[field.key]}
+              value={values[field.key] ?? ""}
               type={field.type}
-              options={field.options?.map((option) => ({ value: option, label: t.answer(option) }))}
+              options={field.options && withSaved(field.options, values[field.key] ?? "").map((option) => ({ value: option, label: t.answer(option) }))}
               required={field.required}
+              maxLength={field.maxLength}
+              helperText={field.helperText && t(field.helperText)}
+              rows={3}
               error={showError(errors[field.key])}
               onChange={(value) => updateField(field.key, value)}
             />

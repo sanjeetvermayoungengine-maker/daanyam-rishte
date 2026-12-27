@@ -29,7 +29,9 @@ import {
 import type { SharePermissions, ShareType } from "../store/bioDataSlice";
 import { changeSharePermission, describeHoroscopeSharing } from "../utils/sharePermissions";
 import { describeWhatReceiverSees } from "../utils/shareMessage";
-import { formatDisplayDate, getPublicShareUrl } from "../utils/formHelpers";
+import { getContentKey } from "../utils/contentKey";
+import { formatDisplayDate, getIncome, getPublicShareUrl } from "../utils/formHelpers";
+import { useAppSelector } from "../store/hooks";
 import type { TextKey } from "../i18n/text";
 import { useText } from "../i18n/useText";
 
@@ -42,6 +44,10 @@ const eventLabels: Record<ShareAnalyticsSummary["recentActivity"][number]["event
 
 export function SharePrivacySettings() {
   const t = useText();
+  const bioData = useAppSelector((state) => state.bioData);
+  // A link with another version of the biodata may still show an income.
+  const showsIncome = (share: ShareApiRecord) =>
+    Boolean(getIncome(bioData.personalDetails)) || share.contentKey !== getContentKey(bioData);
   const { user, isConfigured } = useAuth();
   const [shares, setShares] = useState<ShareApiRecord[]>([]);
   const [analyticsSummary, setAnalyticsSummary] = useState<ShareAnalyticsSummary | null>(null);
@@ -316,7 +322,7 @@ export function SharePrivacySettings() {
 
                 {shareStatus === "active" ? (
                   <>
-                    <p className="share-visibility">{describeWhatReceiverSees(share.permissions, undefined, undefined, undefined, undefined, t)}</p>
+                    <p className="share-visibility">{describeWhatReceiverSees(share.permissions, undefined, undefined, undefined, undefined, t, showsIncome(share))}</p>
                     <WhatsAppShareButton link={getPublicShareUrl(share.token)} />
                   </>
                 ) : null}
@@ -335,6 +341,7 @@ export function SharePrivacySettings() {
                   />
                   <ExactSwitches
                     permissions={share.permissions}
+                    showsIncome={showsIncome(share)}
                     onChange={(permissionId, checked) => updatePermission(share.id, permissionId, checked)}
                   />
                 </div>
