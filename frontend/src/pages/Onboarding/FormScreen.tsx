@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import type { RootState } from "../../store";
 import { setCurrentStep } from "../../store/onboardingSlice";
@@ -18,6 +19,7 @@ const DHARMS: Record<string, { color: string; symbol: string }> = {
 
 export function FormScreen() {
   const dispatch = useDispatch();
+  const navigate = useNavigate();
   const { language, role, dharm } = useSelector(
     (state: RootState) => state.onboarding
   );
@@ -35,6 +37,8 @@ export function FormScreen() {
 
   const isParent = role === "parent";
   const dharmData = DHARMS[dharm || "hindu"];
+  // Leaving for the paste page would lose what is typed here.
+  const isEmpty = ![fullName, dob, city, fatherName, motherName, community, gotra].some((value) => value.trim());
   const canSave = fullName.trim().length > 1 && dob;
 
   const handleNext = () => {
@@ -100,6 +104,19 @@ export function FormScreen() {
           {isParent ? t.form_subline_parent : t.form_subline_self}
         </SubLine>
       </div>
+
+      {isEmpty ? (
+        <div className="paste-start">
+          <span className="paste-start__here" aria-current="step">{t.fill_it_in}</span>
+          <button
+            type="button"
+            className="button button--secondary"
+            onClick={() => navigate("/biodata/paste", { state: { from: "/onboarding" } })}
+          >
+            {t.paste_biodata}
+          </button>
+        </div>
+      ) : null}
 
       <div className="mb-5 flex gap-2 overflow-x-auto">
         {sections.map((s) => (

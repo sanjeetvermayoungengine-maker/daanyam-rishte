@@ -9,7 +9,7 @@ import { SEO_ROUTES } from "../seo/routes";
 
 const APP_PATHS = [
   "/", "/onboarding", "/about", "/privacy", "/contact", "/dashboard", "/verify", "/biodata",
-  "/biodata/personal", "/biodata/photos", "/biodata/family", "/biodata/horoscope",
+  "/biodata/paste", "/biodata/personal", "/biodata/photos", "/biodata/family", "/biodata/horoscope",
   "/biodata/template", "/biodata/review", "/preview", "/shares",
 ];
 const KNOWN_PATHS = new Set([...APP_PATHS, ...SEO_ROUTES.map((route) => route.path)]);

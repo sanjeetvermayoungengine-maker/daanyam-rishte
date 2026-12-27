@@ -365,6 +365,15 @@ const bioDataSlice = createSlice({
         Object.assign(sibling, action.payload.updates);
       }
     },
+    /** Brothers and sisters read from a pasted biodata, in place of the ones here. */
+    setSiblings: {
+      reducer(state, action: PayloadAction<Sibling[]>) {
+        state.family.siblings = action.payload;
+      },
+      prepare(siblings: Array<Omit<Sibling, "id">>) {
+        return { payload: siblings.map((sibling) => ({ ...sibling, id: makeId("sibling") })) };
+      }
+    },
     removeSibling(state, action: PayloadAction<string>) {
       state.family.siblings = state.family.siblings.filter((sibling) => sibling.id !== action.payload);
 
@@ -511,6 +520,7 @@ export const {
   setLoading,
   setPhotoCrop,
   setPrimaryPhoto,
+  setSiblings,
   setTemplate,
   submitBioData,
   updateFamily,
