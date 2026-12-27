@@ -67,11 +67,11 @@ const sampleBioData: BioDataState = {
       status: "ready",
       error: null,
       result: {
-        rashi: "Kanya",
-        nakshatra: "Hasta",
+        rashi: "Vrishabha",
+        nakshatra: "Krittika",
         pada: 2,
-        lagna: "Tula",
-        dashaSummary: "Maha: Venus (2024-01-01 to 2044-01-01)",
+        lagna: "Kanya",
+        dashaSummary: "Maha: Rahu (2018-11-11 to 2036-11-10)",
         generatedAt: "2026-04-26T00:00:00.000Z",
         source: "astro_engine",
         engine: {

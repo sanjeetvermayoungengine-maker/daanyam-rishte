@@ -270,7 +270,7 @@ export function LandingPage() {
                   <div className="lp-bc-name-en">Priya Sharma, 25 · Mumbai</div>
                   {[
                     ["Education", "B.Tech"],
-                    ["Rashi", "Kanya"],
+                    ["Rashi", "Vrishabha"],
                   ].map(([k, v]) => (
                     <div key={k} className="lp-bc-field">
                       <span className="lp-bc-k">{k}</span>
