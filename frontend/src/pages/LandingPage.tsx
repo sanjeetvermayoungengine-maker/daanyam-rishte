@@ -1,6 +1,8 @@
 import { Fragment, useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { Illustration } from "../components/Illustration";
+import { SEOHead } from "../seo/SEOHead";
+import { getSeoForPath } from "../seo/routes";
 import { MAX_PHOTOS } from "../store/bioDataSlice";
 import "./LandingPage.css";
 
@@ -156,6 +158,7 @@ export function LandingPage() {
 
   return (
     <div className="landing">
+      <SEOHead route={getSeoForPath("/")} />
 
       {/* ── NAV ── */}
       <nav className="lp-nav">
@@ -194,7 +197,7 @@ export function LandingPage() {
             <div className="lp-eyebrow">
               <div className="lp-eyebrow-dot" />
               <span>
-                Made for Hindu &amp; Jain{" "}
+                Free marriage biodata maker for Hindu &amp; Jain{" "}
                 <span className="lp-deva">परिवार</span>
               </span>
             </div>

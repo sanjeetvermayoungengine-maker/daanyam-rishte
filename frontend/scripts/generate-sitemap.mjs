@@ -27,16 +27,12 @@ await esbuild.build({
 });
 const { SEO_ROUTES, SITE_ORIGIN } = await import(pathToFileURL(tmpRoutesFile).href);
 
-const today = new Date().toISOString().slice(0, 10);
-
 const urls = SEO_ROUTES.map((route) => {
   const loc = `${SITE_ORIGIN}${route.path === "/" ? "/" : route.path}`;
-  const lastmod = route.lastmod ?? today;
   const changefreq = route.changefreq ?? "monthly";
   const priority = (route.priority ?? 0.5).toFixed(2);
   return `  <url>
-    <loc>${escapeXml(loc)}</loc>
-    <lastmod>${lastmod}</lastmod>
+    <loc>${escapeXml(loc)}</loc>${route.lastmod ? `\n    <lastmod>${route.lastmod}</lastmod>` : ""}
     <changefreq>${changefreq}</changefreq>
     <priority>${priority}</priority>
   </url>`;
