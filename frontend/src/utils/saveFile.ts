@@ -21,6 +21,26 @@ export function canShareFile(file: File): boolean {
   }
 }
 
+/** iPadOS calls itself a Mac. Only a Mac with a touch screen is an iPad. */
+export const isIos = (agent = navigator.userAgent, touchPoints = navigator.maxTouchPoints) =>
+  isApple(agent) || (/Macintosh/.test(agent) && touchPoints > 1);
+
+/** WhatsApp cuts the text under a photo here. Longer text goes as its own message. */
+export const CAPTION_MAX_CHARS = 1024;
+
+/**
+ * Only on Android: Safari can drop the photo when text is sent with it
+ * (https://bugs.webkit.org/show_bug.cgi?id=251500).
+ */
+export function canSendTogether(file: File, text: string, agent = navigator.userAgent): boolean {
+  if (!/Android/i.test(agent) || text.length > CAPTION_MAX_CHARS) return false;
+  try {
+    return typeof navigator.share === "function" && navigator.canShare?.({ files: [file], text }) === true;
+  } catch {
+    return false;
+  }
+}
+
 /** Decided before a file is made, so that nobody waits for one they cannot keep. */
 export function getSaveWay(type: string): SaveWay {
   if (!isInAppBrowser()) return "download";

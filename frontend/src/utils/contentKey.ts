@@ -20,17 +20,21 @@ function hash(text: string): string {
  */
 export function getContentKey({ personalDetails, photos, family, horoscope, template, headingLanguage }: BioDataState): string {
   const { computedKundli, ...birth } = horoscope;
+  const { secondPhone, maritalStatus, degree, incomeDetails, lookingFor, otherDetails, ...person } = personalDetails;
+  const added = { secondPhone, maritalStatus, degree, incomeDetails, lookingFor, otherDetails };
   const { rawEngineResponse: _raw, ...kundli } = computedKundli.result ?? { rawEngineResponse: null };
   return hash(
     JSON.stringify([
-      personalDetails,
+      person,
       family,
       birth,
       kundli,
       template,
       photos.primaryPhotoId,
       photos.items.map(({ id, crop }) => [id, crop]),
-      // Only when it is not English, or every link made before this would look out of date.
+      // Only when they are filled in, or every link made before we asked would look out of date.
+      ...Object.entries(added).filter(([, value]) => value),
+      // The same for a language that is not English.
       ...(headingLanguage === "hindi" ? [headingLanguage] : [])
     ])
   );

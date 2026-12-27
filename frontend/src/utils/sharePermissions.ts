@@ -128,10 +128,10 @@ export function getHoroscopeSectionTitle(
 
 function listGotraFields(horoscope: HoroscopeDetails): HoroscopeField[] {
   return [
-    { label: "Gotra", value: horoscope.gotra },
-    { label: "Mother's Gotra", value: horoscope.motherGotra ?? "" },
-    { label: "Dadi's Gotra", value: horoscope.dadiGotra ?? "" },
-    { label: "Nani's Gotra", value: horoscope.naniGotra ?? "" },
+    { id: "gotra", label: "Gotra", value: horoscope.gotra },
+    { id: "motherGotra", label: "Mother's Gotra", value: horoscope.motherGotra ?? "" },
+    { id: "dadiGotra", label: "Dadi's Gotra", value: horoscope.dadiGotra ?? "" },
+    { id: "naniGotra", label: "Nani's Gotra", value: horoscope.naniGotra ?? "" },
   ];
 }
 
@@ -139,13 +139,13 @@ export function getHoroscopeFieldsForAccess(
   horoscope: HoroscopeDetails,
   accessLevel: HoroscopeAccessLevel,
   t: Translate = english
-): Array<{ label: string; value: string }> {
+): Array<{ id?: string; label: string; value: string }> {
   return listHoroscopeFields(horoscope, accessLevel, t)
     .filter((field) => field.value)
-    .map(({ label, value }) => ({ label: t(label), value }));
+    .map(({ label, ...field }) => ({ ...field, label: t(label) }));
 }
 
-type HoroscopeField = { label: TextKey; value: string };
+type HoroscopeField = { id?: string; label: TextKey; value: string };
 
 function listHoroscopeFields(
   horoscope: HoroscopeDetails,
@@ -164,7 +164,7 @@ function listHoroscopeFields(
       { label: "Mars Dosha", value: t.answer(horoscope.marsDosha) },
       { label: "Dasha", value: t.dasha(getHoroscopeField(horoscope, "dashaSummary")) },
       { label: "Birth Time", value: horoscope.birthTime },
-      { label: "Birth Place", value: getBirthPlaceLabel(horoscope) },
+      { id: "birthPlace", label: "Birth Place", value: getBirthPlaceLabel(horoscope) },
     ];
   }
 
@@ -176,7 +176,7 @@ function listHoroscopeFields(
     ...listGotraFields(horoscope),
     { label: "Mars Dosha", value: t.answer(horoscope.marsDosha) },
     { label: "Birth Time", value: horoscope.birthTime },
-    { label: "Birth Place", value: getBirthPlaceLabel(horoscope) },
+    { id: "birthPlace", label: "Birth Place", value: getBirthPlaceLabel(horoscope) },
     { label: "Dasha", value: t.dasha(getHoroscopeField(horoscope, "dashaSummary")) },
   ];
 }

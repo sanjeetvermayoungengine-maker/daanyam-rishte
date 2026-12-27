@@ -4,6 +4,7 @@ import { getPdfContent, getPdfFileName, findUnprintableLetters, isPdfEmpty } fro
 import { getContactName, getSharePresetPermissions } from "../services/shareService";
 import { useAppSelector } from "../store/hooks";
 import { canShareFile, downloadUrl, getOpenInBrowserUrl, getSaveWay } from "../utils/saveFile";
+import { getIncome } from "../utils/formHelpers";
 import { describeWhatReceiverSees } from "../utils/shareMessage";
 import { changeSharePermission } from "../utils/sharePermissions";
 import { Modal } from "./Modal";
@@ -183,7 +184,7 @@ export function PdfModal({ onClose }: PdfModalProps) {
           onChange={(id, checked) => setPermissions((current) => changeSharePermission(current, id, checked))}
         />
         <p className="share-visibility">
-          {describeWhatReceiverSees(permissions, Math.min(bioData.photos.items.length, 1), bioData.horoscope, contactName, "your main photo", t)}
+          {describeWhatReceiverSees(permissions, Math.min(bioData.photos.items.length, 1), bioData.horoscope, contactName, "your main photo", t, Boolean(getIncome(bioData.personalDetails)))}
         </p>
         {error ? <p className="field-error" role="alert">{error}</p> : null}
       </div>

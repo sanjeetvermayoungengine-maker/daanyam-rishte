@@ -43,6 +43,10 @@ export function validatePersonalDetails(values: PersonalDetails): ValidationErro
     errors.phone = "Enter a 10-digit Indian phone number";
   }
 
+  if (values.secondPhone?.trim() && !phonePattern.test(values.secondPhone.trim())) {
+    errors.secondPhone = "Enter a 10-digit Indian phone number";
+  }
+
   // Optional: many parents do not use email.
   if (values.email.trim() && !emailPattern.test(values.email.trim())) {
     errors.email = "Enter a valid email";
@@ -66,6 +70,8 @@ export function validatePersonalDetails(values: PersonalDetails): ValidationErro
 
   if (!values.income) {
     errors.income = "Income range is required";
+  } else if (values.income === "Other" && !values.incomeDetails?.trim()) {
+    errors.incomeDetails = "Write the income, or choose Prefer not to say";
   }
 
   return errors;

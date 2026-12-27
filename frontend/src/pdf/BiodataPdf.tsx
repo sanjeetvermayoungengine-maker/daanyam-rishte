@@ -63,7 +63,7 @@ function Fields({ section, columns = 1, kit }: { section: PdfSection; columns?: 
   const { theme, s } = kit;
   return (
     <View>
-      <Heading kit={kit}>{section.title}</Heading>
+      {section.title ? <Heading kit={kit}>{section.title}</Heading> : null}
       <View style={{ flexDirection: "row", flexWrap: "wrap" }}>
         {section.fields.map(({ label, value }) => (
           <View key={label} style={{ width: `${100 / columns}%`, paddingRight: columns > 1 ? s(12) : 0, marginBottom: s(9) }}>
@@ -71,7 +71,9 @@ function Fields({ section, columns = 1, kit }: { section: PdfSection; columns?: 
               text={label}
               style={{ color: theme.label, fontSize: s(7.5), fontWeight: 700, letterSpacing: 0.6, marginBottom: s(2) }}
             />
-            <Typed text={value} style={{ color: theme.text, fontSize: s(11), lineHeight: 1.4 }} />
+            {value.split("\n").map((line, index) => (
+              <Typed key={index} text={line} style={{ color: theme.text, fontSize: s(11), lineHeight: 1.4 }} />
+            ))}
           </View>
         ))}
       </View>
@@ -85,7 +87,7 @@ const Rule = ({ kit }: { kit: Kit }) => (
 
 /** Personal beside family, then the horoscope and contact across the page. */
 function Body({ content, kit }: { content: PdfContent; kit: Kit }) {
-  const { personal, family, horoscope, contact } = content;
+  const { personal, family, more, horoscope, contact } = content;
   return (
     <View>
       {personal || family ? (
@@ -94,6 +96,7 @@ function Body({ content, kit }: { content: PdfContent; kit: Kit }) {
           <View style={{ width: "50%", paddingLeft: kit.s(6) }}>{family ? <Fields section={family} kit={kit} /> : null}</View>
         </View>
       ) : null}
+      {more ? <Fields section={more} kit={kit} /> : null}
       {horoscope ? (
         <View>
           {personal || family ? <Rule kit={kit} /> : null}
@@ -217,7 +220,7 @@ function PremiumPdf({ content, photo, kit }: PdfDesignProps) {
 
 function SplitPdf({ content, photo, kit }: PdfDesignProps) {
   const { theme, s } = kit;
-  const { personal, family, horoscope, contact } = content;
+  const { personal, family, more, horoscope, contact } = content;
   // The red panel is narrow: a long surname gets smaller instead of running out of it.
   const longestWord = Math.max(...content.name.split(/[\s-]/).map((word) => word.length));
   const nameSize = Math.min(s(19), 145 / (longestWord * 0.68));
@@ -253,6 +256,7 @@ function SplitPdf({ content, photo, kit }: PdfDesignProps) {
             <Fields section={family} kit={kit} />
           </View>
         ) : null}
+        {more ? <Fields section={more} kit={kit} /> : null}
         {horoscope ? (
           <View>
             {personal || family ? <Rule kit={kit} /> : null}

@@ -26,7 +26,7 @@ export function ContactSwitch({
 }
 
 /** Every other switch, for a family who wants to pick exactly what a link shows. */
-export function ExactSwitches({ permissions, onChange }: ShareSwitchesProps) {
+export function ExactSwitches({ permissions, onChange, showsIncome = true }: ShareSwitchesProps & { showsIncome?: boolean }) {
   const t = useText();
   const kundliDecides = !permissions.viewHoroscopeSummary || permissions.viewDetailedKundli;
 
@@ -37,7 +37,7 @@ export function ExactSwitches({ permissions, onChange }: ShareSwitchesProps) {
         <SharePermissionToggle
           id="viewBasic"
           label={t("Personal and family details")}
-          description={t("With date of birth and income.")}
+          description={t(showsIncome ? "With date of birth and income." : "With date of birth.")}
           checked={permissions.viewBasic}
           onChange={onChange}
         />

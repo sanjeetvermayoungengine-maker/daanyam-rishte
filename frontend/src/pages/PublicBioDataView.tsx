@@ -93,6 +93,7 @@ export function PublicBioDataView() {
   // Email is optional, so the phone number is often the only way to reach the family.
   const showsContact = share.permissions.viewContact;
   const phone = showsContact ? (bioData.personalDetails?.phone ?? "").trim() : "";
+  const secondPhone = showsContact ? (bioData.personalDetails?.secondPhone ?? "").trim() : "";
   const email = showsContact ? (bioData.personalDetails?.email ?? "").trim() : "";
   // A summary-only link hides these details, so there only the server can tell.
   const showsBirthDetails = horoscopeAccess === "detailed" && share.permissions.viewHoroscopeBirthDetails;
@@ -127,15 +128,20 @@ export function PublicBioDataView() {
             {t("Access expires {date}.", { date: formatDisplayDate(share.expiryDate, t) })}
           </p>
         </div>
-        {phone || email ? (
+        {phone || secondPhone || email ? (
           <div className="toolbar-actions">
             {phone ? (
               <a className="button button--primary" href={`tel:+91${phone}`}>
                 {t("Call {phone}", { phone })}
               </a>
             ) : null}
+            {secondPhone ? (
+              <a className={`button ${phone ? "button--secondary" : "button--primary"}`} href={`tel:+91${secondPhone}`}>
+                {t("Call {phone}", { phone: secondPhone })}
+              </a>
+            ) : null}
             {email ? (
-              <a className={`button ${phone ? "button--secondary" : "button--primary"}`} href={`mailto:${email}`}>
+              <a className={`button ${phone || secondPhone ? "button--secondary" : "button--primary"}`} href={`mailto:${email}`}>
                 {t("Email")}
               </a>
             ) : null}

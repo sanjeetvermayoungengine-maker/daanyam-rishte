@@ -2008,6 +2008,27 @@ button.segment {
   margin-bottom: 12px;
 }
 
+.message-text {
+  background: #fbfcfd;
+  border: 1.5px solid var(--color-border);
+  border-radius: var(--radius-md);
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+  padding: 12px 14px;
+  user-select: text;
+  white-space: pre-wrap;
+}
+
+.message-photo {
+  border-radius: var(--radius-md);
+  height: auto;
+  width: 120px;
+}
+
+.message-status {
+  margin: 0;
+}
+
 .share-secondary-actions {
   display: grid;
   gap: 10px;

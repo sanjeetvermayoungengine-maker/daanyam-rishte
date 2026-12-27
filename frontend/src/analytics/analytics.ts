@@ -14,6 +14,8 @@ type EventProperties = {
   rishte_share_created: { share_type: string };
   rishte_share_sent: { channel: "whatsapp" | "native" | "copy" };
   rishte_pdf_downloaded: { template: string };
+  // The method only: never a word of the message.
+  rishte_text_shared: { method: "photo_and_text" | "text" | "copy" };
   rishte_shared_biodata_opened: { share_type: string };
   rishte_match_clicked: { placement: string };
   rishte_create_own_clicked: { placement: string };

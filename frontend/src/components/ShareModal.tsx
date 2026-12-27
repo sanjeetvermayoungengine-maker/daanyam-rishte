@@ -13,12 +13,13 @@ import {
   getSharePresetPermissions,
   type ShareDraftPrefill,
 } from "../services/shareService";
-import { formatDisplayDate, getPublicShareUrl } from "../utils/formHelpers";
+import { formatDisplayDate, getIncome, getPublicShareUrl } from "../utils/formHelpers";
 import { buildShareMessage, describeWhatReceiverSees } from "../utils/shareMessage";
 import { Illustration } from "./Illustration";
 import { WhatsAppShareButton } from "./WhatsAppShareButton";
 import { Modal } from "./Modal";
 import { FormField } from "./FormField";
+import { MessageModal } from "./MessageModal";
 import { PdfModal } from "./PdfModal";
 import { ShareAmountField } from "./ShareAmountField";
 import { ContactSwitch, ExactSwitches } from "./ShareSwitches";
@@ -64,7 +65,9 @@ export function ShareModal({
   const [copyStatus, setCopyStatus] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isPdfOpen, setIsPdfOpen] = useState(false);
+  const [isMessageOpen, setIsMessageOpen] = useState(false);
   const contactName = getContactName(bioData.personalDetails.email);
+  const showsIncome = Boolean(getIncome(bioData.personalDetails));
   const matchCheck = describeMatchCheck(permissions, bioData.horoscope, bioData.personalDetails.dob, t);
 
   const resolveCreateShareError = (error: unknown) => {
@@ -205,6 +208,14 @@ export function ShareModal({
   if (isOpen && isPdfOpen) {
     return <PdfModal onClose={() => setIsPdfOpen(false)} />;
   }
+  if (isOpen && isMessageOpen && createdShare) {
+    return (
+      <MessageModal
+        onClose={() => setIsMessageOpen(false)}
+        share={{ url: getPublicShareUrl(createdShare.token), permissions: createdShare.permissions }}
+      />
+    );
+  }
 
   return (
     <Modal title={createdShare ? t("Your link is ready") : t("Share biodata")} isOpen={isOpen} onClose={handleClose}>
@@ -219,8 +230,11 @@ export function ShareModal({
             />
             <div className="share-created">
               <h3>{t("Link for: {name}", { name: createdShare.label || createdShare.recipient })}</h3>
-              <p className="share-visibility">{describeWhatReceiverSees(createdShare.permissions, photoCount, bioData.horoscope, contactName, undefined, t)}</p>
+              <p className="share-visibility">{describeWhatReceiverSees(createdShare.permissions, photoCount, bioData.horoscope, contactName, undefined, t, showsIncome)}</p>
               <WhatsAppShareButton link={getPublicShareUrl(createdShare.token)} />
+              <button className="button button--secondary" type="button" onClick={() => setIsMessageOpen(true)}>
+                {t("Send as a WhatsApp message")}
+              </button>
               <div className="share-secondary-actions">
                 {typeof navigator.share === "function" ? (
                   <button className="button button--secondary" type="button" onClick={shareAnotherWay}>
@@ -303,7 +317,7 @@ export function ShareModal({
               <small>{t("Only you see this. It helps you tell your links apart.")}</small>
             </fieldset>
 
-            <p className="share-visibility">{describeWhatReceiverSees(permissions, photoCount, bioData.horoscope, contactName, undefined, t)}</p>
+            <p className="share-visibility">{describeWhatReceiverSees(permissions, photoCount, bioData.horoscope, contactName, undefined, t, showsIncome)}</p>
             {error ? <p className="field-error" role="alert">{error}</p> : null}
             {matchCheck ? <p className="share-match-note">{matchCheck}</p> : null}
 
@@ -329,7 +343,7 @@ export function ShareModal({
                   required
                   onChange={setExpiryDate}
                 />
-                <ExactSwitches permissions={permissions} onChange={updatePermission} />
+                <ExactSwitches permissions={permissions} showsIncome={showsIncome} onChange={updatePermission} />
               </div>
             </details>
           </div>

@@ -26,6 +26,17 @@ export interface PersonalDetails {
   profession: string;
   education: string;
   income: string;
+  /* Optional, and missing on biodatas shared before we asked for them. */
+  /** Follows the same show or hide choice as `phone`. */
+  secondPhone?: string;
+  /** Empty until the family picks one; we never assume it. */
+  maritalStatus?: "" | "never_married" | "divorced" | "widowed";
+  degree?: string;
+  /** The family's own words, only when income is "Other". */
+  incomeDetails?: string;
+  lookingFor?: string;
+  /** The family's own lines, such as "Weight: 55 kg". */
+  otherDetails?: string;
 }
 
 export interface BioPhoto {
@@ -179,7 +190,13 @@ const defaultPersonalDetails: PersonalDetails = {
   height: "",
   profession: "",
   education: "",
-  income: ""
+  income: "",
+  secondPhone: "",
+  maritalStatus: "",
+  degree: "",
+  incomeDetails: "",
+  lookingFor: "",
+  otherDetails: ""
 };
 
 const defaultFamily: FamilyDetails = {
@@ -259,6 +276,10 @@ const bioDataSlice = createSlice({
         ...state.personalDetails,
         ...action.payload
       };
+      // Words that are no longer shown must not travel along inside a link.
+      if (action.payload.income !== undefined && action.payload.income !== "Other") {
+        state.personalDetails.incomeDetails = "";
+      }
 
       // Keep the kundli birth date in step with the personal date of birth
       // until the user sets a different one on the horoscope step. A native

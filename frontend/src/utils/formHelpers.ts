@@ -1,5 +1,5 @@
 import { differenceInYears, format, isValid, parseISO } from "date-fns";
-import type { BioDataState, BioPhoto, PhotosState, Sibling } from "../store/bioDataSlice";
+import type { BioDataState, BioPhoto, PersonalDetails, PhotosState, Sibling } from "../store/bioDataSlice";
 import { english, type Translate } from "../i18n/text";
 
 export const stepRoutes = [
@@ -32,6 +32,13 @@ export function formatDisplayDate(value: string, t: Translate = english) {
   } catch {
     return value;
   }
+}
+
+/** "12 March 1999", for a message, where there is room for the whole month. */
+export function formatLongDate(value: string, t: Translate = english) {
+  const date = parseISO(value);
+  if (!isValid(date)) return value;
+  return t.language === "hindi" ? formatDay(date, t) : format(date, "d MMMM yyyy");
 }
 
 /** "25 Dec 2026, 6:05 pm", in the family's own time. */
@@ -96,8 +103,18 @@ export function getPublicShareUrl(token: string) {
   return `${window.location.origin}/share/${token}`;
 }
 
-/** A choice in the form, not something to print on the biodata. */
-export const isIncomeWithheld = (income: string) => income === "Prefer not to say";
+/** Null when the income line has to be left out: "Prefer not to say", or "Other" with nothing written. */
+export function getIncome({ income, incomeDetails }: PersonalDetails, t: Translate = english): string | null {
+  if (income === "Prefer not to say") return null;
+  return income === "Other" ? incomeDetails?.trim() || null : t.answer(income);
+}
+
+/** Longer answers, across the page. Empty ones are left out. */
+export const getLongAnswers = ({ lookingFor = "", otherDetails = "" }: PersonalDetails, t: Translate) =>
+  [
+    { id: "lookingFor", label: t("Looking for"), value: lookingFor.trim() },
+    { id: "otherDetails", label: t("Other details"), value: otherDetails.trim() }
+  ].filter(({ value }) => value);
 
 export function hasStartedBioData(state: BioDataState) {
   return Boolean(
