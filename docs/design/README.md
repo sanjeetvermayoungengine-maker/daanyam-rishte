@@ -42,6 +42,7 @@ Files are in `frontend/public/illustrations/`. Wide pictures are 3:2 and come as
 | Screen | Job | File | Alt text |
 |---|---|---|---|
 | Homepage, top | Say who this is for | `photo` (4:5, 960x1200) | A mother holds a phone out of her daughter's reach as old photos slide off the sofa |
+| Homepage, launch video | Show how it works in a minute | `frontend/public/video/`: `rishte-launch-en.mp4` and `rishte-launch-hi.mp4`, each with a `.webp` still | Rishte in one minute, with English (or Hindi) captions |
 | Homepage, second section | Show that this is for families everywhere | `kerala-breakfast` | A family in Kerala passes a phone around at breakfast while the son hides behind a plate |
 | Who is the biodata for? "For myself" | Make the choice obvious | `for-myself` (square, 640 and 320) | Empty, the button text says it |
 | Who is the biodata for? "For my child" | Make the choice obvious | `for-my-child` (square, 640 and 320) | Empty, the button text says it |

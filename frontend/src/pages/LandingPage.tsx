@@ -1,6 +1,7 @@
 import { Fragment, useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { Illustration } from "../components/Illustration";
+import { LaunchVideo } from "../components/LaunchVideo";
 import { SEOHead } from "../seo/SEOHead";
 import { getSeoForPath } from "../seo/routes";
 import { MAX_PHOTOS } from "../store/bioDataSlice";
@@ -283,6 +284,17 @@ export function LandingPage() {
             </div>
           </div>
 
+        </div>
+      </section>
+
+      {/* ── VIDEO ── */}
+      <section className="lp-section-video">
+        <div className="lp-inner">
+          <div className="lp-section-head">
+            <h2 className="lp-section-title">See Rishte in one minute</h2>
+            <p className="lp-section-sub">From “not that photo!” to a link you can send.</p>
+          </div>
+          <LaunchVideo />
         </div>
       </section>
 

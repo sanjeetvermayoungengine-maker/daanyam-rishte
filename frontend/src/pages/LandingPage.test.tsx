@@ -9,6 +9,17 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
+it("plays the launch video in English, or in Hindi when asked", () => {
+  vi.stubGlobal("IntersectionObserver", class { observe() {} unobserve() {} disconnect() {} });
+  render(<MemoryRouter><LandingPage /></MemoryRouter>);
+  const video = screen.getByLabelText(/English captions/);
+  expect(video.getAttribute("src")).toBe("/video/rishte-launch-en.mp4");
+  expect(video.getAttribute("preload")).toBe("none");
+
+  fireEvent.click(screen.getByRole("button", { name: "हिंदी" }));
+  expect(screen.getByLabelText(/Hindi captions/).getAttribute("src")).toBe("/video/rishte-launch-hi.mp4");
+});
+
 it("offers one free plan and nothing that is not built", async () => {
   vi.stubGlobal("IntersectionObserver", class { observe() {} unobserve() {} disconnect() {} });
   render(<MemoryRouter><LandingPage /></MemoryRouter>);

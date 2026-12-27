@@ -30,7 +30,7 @@ const SDK_PROPERTIES = [
 const ALLOWED_EVENTS = new Set([
   "$pageview", "rishte_onboarding_started", "rishte_login_completed", "rishte_biodata_completed",
   "rishte_share_created", "rishte_share_sent", "rishte_pdf_downloaded", "rishte_text_shared", "rishte_shared_biodata_opened",
-  "rishte_match_clicked", "rishte_create_own_clicked",
+  "rishte_match_clicked", "rishte_create_own_clicked", "rishte_video_played",
   "rishte_match_submitted", "rishte_match_result_viewed",
 ]);
 
