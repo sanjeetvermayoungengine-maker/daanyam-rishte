@@ -100,7 +100,7 @@ export function getPdfContent(bioData: BioDataState, input: SharePermissions): P
           { id: "height", label: t("Height"), value: person.height },
           { id: "maritalStatus", label: t("Marital status"), value: t.answer(person.maritalStatus ?? "") },
           { label: t("Religion"), value: t.answer(person.religion) },
-          { label: t("Caste"), value: person.caste },
+          { id: "caste", label: t("Caste"), value: person.caste },
           { id: "education", label: t("Education"), value: t.answer(person.education) },
           { id: "degree", label: t("Degree and college"), value: person.degree ?? "", message: [{ label: t("Education"), value: person.degree ?? "" }] },
           { id: "work", label: t("Profession"), value: person.profession, message: [{ label: t("Work"), value: person.profession }] },

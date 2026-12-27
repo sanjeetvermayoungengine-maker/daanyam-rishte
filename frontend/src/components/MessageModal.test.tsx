@@ -105,6 +105,16 @@ it("offers copy and save where a browser cannot share, and counts nothing for a 
   expect(track).not.toHaveBeenCalled();
 });
 
+it("offers the biodata or only the kundli, whatever else is switched on", async () => {
+  visit(android);
+  open();
+  await screen.findByRole("button", { name: "Send photo and text" });
+  const choices = () => screen.getAllByRole("radio").map((radio) => [radio.closest("label")?.textContent, (radio as HTMLInputElement).checked]);
+  expect(choices()).toEqual([["Biodata", true], ["Only the kundli", false]]);
+  fireEvent.click(screen.getByRole("checkbox", { name: /Add phone number/ }));
+  expect(choices()).toEqual([["Biodata", true], ["Only the kundli", false]]);
+});
+
 it("sends no photo when only the kundli is shared", async () => {
   visit(android);
   store.dispatch(replaceBioData({ ...store.getState().bioData, horoscope: { ...defaultBioDataState.horoscope, gotra: "Garg" } }));

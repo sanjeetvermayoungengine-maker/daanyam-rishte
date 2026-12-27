@@ -38,7 +38,7 @@ export function buildBiodataMessage(content: PdfContent, link?: string): string 
     ...(content.name ? [`${t("Name")}: ${oneLine(content.name)}`] : []),
     ...(content.isKundliOnly
       ? (content.horoscope?.fields ?? []).filter(({ id = "" }) => !gotraIds.includes(id)).flatMap(write)
-      : pick("dob", "birthPlace", "height", "maritalStatus")),
+      : pick("dob", "birthPlace", "height", "maritalStatus", "caste")),
     // The degree says more than "Bachelor's" does.
     ...(fields.some(({ id }) => id === "degree") ? pick("degree") : pick("education")),
     ...pick("work", "income"),

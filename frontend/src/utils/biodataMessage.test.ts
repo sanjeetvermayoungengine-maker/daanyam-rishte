@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { getPdfContent } from "../pdf/pdfContent";
 import { getSharePresetPermissions } from "../services/shareService";
 import { bioDataReducer, defaultBioDataState, updatePersonalDetails, type BioDataState, type PersonalDetails } from "../store/bioDataSlice";
-import type { ShareType } from "../store/bioDataSlice";
+import type { ComputedKundliResult, ShareType } from "../store/bioDataSlice";
 import { buildBiodataMessage } from "./biodataMessage";
 import { getContentKey } from "./contentKey";
 import { getIncome } from "./formHelpers";
@@ -14,7 +14,7 @@ const asha: BioDataState = {
   personalDetails: {
     ...defaultBioDataState.personalDetails,
     fullName: "Asha Sharma", dob: "1999-03-12", phone: "9000000001", secondPhone: "9000000002", email: "asha@example.com",
-    religion: "Hindu", height: "5'4\"", maritalStatus: "never_married", profession: "Accountant", education: "Bachelor's",
+    religion: "Hindu", caste: "Example community", height: "5'4\"", maritalStatus: "never_married", profession: "Accountant", education: "Bachelor's",
     degree: "B.Com, Example College, Jaipur", income: "Other", incomeDetails: "USD 60,000 a year",
     lookingFor: "A kind family\nin Jaipur", otherDetails: "Weight: 55 kg\n\n  <b>Likes</b> music  "
   },
@@ -40,7 +40,7 @@ describe("the WhatsApp message", () => {
     expect(write()).toBe(
       [
         "BIODATA", "Name: Asha Sharma", "Date of birth: 12 March 1999", "Birth place: Jaipur", "Height: 5'4\"",
-        "Marital status: Never married", "Education: B.Com, Example College, Jaipur", "Work: Accountant",
+        "Marital status: Never married", "Caste: Example community", "Education: B.Com, Example College, Jaipur", "Work: Accountant",
         "Income: USD 60,000 a year", "Father: Ramesh Sharma (Business)", "Mother: Sunita Sharma (Homemaker)",
         "Brother: 2, married", "Sister: Meera (Teacher), not married",
         "Gotra", "Self: Kashyap", "Mother: Vatsa", "Dadi: Garg", "Nani: Kaushik",
@@ -53,7 +53,7 @@ describe("the WhatsApp message", () => {
   it("has Hindi headings when the family chose them", () => {
     const text = write({ ...asha, headingLanguage: "hindi" });
     expect(text).toMatch(/^बायोडाटा\nनाम: Asha Sharma\nजन्म तिथि: 12 मार्च 1999\n/);
-    expect(text).toContain("वैवाहिक स्थिति: अविवाहित");
+    expect(text).toContain("वैवाहिक स्थिति: अविवाहित\nजाति: Example community\nशिक्षा: ");
     expect(text).toContain("गोत्र\nस्वयं: Kashyap\nमाता: Vatsa\nदादी: Garg\nनानी: Kaushik");
     expect(text).toMatch(/Rishte पर मुफ़्त बनाया गया: rishte\.daanyam\.in$/);
   });
@@ -70,7 +70,16 @@ describe("the WhatsApp message", () => {
     const kundli = write(asha, "horoscope_only");
     expect(kundli).toMatch(/^KUNDLI\n/);
     expect(kundli).toContain("Birth time: 09:30");
-    expect(kundli).not.toMatch(/Asha|Ramesh|USD|Weight|kind family|Never married|B\.Com/);
+    expect(kundli).not.toMatch(/Asha|Ramesh|USD|Weight|kind family|Never married|B\.Com|community/);
+  });
+
+  it("never has the religion or rashi, and the caste only when it is filled in", () => {
+    const { computedKundli } = asha.horoscope;
+    const result = { rashi: "vrischika", nakshatra: "hasta", pada: 2, lagna: "tula", dashaSummary: null } as ComputedKundliResult;
+    const withKundli = { ...asha, horoscope: { ...asha.horoscope, computedKundli: { ...computedKundli, status: "ready" as const, result } } };
+    expect(write(withKundli)).not.toMatch(/religion|hindu|rashi|vrischika/i);
+    expect(write(withKundli, "horoscope_only")).toContain("Rashi: Vrischika");
+    expect(write(withPerson({ caste: " " }))).not.toContain("Caste");
   });
 
   it("adds the link only when it is given", () => {

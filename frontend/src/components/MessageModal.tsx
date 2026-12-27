@@ -1,9 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { track } from "../analytics/analytics";
+import type { TextKey } from "../i18n/text";
 import { useText } from "../i18n/useText";
 import { getPdfContent } from "../pdf/pdfContent";
 import { getContactName, getSharePresetPermissions } from "../services/shareService";
-import type { SharePermissions } from "../store/bioDataSlice";
+import type { SharePermissions, ShareType } from "../store/bioDataSlice";
 import { useAppSelector } from "../store/hooks";
 import { buildBiodataMessage } from "../utils/biodataMessage";
 import { makePhotoFile } from "../utils/photoFile";
@@ -19,6 +20,12 @@ type MessageModalProps = {
   /** The link this family just made, if any. */
   share?: { url: string; permissions: SharePermissions };
 };
+
+/** A message has no short horoscope: its text would be almost the same as the biodata's. */
+const messageAmounts: Array<{ shareType: ShareType; label: TextKey }> = [
+  { shareType: "family", label: "Biodata" },
+  { shareType: "horoscope_only", label: "Only the kundli" }
+];
 
 type Photo = { file: File; url: string };
 
@@ -106,6 +113,7 @@ export function MessageModal({ onClose, share }: MessageModalProps) {
           permissions={permissions}
           horoscope={bioData.horoscope}
           contactName="phone number"
+          choices={messageAmounts}
           onChange={(next) => {
             setPermissions(next);
             setStatus("");
