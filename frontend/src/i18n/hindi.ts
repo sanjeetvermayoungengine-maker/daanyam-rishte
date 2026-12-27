@@ -667,6 +667,44 @@ export const hindi = {
   "Create a share link when your biodata is ready for a recipient.": "बायोडाटा तैयार हो जाए तो लिंक बनाएँ।",
   "Create share": "लिंक बनाएँ",
 
+  // Starting from a biodata pasted from WhatsApp
+  "Paste your WhatsApp biodata": "WhatsApp वाला बायोडाटा पेस्ट करें",
+  "Fill it in": "खुद भरें",
+  "In WhatsApp, press and hold the biodata message and copy it. Then press and hold in the box below and paste.":
+    "WhatsApp में बायोडाटा वाले संदेश को दबाकर रखें और कॉपी करें। फिर नीचे के बॉक्स को दबाकर रखें और पेस्ट करें।",
+  "Your biodata": "आपका बायोडाटा",
+  "It is read on this phone or computer. We never get the text, only the details you choose to use.":
+    "इसे इसी फ़ोन या कंप्यूटर पर पढ़ा जाता है। यह संदेश हमें नहीं मिलता, केवल वही जानकारी मिलती है जो आप भरें।",
+  "Read it": "पढ़ें",
+  "{time} in the morning": "सुबह {time}",
+  "{time} in the afternoon": "दोपहर {time}",
+  "{time} in the evening": "शाम {time}",
+  "{time} at night": "रात {time}",
+  "Check what we found": "देख लें, हमें क्या मिला",
+  "We found no new details in this text.": "इस संदेश में कोई नई जानकारी नहीं मिली।",
+  "Nothing is filled in yet. Take the tick off anything that is wrong. You can change every detail later.":
+    "अभी कुछ भरा नहीं गया है। जो ग़लत हो, उसका निशान हटा दें। बाद में सब कुछ बदल सकते हैं।",
+  "Please choose": "कृपया चुनें",
+  "Your biodata already has this.": "यह आपके बायोडाटा में पहले से है।",
+  "This could mean more than one thing.": "इसके एक से ज़्यादा मतलब हो सकते हैं।",
+  "Keep: {value}": "यही रहने दें: {value}",
+  "Use: {value}": "यह लिखें: {value}",
+  "Leave it empty": "खाली छोड़ें",
+  "What is “{text}”?": "“{text}” क्या है?",
+  "{detail}, instead of {value}": "{detail}, {value} की जगह",
+  "Something else. Leave it out.": "कुछ और। इसे छोड़ दें।",
+  Found: "यह मिला",
+  "Lines we could not place": "जो लाइनें हम समझ नहीं पाए",
+  "Everyone who gets your biodata sees “Other details”.": "“अन्य जानकारी” बायोडाटा पाने वाले सभी लोगों को दिखती है।",
+  "This has a long number, so it cannot go in “Other details”.": "इसमें लंबा नंबर है, इसलिए यह “अन्य जानकारी” में नहीं जा सकता।",
+  "Added. Take it out": "जोड़ दिया। हटाएँ",
+  "Add to “Other details”": "“अन्य जानकारी” में जोड़ें",
+  "Add all to “Other details”": "सभी को “अन्य जानकारी” में जोड़ें",
+  "“Other details” has no room for more lines.": "“अन्य जानकारी” में और जगह नहीं है।",
+  "Questions without an answer: {count}. Those details stay empty.": "जिन सवालों का जवाब नहीं दिया: {count}। वह जानकारी खाली रहेगी।",
+  "Use these details": "यह जानकारी भरें",
+  "Your details are filled in. Check each step and add what is missing.": "आपकी जानकारी भर दी गई है। हर चरण देख लें और जो बाकी हो, वह भर दें।",
+
   // Read aloud for people who cannot see the pictures
   "A mother searches a steel trunk of baby clothes and old papers while her daughter finds her baby socks":
     "माँ स्टील के बक्से में बचपन के कपड़े और पुराने काग़ज़ खोज रही हैं, और बेटी को अपने बचपन के मोज़े मिल गए हैं",

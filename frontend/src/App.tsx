@@ -17,6 +17,7 @@ import { Onboarding } from "./pages/Onboarding";
 import { AboutPage } from "./pages/AboutPage";
 import { PrivacyPage } from "./pages/PrivacyPage";
 import { ContactPage } from "./pages/ContactPage";
+import { PasteBiodata } from "./pages/BioDataForm/PasteBiodata";
 import { Step1PersonalDetails } from "./pages/BioDataForm/Step1_PersonalDetails";
 import { Step2Photos } from "./pages/BioDataForm/Step2_Photos";
 import { Step3Family } from "./pages/BioDataForm/Step3_Family";
@@ -86,6 +87,7 @@ function AppContent() {
           <Route path="/dashboard" element={<Home />} />
           <Route path="/verify" element={<OTPVerify />} />
           <Route path="/biodata" element={<Navigate to="/biodata/personal" replace />} />
+          <Route path="/biodata/paste" element={<PasteBiodata />} />
           <Route path="/biodata/personal" element={<Step1PersonalDetails />} />
           <Route path="/biodata/photos" element={<Step2Photos />} />
           <Route path="/biodata/family" element={<Step3Family />} />

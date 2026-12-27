@@ -20,6 +20,11 @@ export function HeroSection({ hasDraft, hasPublished }: HeroSectionProps) {
           <Link className="button button--primary" to="/biodata/personal">
             {hasDraft ? t("Continue biodata") : t("Create my biodata")}
           </Link>
+          {hasDraft ? null : (
+            <Link className="button button--secondary" to="/biodata/paste">
+              {t("Paste your WhatsApp biodata")}
+            </Link>
+          )}
           <Link className="button button--secondary" to="/preview">
             {hasPublished ? t("View My Biodata") : t("Preview Draft")}
           </Link>

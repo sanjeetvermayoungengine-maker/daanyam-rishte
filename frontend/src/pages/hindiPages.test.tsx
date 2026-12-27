@@ -31,6 +31,7 @@ import { store } from "../store";
 import { defaultBioDataState, replaceBioData, resetBioData, setHeadingLanguage, updatePersonalDetails, type BioDataState } from "../store/bioDataSlice";
 import { resetOnboarding, setLanguage, setRole } from "../store/onboardingSlice";
 import { BioDataPreview } from "./BioDataPreview";
+import { PasteBiodata } from "./BioDataForm/PasteBiodata";
 import { Step1PersonalDetails } from "./BioDataForm/Step1_PersonalDetails";
 import { Step2Photos } from "./BioDataForm/Step2_Photos";
 import { Step3Family } from "./BioDataForm/Step3_Family";
@@ -149,6 +150,16 @@ describe("in Hindi, no English is left on", () => {
     show(page);
     fireEvent.click(screen.getByRole("button", { name: "आगे बढ़ें" }));
     expect(document.querySelectorAll(".field-error").length).toBeGreaterThan(2);
+    expect(findEnglish()).toEqual([]);
+  });
+
+  it("the paste page, before and after it is read", () => {
+    show(<PasteBiodata />);
+    expect(findEnglish()).toEqual([]);
+    const text = "नाम: कोई और\nजन्म तिथि: 04-05-1999\nजन्म समय: 6:15\nपिता: रमेश\nपेशा: दुकान\nवजन: 55\nआधार: 1234 5678 9012\nभाई: 1";
+    fireEvent.change(screen.getByRole("textbox"), { target: { value: text } });
+    fireEvent.click(screen.getByRole("button", { name: "पढ़ें" }));
+    expect(screen.getAllByRole("radio").length).toBeGreaterThan(4);
     expect(findEnglish()).toEqual([]);
   });
 

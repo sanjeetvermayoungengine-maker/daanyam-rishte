@@ -1,5 +1,5 @@
 import { FormEvent, useMemo, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { FormBar } from "../../components/FormBar";
 import { FormField } from "../../components/FormField";
 import { StepIndicator } from "../../components/StepIndicator";
@@ -56,6 +56,7 @@ export function Step1PersonalDetails() {
   const t = useText();
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
+  const hasPasted = (useLocation().state as { pasted?: boolean } | null)?.pasted === true;
   const values = useAppSelector((state) => state.bioData.personalDetails);
   const [submitted, setSubmitted] = useState(false);
   const errors = useMemo(() => validatePersonalDetails(values), [values]);
@@ -88,6 +89,11 @@ export function Step1PersonalDetails() {
           <p className="eyebrow">{t("Personal details")}</p>
           <h1>{t("Start with the essentials")}</h1>
           <p className="muted-text">{t("These details appear at the top of your biodata.")}</p>
+          {hasPasted ? (
+            <p className="paste-notice" role="status">{t("Your details are filled in. Check each step and add what is missing.")}</p>
+          ) : (
+            <Link className="button button--secondary paste-link" to="/biodata/paste">{t("Paste your WhatsApp biodata")}</Link>
+          )}
         </div>
 
         <div className="form-grid form-grid--two">
