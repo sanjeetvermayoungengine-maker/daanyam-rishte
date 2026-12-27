@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useState } from "react";
 import { track } from "../analytics/analytics";
 import { Illustration } from "../components/Illustration";
 import { PhotoGallery } from "../components/PhotoGallery";
@@ -15,9 +15,12 @@ import { getMissingBirthDetails } from "../utils/matchCheck";
 import { getHoroscopeAccessLevel } from "../utils/sharePermissions";
 import { formatDisplayDate, getGalleryPhotos } from "../utils/formHelpers";
 import { useText } from "../i18n/useText";
+import { useAppDispatch } from "../store/hooks";
+import { setSharedPageLanguage } from "../store/onboardingSlice";
 
 export function PublicBioDataView() {
   const t = useText();
+  const dispatch = useAppDispatch();
   const { token } = useParams();
   const [result, setResult] = useState<PublicShareResponse | null>(null);
   const [loading, setLoading] = useState(true);
@@ -42,6 +45,13 @@ export function PublicBioDataView() {
       })
       .finally(() => setLoading(false));
   }, [token]);
+
+  // Before the page is painted, so it does not flash in English first.
+  const headingLanguage = result?.bioData.headingLanguage ?? null;
+  useLayoutEffect(() => {
+    dispatch(setSharedPageLanguage(headingLanguage));
+    return () => void dispatch(setSharedPageLanguage(null));
+  }, [dispatch, headingLanguage]);
 
   if (loading) {
     return (

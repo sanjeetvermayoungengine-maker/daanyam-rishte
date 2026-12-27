@@ -28,7 +28,7 @@ import "./seo/content.css";
 import "./illustrations.css";
 import { store } from "./store";
 import { getPageLanguage } from "./i18n/pageLanguage";
-import { useAppSelector } from "./store/hooks";
+import { useLanguage } from "./i18n/useText";
 
 const defaultApiUrl = "http://localhost:3000";
 
@@ -45,7 +45,7 @@ function AppContent() {
   const showHeader =
     !HEADERLESS_EXACT_ROUTES.includes(location.pathname) && !isContentPath(location.pathname);
 
-  const language = useAppSelector((state) => state.onboarding.language);
+  const language = useLanguage();
   useEffect(() => {
     document.documentElement.lang = getPageLanguage(location.pathname, language);
   }, [location.pathname, language]);

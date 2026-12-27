@@ -287,7 +287,11 @@ export function AuthScreen() {
       </div>
 
       <p className="font-cormorant mt-9 text-center text-xs italic leading-relaxed text-slate-500">
-        {t.legal}
+        {t.legal[0]}
+        <a href="https://daanyam.in/terms" target="_blank" rel="noopener" className="inline-block py-2 underline">
+          {t.legal[1]}
+        </a>
+        {t.legal[2]}
       </p>
 
       {/* Notice of the analytics change to the privacy policy. Remove 30 days after release. */}

@@ -96,6 +96,9 @@ export function getPublicShareUrl(token: string) {
   return `${window.location.origin}/share/${token}`;
 }
 
+/** A choice in the form, not something to print on the biodata. */
+export const isIncomeWithheld = (income: string) => income === "Prefer not to say";
+
 export function hasStartedBioData(state: BioDataState) {
   return Boolean(
     state.submittedAt ||

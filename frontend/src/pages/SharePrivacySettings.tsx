@@ -279,7 +279,7 @@ export function SharePrivacySettings() {
       {!isConfigured || user ? (isLoading ? (
         <div className="empty-state">
           <h2>{t("Loading share links")}</h2>
-          <p>{t("Fetching your latest links and who opened them.")}</p>
+          <p>{t("Fetching your latest links and when they were opened.")}</p>
         </div>
       ) : filteredShares.length ? (
         <div className="share-list">

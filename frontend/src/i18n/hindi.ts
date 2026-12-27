@@ -70,7 +70,7 @@ export const hindi = {
   Religion: "धर्म",
   Caste: "जाति",
   Height: "कद",
-  Profession: "व्यवसाय",
+  Profession: "पेशा",
   Education: "शिक्षा",
   Income: "आय",
   "Full name is required": "पूरा नाम लिखें",
@@ -82,7 +82,7 @@ export const hindi = {
   "Enter a valid email": "सही ईमेल लिखें",
   "Religion is required": "धर्म चुनें",
   "Height is required": "कद चुनें",
-  "Profession is required": "व्यवसाय लिखें",
+  "Profession is required": "पेशा लिखें",
   "Education is required": "शिक्षा चुनें",
   "Income range is required": "आय चुनें",
 
@@ -118,8 +118,8 @@ export const hindi = {
   "Add parents, gotras, siblings, and home location.": "माता-पिता, गोत्र, भाई-बहन और शहर जोड़ें।",
   "Father's Name": "पिता का नाम",
   "Mother's Name": "माता का नाम",
-  "Father's Occupation": "पिता का व्यवसाय",
-  "Mother's Occupation": "माता का व्यवसाय",
+  "Father's Occupation": "पिता का पेशा",
+  "Mother's Occupation": "माता का पेशा",
   "Family Type": "परिवार का प्रकार",
   "Location / City": "निवास / शहर",
   "Father's name is required": "पिता का नाम लिखें",
@@ -160,7 +160,7 @@ export const hindi = {
   "Not married": "अविवाहित",
   Name: "नाम",
   "Sibling name": "भाई या बहन का नाम",
-  Occupation: "व्यवसाय",
+  Occupation: "पेशा",
   "Occupation or education": "काम या पढ़ाई",
 
   // Step 4: Kundli
@@ -407,7 +407,7 @@ export const hindi = {
     "परिवार ने अभी कुंडली या जन्म की जानकारी नहीं जोड़ी है। आप सीधे उनसे पूछ सकते हैं।",
 
   // Kundli match on the shared page
-  "Considering this rishta?": "इस रिश्ते पर विचार है?",
+  "Considering this rishta?": "क्या यह रिश्ता पसंद आया?",
   "Check the kundli match with your child": "अपने बेटे/बेटी से कुंडली मिलाएँ",
   "See the gun milan score out of 36, Nadi dosha and Manglik here. It's free, and you don't need to sign in.":
     "36 में से गुण मिलान के अंक, नाड़ी दोष और मांगलिक यहीं देखें। यह मुफ़्त है और साइन इन की ज़रूरत नहीं है।",
@@ -454,16 +454,16 @@ export const hindi = {
     "गुण मिलान अच्छा है। परिवार आम तौर पर 18 गुण देखते हैं, और ये उतने या उससे ज़्यादा हैं।",
   "Below the 18 points families usually look for. The full charts can say more than the score.":
     "परिवार आम तौर पर 18 गुण देखते हैं, ये उससे कम हैं। पूरी कुंडली अंकों से ज़्यादा बता सकती है।",
-  "Look more closely at {doshas} before you decide.": "फ़ैसला करने से पहले इसे ध्यान से दिखाएँ: {doshas}।",
+  "Look more closely at {doshas} before you decide.": "फ़ैसला करने से पहले इसे ध्यान से देखें: {doshas}।",
   "Mangal dosha in one chart": "एक कुंडली में मंगल दोष",
   "Nadi dosha": "नाड़ी दोष",
-  "Present. Worth a closer look": "है। इसे ध्यान से दिखाएँ",
+  "Present. Worth a closer look": "है। इसे ध्यान से देखें",
   "Not present": "नहीं है",
   Manglik: "मांगलिक",
   "No Mangal dosha in either chart": "दोनों कुंडलियों में मंगल दोष नहीं है",
   "Mangal dosha in both charts, which tradition reads as balanced":
     "दोनों कुंडलियों में मंगल दोष है, जिसे परंपरा में बराबर माना जाता है",
-  "Mangal dosha in one chart. Worth a closer look": "एक कुंडली में मंगल दोष है। इसे ध्यान से दिखाएँ",
+  "Mangal dosha in one chart. Worth a closer look": "एक कुंडली में मंगल दोष है। इसे ध्यान से देखें",
   "We couldn't read this from the charts": "कुंडलियों से यह पता नहीं चल पाया",
   "Worked out from both birth charts. Gun milan is one part of the decision; the families and the couple decide the rest.":
     "यह दोनों जन्म कुंडलियों से निकाला गया है। गुण मिलान फ़ैसले का एक हिस्सा है, बाकी परिवार और लड़का-लड़की तय करते हैं।",
@@ -592,7 +592,7 @@ export const hindi = {
   "Please sign in with Google from the header to access private share controls.":
     "अपने लिंक देखने के लिए मेनू से साइन इन करें।",
   "Loading share links": "लिंक खुल रहे हैं",
-  "Fetching your latest links and who opened them.": "आपके लिंक और उन्हें किसने खोला, यह ला रहे हैं।",
+  "Fetching your latest links and when they were opened.": "आपके लिंक और वे कब खुले, यह ला रहे हैं।",
   "Source: {source}": "कहाँ से: {source}",
   "Works until: {date}": "कब तक: {date}",
   "Opens: {count}": "कितनी बार खुला: {count}",

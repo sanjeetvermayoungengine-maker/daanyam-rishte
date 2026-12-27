@@ -1,5 +1,5 @@
 import type { BioDataState, HoroscopeDetails, SharePermissions, TemplateId } from "../store/bioDataSlice";
-import { describeSiblings, formatDisplayDate, getAgeFromDob, getPrimaryPhoto } from "../utils/formHelpers";
+import { describeSiblings, formatDisplayDate, getAgeFromDob, getPrimaryPhoto, isIncomeWithheld } from "../utils/formHelpers";
 import { getHoroscopeAccessLevel, getHoroscopeFieldsForAccess, getHoroscopeSectionTitle, normalizeSharePermissions } from "../utils/sharePermissions";
 import { findUnprintable } from "./pdfText";
 import { getText, type TextLanguage } from "../i18n/text";
@@ -71,7 +71,7 @@ export function getPdfContent(bioData: BioDataState, input: SharePermissions): P
           { label: t("Caste"), value: person.caste },
           { label: t("Education"), value: t.answer(person.education) },
           { label: t("Profession"), value: person.profession },
-          { label: t("Income"), value: t.answer(person.income) }
+          { label: t("Income"), value: isIncomeWithheld(person.income) ? "" : t.answer(person.income) }
         ])
       : null,
     family: showsBasic

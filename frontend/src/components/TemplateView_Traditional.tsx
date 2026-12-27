@@ -1,6 +1,6 @@
 import type { BioDataState } from "../store/bioDataSlice";
 import { getText } from "../i18n/text";
-import { describeSiblings, formatDisplayDate, getAgeFromDob, getPrimaryPhoto } from "../utils/formHelpers";
+import { describeSiblings, formatDisplayDate, getAgeFromDob, getPrimaryPhoto, isIncomeWithheld } from "../utils/formHelpers";
 import { getHoroscopeFieldsForAccess, getHoroscopeSectionTitle, type HoroscopeAccessLevel } from "../utils/sharePermissions";
 
 type TemplateViewProps = {
@@ -271,7 +271,9 @@ export function TemplateViewTraditional({
               bioData.personalDetails.profession || ""
             }
           />
-          <Field label={t("Income")} value={t.answer(bioData.personalDetails.income)} />
+          {isIncomeWithheld(bioData.personalDetails.income) ? null : (
+            <Field label={t("Income")} value={t.answer(bioData.personalDetails.income)} />
+          )}
         </div>
 
         {/* Right — Family */}
