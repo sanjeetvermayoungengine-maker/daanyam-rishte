@@ -66,7 +66,7 @@ export function ShareModal({
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isPdfOpen, setIsPdfOpen] = useState(false);
   const [isMessageOpen, setIsMessageOpen] = useState(false);
-  const contactName = getContactName(bioData.personalDetails.email);
+  const contactName = getContactName(bioData.personalDetails);
   const showsIncome = Boolean(getIncome(bioData.personalDetails));
   const matchCheck = describeMatchCheck(permissions, bioData.horoscope, bioData.personalDetails.dob, t);
 

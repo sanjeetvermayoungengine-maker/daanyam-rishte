@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import type { BioDataState } from "../store/bioDataSlice";
 import { getText } from "../i18n/text";
 import { describeSiblings, formatDisplayDate, getAgeFromDob, getIncome, getLongAnswers, getPrimaryPhoto } from "../utils/formHelpers";
@@ -9,16 +10,18 @@ type TemplateViewProps = {
   publicMode?: boolean;
   showPhotos?: boolean;
   horoscopeAccess?: HoroscopeAccessLevel;
+  /** Shows the home address. The phone and email are buttons above the biodata. */
   showContact?: boolean;
 };
 
-function PhotoPlaceholder({ size }: { size: number }) {
+/** A 3:4 portrait, as on a printed biodata, so the face is easy to see. */
+const photoFrame: CSSProperties = { width: "100%", aspectRatio: "3 / 4", borderRadius: 8, boxSizing: "border-box" };
+
+function PhotoPlaceholder() {
   return (
     <div
       style={{
-        width: size,
-        height: size,
-        borderRadius: "50%",
+        ...photoFrame,
         background: "rgba(255,255,255,0.15)",
         border: "2px solid rgba(255,255,255,0.32)",
         display: "flex",
@@ -27,7 +30,7 @@ function PhotoPlaceholder({ size }: { size: number }) {
         overflow: "hidden",
       }}
     >
-      <svg width={size * 0.65} height={size * 0.65} viewBox="0 0 60 70" fill="none">
+      <svg width="60%" viewBox="0 0 60 70" fill="none">
         <circle cx="30" cy="22" r="15" fill="#fff" opacity="0.35" />
         <ellipse cx="30" cy="65" rx="24" ry="17" fill="#fff" opacity="0.22" />
       </svg>
@@ -99,6 +102,7 @@ export function TemplateViewSplit({
   bioData,
   showPhotos = true,
   horoscopeAccess = "detailed",
+  showContact = false,
 }: TemplateViewProps) {
   const t = getText(bioData.headingLanguage);
   const primaryPhoto = getPrimaryPhoto(bioData);
@@ -106,7 +110,7 @@ export function TemplateViewSplit({
   const siblings = describeSiblings(bioData.family.siblings, t);
   const { maritalStatus, degree } = bioData.personalDetails;
   const income = getIncome(bioData.personalDetails, t);
-  const longAnswers = getLongAnswers(bioData.personalDetails, t);
+  const longAnswers = getLongAnswers(bioData.personalDetails, t, showContact);
   const horoscopeFields = getHoroscopeFieldsForAccess(bioData.horoscope, horoscopeAccess, t);
 
   return (
@@ -124,7 +128,8 @@ export function TemplateViewSplit({
       {/* Left crimson panel */}
       <div
         style={{
-          width: 164,
+          width: "clamp(164px, 27%, 230px)",
+          boxSizing: "border-box",
           flexShrink: 0,
           padding: "24px 18px",
           position: "relative",
@@ -165,7 +170,7 @@ export function TemplateViewSplit({
             pointerEvents: "none",
           }}
         >
-          <svg width="164" height="80" viewBox="0 0 164 80">
+          <svg width="100%" height="80" viewBox="0 0 164 80" preserveAspectRatio="none">
             <polygon points="0,0 164,0 164,80 0,30" fill="#fff" />
           </svg>
         </div>
@@ -199,15 +204,13 @@ export function TemplateViewSplit({
                 src={primaryPhoto.url}
                 alt={bioData.personalDetails.fullName}
                 style={{
-                  width: 96,
-                  height: 96,
-                  borderRadius: "50%",
+                  ...photoFrame,
                   objectFit: "cover",
                   border: "2px solid rgba(255,255,255,0.32)",
                 }}
               />
             ) : (
-              <PhotoPlaceholder size={96} />
+              <PhotoPlaceholder />
             )
           ) : null}
 

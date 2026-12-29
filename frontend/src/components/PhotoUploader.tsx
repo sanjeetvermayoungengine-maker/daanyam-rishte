@@ -5,7 +5,7 @@ import { createLocalPhoto, encodePhotoFile } from "../services/uploadService";
 import type { PhotoCropperProps } from "./PhotoCropper";
 import { useText } from "../i18n/useText";
 
-/** If the crop screen cannot load, the photo keeps the square it already has. */
+/** If the crop screen cannot load, the photo keeps the frame it already has. */
 function CropperUnavailable({ onClose }: PhotoCropperProps) {
   useEffect(onClose, [onClose]);
   return null;
@@ -155,7 +155,7 @@ export function PhotoUploader() {
                     {isPrimary ? t("Primary") : t("Set primary")}
                   </button>
                   <button className="text-button" type="button" onClick={() => openCropper([photo.id])}>
-                    {t("Adjust")}
+                    {t("Crop photo")}
                   </button>
                   <button className="text-button" type="button" onClick={() => handleRemove(photo)}>
                     {t("Delete")}
@@ -173,7 +173,7 @@ export function PhotoUploader() {
             key={photoToCrop.id}
             photo={photoToCrop}
             original={originals.current.get(photoToCrop.id)}
-            title={cropTotal > 1 ? t("Photo {number} of {total}", { number: cropTotal - cropQueue.length + 1, total: cropTotal }) : t("Adjust photo")}
+            title={cropTotal > 1 ? t("Photo {number} of {total}", { number: cropTotal - cropQueue.length + 1, total: cropTotal }) : t("Crop photo")}
             onDone={() => setCropQueue((queue) => queue.slice(1))}
             onClose={() => setCropQueue([])}
           />

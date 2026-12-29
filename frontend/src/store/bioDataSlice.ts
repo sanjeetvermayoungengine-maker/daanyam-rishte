@@ -29,6 +29,8 @@ export interface PersonalDetails {
   /* Optional, and missing on biodatas shared before we asked for them. */
   /** Follows the same show or hide choice as `phone`. */
   secondPhone?: string;
+  /** The home address. Follows the same show or hide choice as `phone`. */
+  address?: string;
   /** Empty until the family picks one; we never assume it. */
   maritalStatus?: "" | "never_married" | "divorced" | "widowed";
   degree?: string;
@@ -44,9 +46,9 @@ export interface BioPhoto {
   url: string;
   name: string;
   uploadedAt: string;
-  /** Where the square sits on the uncropped photo. Missing on drafts from before cropping. */
+  /** Where the 3:4 frame sits on the uncropped photo. Missing on drafts from before cropping. */
   crop?: PhotoCrop;
-  /** The square itself, for the biodata. `url` always stays the uncropped photo. */
+  /** What is inside the frame, for the biodata. `url` always stays the uncropped photo. */
   croppedUrl?: string;
 }
 
@@ -192,6 +194,7 @@ const defaultPersonalDetails: PersonalDetails = {
   education: "",
   income: "",
   secondPhone: "",
+  address: "",
   maritalStatus: "",
   degree: "",
   incomeDetails: "",

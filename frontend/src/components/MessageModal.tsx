@@ -38,13 +38,25 @@ export function MessageModal({ onClose, share }: MessageModalProps) {
   const t = useText();
   const bioData = useAppSelector((state) => state.bioData);
   const [permissions, setPermissions] = useState(() => getSharePresetPermissions("family"));
+  const [hasAddress, setHasAddress] = useState(false);
   const [hasLink, setHasLink] = useState(false);
   const [photo, setPhoto] = useState<Photo | null>(null);
   const [photoState, setPhotoState] = useState<"none" | "loading" | "ready" | "failed">("none");
   const [status, setStatus] = useState("");
   const textBox = useRef<HTMLDivElement>(null);
 
-  const content = useMemo(() => getPdfContent(bioData, permissions), [bioData, permissions]);
+  // A message is passed on freely, so the phone and the home address are two choices here.
+  const content = useMemo(() => {
+    const { personalDetails: person } = bioData;
+    const contact = {
+      ...(permissions.viewContact ? {} : { phone: "", secondPhone: "", email: "" }),
+      ...(hasAddress ? {} : { address: "" })
+    };
+    return getPdfContent(
+      { ...bioData, personalDetails: { ...person, ...contact } },
+      { ...permissions, viewContact: permissions.viewContact || hasAddress }
+    );
+  }, [bioData, permissions, hasAddress]);
   const text = buildBiodataMessage(content, hasLink ? share?.url : undefined);
   const { photoUrl } = content;
 
@@ -135,6 +147,17 @@ export function MessageModal({ onClose, share }: MessageModalProps) {
             setStatus("");
           }}
         />
+        {bioData.personalDetails.address?.trim() ? (
+          <SwitchRow
+            label={t("Add residential address")}
+            description={t("Off each time. Anyone it is forwarded to can see where you live.")}
+            checked={hasAddress}
+            onChange={(checked) => {
+              setHasAddress(checked);
+              setStatus("");
+            }}
+          />
+        ) : null}
 
         {text ? (
           <>
@@ -174,7 +197,7 @@ export function MessageModal({ onClose, share }: MessageModalProps) {
                   share.permissions,
                   bioData.photos.items.length,
                   bioData.horoscope,
-                  getContactName(bioData.personalDetails.email),
+                  getContactName(bioData.personalDetails),
                   undefined,
                   t,
                   Boolean(getIncome(bioData.personalDetails))

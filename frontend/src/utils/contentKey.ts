@@ -20,8 +20,8 @@ function hash(text: string): string {
  */
 export function getContentKey({ personalDetails, photos, family, horoscope, template, headingLanguage }: BioDataState): string {
   const { computedKundli, ...birth } = horoscope;
-  const { secondPhone, maritalStatus, degree, incomeDetails, lookingFor, otherDetails, ...person } = personalDetails;
-  const added = { secondPhone, maritalStatus, degree, incomeDetails, lookingFor, otherDetails };
+  const { secondPhone, address, maritalStatus, degree, incomeDetails, lookingFor, otherDetails, ...person } = personalDetails;
+  const added = { secondPhone, address, maritalStatus, degree, incomeDetails, lookingFor, otherDetails };
   const { rawEngineResponse: _raw, ...kundli } = computedKundli.result ?? { rawEngineResponse: null };
   return hash(
     JSON.stringify([

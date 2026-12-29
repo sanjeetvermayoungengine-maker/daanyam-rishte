@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import type { BioDataState } from "../store/bioDataSlice";
 import { getText } from "../i18n/text";
 import { describeSiblings, formatDisplayDate, getAgeFromDob, getIncome, getLongAnswers, getPrimaryPhoto } from "../utils/formHelpers";
@@ -9,16 +10,18 @@ type TemplateViewProps = {
   publicMode?: boolean;
   showPhotos?: boolean;
   horoscopeAccess?: HoroscopeAccessLevel;
+  /** Shows the home address. The phone and email are buttons above the biodata. */
   showContact?: boolean;
 };
 
-function PhotoPlaceholder({ size }: { size: number }) {
+/** A 3:4 portrait, as on a printed biodata, so the face is easy to see. */
+const photoFrame: CSSProperties = { width: "clamp(124px, 30%, 190px)", aspectRatio: "3 / 4", borderRadius: 8, boxSizing: "border-box" };
+
+function PhotoPlaceholder() {
   return (
     <div
       style={{
-        width: size,
-        height: size,
-        borderRadius: "50%",
+        ...photoFrame,
         background: "#0a5450",
         border: "3px solid rgba(255,255,255,0.28)",
         display: "flex",
@@ -28,7 +31,7 @@ function PhotoPlaceholder({ size }: { size: number }) {
         flexShrink: 0,
       }}
     >
-      <svg width={size * 0.65} height={size * 0.65} viewBox="0 0 60 70" fill="none">
+      <svg width="60%" viewBox="0 0 60 70" fill="none">
         <circle cx="30" cy="22" r="15" fill="#fff" opacity="0.3" />
         <ellipse cx="30" cy="65" rx="24" ry="17" fill="#fff" opacity="0.2" />
       </svg>
@@ -61,6 +64,7 @@ export function TemplateViewModern({
   bioData,
   showPhotos = true,
   horoscopeAccess = "detailed",
+  showContact = false,
 }: TemplateViewProps) {
   const t = getText(bioData.headingLanguage);
   const primaryPhoto = getPrimaryPhoto(bioData);
@@ -68,7 +72,7 @@ export function TemplateViewModern({
   const siblings = describeSiblings(bioData.family.siblings, t);
   const { maritalStatus, degree } = bioData.personalDetails;
   const income = getIncome(bioData.personalDetails, t);
-  const longAnswers = getLongAnswers(bioData.personalDetails, t);
+  const longAnswers = getLongAnswers(bioData.personalDetails, t, showContact);
   const horoscopeFields = getHoroscopeFieldsForAccess(bioData.horoscope, horoscopeAccess, t);
 
   const tagPills = [
@@ -172,16 +176,14 @@ export function TemplateViewModern({
                 src={primaryPhoto.url}
                 alt={bioData.personalDetails.fullName}
                 style={{
-                  width: 88,
-                  height: 88,
-                  borderRadius: "50%",
+                  ...photoFrame,
                   objectFit: "cover",
                   border: "3px solid rgba(255,255,255,0.28)",
                   flexShrink: 0,
                 }}
               />
             ) : (
-              <PhotoPlaceholder size={88} />
+              <PhotoPlaceholder />
             )
           ) : null}
         </div>

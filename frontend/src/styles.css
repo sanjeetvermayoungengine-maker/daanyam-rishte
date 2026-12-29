@@ -866,7 +866,7 @@ article:lang(hi) {
 }
 
 .photo-tile img {
-  aspect-ratio: 1;
+  aspect-ratio: 3 / 4;
   object-fit: cover;
   width: 100%;
 }
@@ -972,12 +972,12 @@ article:lang(hi) {
 
 /* As big as fits, leaving room for the title, slider and button on a small phone. */
 .photo-cropper {
-  aspect-ratio: 1;
+  aspect-ratio: 3 / 4;
   background: var(--color-text);
   border-radius: var(--radius-md);
   margin: 14px auto;
-  max-width: min(100%, 420px, calc(100vh - 330px));
-  min-width: 200px;
+  max-width: min(100%, 360px, calc((100vh - 330px) * 0.75));
+  min-width: 180px;
   overflow: hidden;
   position: relative;
 }
@@ -992,11 +992,11 @@ article:lang(hi) {
   width: 100%;
 }
 
-.photo-cropper__square::after {
+.photo-cropper__frame::after {
   border: 2px dashed rgba(255, 255, 255, 0.85);
   border-radius: 50%;
   content: "";
-  inset: 0;
+  inset: 10% 23% 36%;
   position: absolute;
 }
 

@@ -47,7 +47,7 @@ export function buildBiodataMessage(content: PdfContent, link?: string): string 
     ...pick("lookingFor"),
     // Already the family's own lines, such as "Weight: 55 kg".
     ...(fields.find(({ id }) => id === "otherDetails")?.value ?? "").split("\n").map(oneLine).filter(Boolean),
-    ...pick("phone", "secondPhone")
+    ...pick("phone", "secondPhone", "address")
   ];
   if (!details.length) return null;
 

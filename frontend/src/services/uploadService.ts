@@ -11,8 +11,11 @@ export const STORED_PHOTO_JPEG_QUALITY = 0.8;
 export const SHARE_PHOTO_MAX_DIMENSION = 900;
 export const SHARE_PHOTO_JPEG_QUALITY = 0.7;
 
-/** Side of the cropped square. The designs show it at 110px or less, so this stays sharp on any phone. */
-export const CROPPED_PHOTO_SIZE = 512;
+/** Width over height of the photo on every design: a portrait, as on a printed biodata. */
+export const PHOTO_ASPECT = 3 / 4;
+
+/** Width of the cropped photo. The designs show it at about 200px, so this stays sharp on a phone and in print. */
+export const CROPPED_PHOTO_WIDTH = 600;
 
 export function dataUrlHasJpegExifMarker(dataUrl: string): boolean {
   const base64 = dataUrl.split(",")[1] ?? "";
@@ -93,19 +96,28 @@ function encodeCrop(image: HTMLImageElement, crop: PhotoCrop): string | null {
     width: (crop.width / 100) * image.naturalWidth,
     height: (crop.height / 100) * image.naturalHeight
   };
-  const side = Math.max(1, Math.round(Math.min(CROPPED_PHOTO_SIZE, source.width)));
-  return drawAsJpeg(image, source, { width: side, height: side });
+  const width = Math.max(1, Math.round(Math.min(CROPPED_PHOTO_WIDTH, source.width)));
+  return drawAsJpeg(image, source, { width, height: Math.max(1, Math.round((width * source.height) / source.width)) });
 }
 
-/** The largest square, above the centre of a tall photo, because that is where the face usually is. */
+/** The largest 3:4 portrait, above the centre of a tall photo, because that is where the face usually is. */
 export function getStartingCrop(width: number, height: number): PhotoCrop {
-  const side = Math.min(width, height);
+  const cropWidth = Math.min(width, height * PHOTO_ASPECT);
+  const cropHeight = cropWidth / PHOTO_ASPECT;
   return {
-    x: ((width - side) / 2 / width) * 100,
-    y: ((height - side) / 4 / height) * 100,
-    width: (side / width) * 100,
-    height: (side / height) * 100
+    x: ((width - cropWidth) / 2 / width) * 100,
+    y: ((height - cropHeight) / 4 / height) * 100,
+    width: (cropWidth / width) * 100,
+    height: (cropHeight / height) * 100
   };
+}
+
+/** A square from before the photo became a portrait loses its sides, which is also how the designs show it. */
+export function toPortraitCrop(crop: PhotoCrop, width: number, height: number): PhotoCrop {
+  const aspect = (crop.width * width) / (crop.height * height);
+  if (aspect < PHOTO_ASPECT * 1.02) return crop;
+  const cropWidth = (crop.width * PHOTO_ASPECT) / aspect;
+  return { ...crop, x: crop.x + (crop.width - cropWidth) / 2, width: cropWidth };
 }
 
 function loadPhotoFile(file: File): Promise<HTMLImageElement> {
@@ -129,7 +141,7 @@ function loadPhotoFile(file: File): Promise<HTMLImageElement> {
 
 type EncodedPhoto = Pick<BioPhoto, "url" | "crop" | "croppedUrl">;
 
-/** The uncropped photo, and a starting square cut from the original file. */
+/** The uncropped photo, and a starting portrait cut from the original file. */
 export async function encodePhotoFile(file: File): Promise<EncodedPhoto> {
   const image = await loadPhotoFile(file);
   const url = encodePhotoAsJpeg(image);
@@ -139,11 +151,11 @@ export async function encodePhotoFile(file: File): Promise<EncodedPhoto> {
 
   const crop = getStartingCrop(image.naturalWidth, image.naturalHeight);
   const croppedUrl = encodeCrop(image, crop);
-  // Without a square the biodata shows the middle of the whole photo, as it did before cropping.
+  // Without it the biodata shows the middle of the whole photo, as it did before cropping.
   return croppedUrl ? { url, crop, croppedUrl } : { url };
 }
 
-/** Cuts the square from the original file while we have it, else from the saved photo. Null when it fails. */
+/** Cuts the portrait from the original file while we have it, else from the saved photo. Null when it fails. */
 export async function cropPhoto(photo: BioPhoto, crop: PhotoCrop, original?: File): Promise<string | null> {
   const image = original ? await loadPhotoFile(original).catch(() => null) : null;
   const fromOriginal = image && encodeCrop(image, crop);
