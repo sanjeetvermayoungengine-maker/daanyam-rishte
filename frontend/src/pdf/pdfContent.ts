@@ -133,7 +133,8 @@ export function getPdfContent(bioData: BioDataState, input: SharePermissions): P
       ? section(t("Contact"), [
           { id: "phone", label: t("Phone"), value: person.phone },
           { id: "secondPhone", label: t("Second phone number"), value: person.secondPhone ?? "" },
-          { label: t("Email"), value: person.email }
+          { label: t("Email"), value: person.email },
+          { id: "address", label: t("Residential address"), value: person.address ?? "" }
         ])
       : null
   };

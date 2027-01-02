@@ -57,15 +57,15 @@ export function Step5ChooseTemplate() {
   function renderPreview() {
     switch (bioData.template) {
       case "traditional":
-        return <TemplateViewTraditional bioData={bioData} />;
+        return <TemplateViewTraditional bioData={bioData} showContact />;
       case "modern":
-        return <TemplateViewModern bioData={bioData} />;
+        return <TemplateViewModern bioData={bioData} showContact />;
       case "premium":
-        return <TemplateViewPremium bioData={bioData} />;
+        return <TemplateViewPremium bioData={bioData} showContact />;
       case "split":
-        return <TemplateViewSplit bioData={bioData} />;
+        return <TemplateViewSplit bioData={bioData} showContact />;
       default:
-        return <TemplateViewTraditional bioData={bioData} />;
+        return <TemplateViewTraditional bioData={bioData} showContact />;
     }
   }
 

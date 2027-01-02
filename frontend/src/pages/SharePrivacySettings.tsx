@@ -310,7 +310,7 @@ export function SharePrivacySettings() {
                     <div className="share-meta-row">
                       <span className="chip">{t("Personal and family details")}: {onOff(share.permissions.viewBasic)}</span>
                       <span className="chip">{t("Photos")}: {onOff(share.permissions.viewPhotos)}</span>
-                      <span className="chip">{t("Phone and email")}: {onOff(share.permissions.viewContact)}</span>
+                      <span className="chip">{t("Contact details")}: {onOff(share.permissions.viewContact)}</span>
                       <span className="share-meta-text">{t("Horoscope")}: {describeHoroscopeSharing(share.permissions, t)}</span>
                       {share.label ? <span className="share-meta-text">{t("Label: {name}", { name: share.label })}</span> : null}
                     </div>

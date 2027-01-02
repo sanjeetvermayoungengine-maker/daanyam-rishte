@@ -113,10 +113,12 @@ function Body({ content, kit }: { content: PdfContent; kit: Kit }) {
   );
 }
 
-function Photo({ src, size, radius, border }: { src: string; size: number; radius: number; border: string }) {
+/** A 3:4 portrait, as families know it from printed biodatas. */
+function Photo({ src, width, border }: { src: string; width: number; border: string }) {
+  const height = (width * 4) / 3;
   return (
-    <View style={{ width: size, height: size, borderRadius: radius, backgroundColor: border, padding: 2 }}>
-      <Image src={src} style={{ width: size - 4, height: size - 4, borderRadius: Math.max(radius - 2, 0), objectFit: "cover" }} />
+    <View style={{ width, height, borderRadius: 8, backgroundColor: border, padding: 2 }}>
+      <Image src={src} style={{ width: width - 4, height: height - 4, borderRadius: 6, objectFit: "cover" }} />
     </View>
   );
 }
@@ -144,7 +146,7 @@ function TraditionalPdf({ content, photo, kit }: PdfDesignProps) {
           <View style={{ flexDirection: "row", alignItems: "center", marginBottom: s(10) }}>
             {photo ? (
               <View style={{ marginRight: s(20) }}>
-                <Photo src={photo} size={s(130)} radius={8} border="#c9921a" />
+                <Photo src={photo} width={s(150)} border="#c9921a" />
               </View>
             ) : null}
             <View style={{ flex: 1 }}>
@@ -184,7 +186,7 @@ function ModernPdf({ content, photo, kit }: PdfDesignProps) {
           ) : null}
           <Typed text={content.subtitle} style={{ color: theme.subtitle, fontSize: s(12), lineHeight: 1.4 }} />
         </View>
-        {photo ? <Photo src={photo} size={s(116)} radius={s(58)} border="#6fb0ab" /> : null}
+        {photo ? <Photo src={photo} width={s(135)} border="#6fb0ab" /> : null}
       </View>
       <View style={{ padding: "0 44" }}>
         <Body content={content} kit={kit} />
@@ -202,7 +204,7 @@ function PremiumPdf({ content, photo, kit }: PdfDesignProps) {
           text={content.title}
           style={{ color: theme.heading, fontSize: s(9.5), fontWeight: 700, letterSpacing: 2.4, marginBottom: s(16) }}
           />
-        {photo ? <Photo src={photo} size={s(126)} radius={s(63)} border="#d4a827" /> : null}
+        {photo ? <Photo src={photo} width={s(145)} border="#d4a827" /> : null}
         {content.name ? (
           <Typed
             isName
@@ -233,7 +235,7 @@ function SplitPdf({ content, photo, kit }: PdfDesignProps) {
           />
         {photo ? (
           <View style={{ alignItems: "center", marginBottom: s(12) }}>
-            <Photo src={photo} size={Math.min(s(124), 140)} radius={Math.min(s(62), 70)} border="#e2a29b" />
+            <Photo src={photo} width={Math.min(s(145), 145)} border="#e2a29b" />
           </View>
         ) : null}
         {content.name ? (

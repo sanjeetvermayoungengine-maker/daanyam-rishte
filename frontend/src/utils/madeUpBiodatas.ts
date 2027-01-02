@@ -312,7 +312,7 @@ Family: Joint
 Address: 12 Example Road, Dehradun`,
     fields: {
       dob: "1997-07-11", birthTime: "02:40", marsDosha: "no", height: "5'4\"", fatherOccupation: "Business", motherOccupation: "Teacher",
-      familyType: "Joint", location: "12 Example Road, Dehradun"
+      familyType: "Joint", address: "12 Example Road, Dehradun"
     },
     whose: ["Ankita Joshi"],
     leftovers: ["Rashi: Kanya", "Nakshatra: Hasta", "Gan: Dev", "Weight: 52 kg", "B.Tech, working as analyst in Example Bank", "Born on: Dehradun"]
@@ -420,7 +420,7 @@ Phone : 0542-2345678, 9000000008`,
     fields: {
       fullName: "Isha Tiwari", dob: "1998-05-05", birthTime: "00:35", birthPlace: "Varanasi (U.P.)", height: "5'3\"", education: "Master's",
       degree: "M.A. (English), B.Ed from Example University", fatherName: "Shri Ashok Tiwari", fatherOccupation: "Lecturer (Retd.)", motherName: "Smt. Usha Tiwari",
-      gotra: "Shandilya", location: "4/12 Example Colony, Varanasi", phone: "9000000008"
+      gotra: "Shandilya", address: "4/12 Example Colony, Varanasi", phone: "9000000008"
     },
     leftovers: ["Mama: Shri Hari Pandey, Allahabad", "Phone: 0542-2345678"]
   },

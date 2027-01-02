@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import Cropper from "react-easy-crop";
-import { cropPhoto, getStartingCrop } from "../services/uploadService";
+import { PHOTO_ASPECT, cropPhoto, getStartingCrop, toPortraitCrop } from "../services/uploadService";
 import { setPhotoCrop, type BioPhoto, type PhotoCrop } from "../store/bioDataSlice";
 import { useAppDispatch } from "../store/hooks";
 import { Modal } from "./Modal";
@@ -17,14 +17,14 @@ export type PhotoCropperProps = {
   onClose: () => void;
 };
 
-/** Move the photo behind a fixed square. Loaded only when needed, because it brings the crop library. */
+/** Move the photo behind a fixed frame. Loaded only when needed, because it brings the crop library. */
 export default function PhotoCropper({ photo, original, title, onDone, onClose }: PhotoCropperProps) {
   const t = useText();
   const dispatch = useAppDispatch();
   const [position, setPosition] = useState({ x: 0, y: 0 });
   const [zoom, setZoom] = useState(1);
-  const [start, setStart] = useState<PhotoCrop | undefined>(photo.crop);
-  const [crop, setCrop] = useState<PhotoCrop | undefined>(photo.crop);
+  const [start, setStart] = useState<PhotoCrop>();
+  const [crop, setCrop] = useState<PhotoCrop>();
   const [isSaving, setIsSaving] = useState(false);
   const [error, setError] = useState("");
   const hint = useRef<HTMLParagraphElement>(null);
@@ -49,7 +49,7 @@ export default function PhotoCropper({ photo, original, title, onDone, onClose }
 
   return (
     <Modal title={title} isOpen onClose={onClose}>
-      <p className="muted-text photo-cropper-hint" ref={hint} tabIndex={-1}>{t("Drag the photo so the face is inside the circle.")}</p>
+      <p className="muted-text photo-cropper-hint" ref={hint} tabIndex={-1}>{t("Zoom in and move the photo until the face fills the oval.")}</p>
       <div className="photo-cropper">
         {start ? (
           <Cropper
@@ -57,10 +57,10 @@ export default function PhotoCropper({ photo, original, title, onDone, onClose }
             crop={position}
             zoom={zoom}
             maxZoom={MAX_ZOOM}
-            aspect={1}
+            aspect={PHOTO_ASPECT}
             objectFit="cover"
             showGrid={false}
-            classes={{ cropAreaClassName: "photo-cropper__square" }}
+            classes={{ cropAreaClassName: "photo-cropper__frame" }}
             cropperProps={{ "aria-label": t("Photo. Use the arrow keys to move it.") }}
             initialCroppedAreaPercentages={start}
             onCropChange={setPosition}
@@ -68,12 +68,13 @@ export default function PhotoCropper({ photo, original, title, onDone, onClose }
             onCropAreaChange={setCrop}
           />
         ) : (
-          // A photo from before cropping: measure it to place the first square.
+          // Measured first, to place the frame.
           <img
             src={photo.url}
             alt=""
             onLoad={({ currentTarget: image }) => {
-              const first = getStartingCrop(image.naturalWidth, image.naturalHeight);
+              const { naturalWidth: width, naturalHeight: height } = image;
+              const first = photo.crop ? toPortraitCrop(photo.crop, width, height) : getStartingCrop(width, height);
               setStart(first);
               setCrop(first);
             }}

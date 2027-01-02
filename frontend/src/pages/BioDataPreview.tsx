@@ -125,13 +125,13 @@ export function BioDataPreview() {
   function renderTemplate() {
     switch (previewData.template) {
       case "modern":
-        return <TemplateViewModern bioData={previewData} />;
+        return <TemplateViewModern bioData={previewData} showContact />;
       case "premium":
-        return <TemplateViewPremium bioData={previewData} />;
+        return <TemplateViewPremium bioData={previewData} showContact />;
       case "split":
-        return <TemplateViewSplit bioData={previewData} />;
+        return <TemplateViewSplit bioData={previewData} showContact />;
       default:
-        return <TemplateViewTraditional bioData={previewData} />;
+        return <TemplateViewTraditional bioData={previewData} showContact />;
     }
   }
 

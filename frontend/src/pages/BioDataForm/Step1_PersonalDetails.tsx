@@ -30,6 +30,13 @@ const fieldConfig: Array<{
   { key: "phone", label: "Phone Number", type: "tel", required: true },
   { key: "secondPhone", label: "Second phone number (optional)", type: "tel" },
   { key: "email", label: "Email (optional)", type: "email" },
+  {
+    key: "address",
+    label: "Residential address (optional)",
+    type: "textarea",
+    maxLength: 200,
+    helperText: "Hidden along with your phone number, until you choose to show it."
+  },
   { key: "religion", label: "Religion", type: "select", options: religionOptions, required: true },
   { key: "caste", label: "Caste" },
   { key: "height", label: "Height", type: "select", options: heightOptions, required: true },

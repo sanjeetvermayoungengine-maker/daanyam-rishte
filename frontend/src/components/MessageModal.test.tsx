@@ -91,6 +91,21 @@ it("starts without phone and link each time, and shows exactly what is sent", as
   await screen.findByRole("button", { name: "Send photo and text" });
 });
 
+it("asks for the home address on its own, and leaves it out until then", async () => {
+  visit(android);
+  const { personalDetails } = store.getState().bioData;
+  store.dispatch(replaceBioData({ ...store.getState().bioData, personalDetails: { ...personalDetails, address: "12 Example Road" } }));
+  open();
+  await screen.findByRole("button", { name: "Send photo and text" });
+  fireEvent.click(screen.getByRole("checkbox", { name: /Add phone number/ }));
+  expect(text()).toContain("9000000001");
+  expect(text()).not.toContain("12 Example Road");
+  fireEvent.click(screen.getByRole("checkbox", { name: /Add phone number/ }));
+  fireEvent.click(screen.getByRole("checkbox", { name: /Add residential address/ }));
+  expect(text()).toContain("Residential address: 12 Example Road");
+  expect(text()).not.toContain("9000000001");
+});
+
 it("offers copy and save where a browser cannot share, and counts nothing for a closed share sheet", async () => {
   visit(android, false);
   const { unmount } = open();

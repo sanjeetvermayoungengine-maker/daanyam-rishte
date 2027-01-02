@@ -1,4 +1,4 @@
-import type { SharePermissions, ShareRecord, ShareSource, ShareType } from "../store/bioDataSlice";
+import type { PersonalDetails, SharePermissions, ShareRecord, ShareSource, ShareType } from "../store/bioDataSlice";
 import { normalizeSharePermissions } from "../utils/sharePermissions";
 import { english, type TextKey, type Translate } from "../i18n/text";
 
@@ -90,10 +90,11 @@ export function getShareAmount(permissions: SharePermissions): ShareAmount {
   return match ?? "custom";
 }
 
-/** What the contact switch covers. Email is optional, so do not name it when there is none. */
-export type ContactName = "phone and email" | "phone number";
+/** What the contact switch covers. Email and address are optional, so do not name them when there is none. */
+export type ContactName = "phone and email" | "phone number" | "phone, email and address" | "phone and address";
 
-export function getContactName(email: string): ContactName {
+export function getContactName({ email, address = "" }: Pick<PersonalDetails, "email" | "address">): ContactName {
+  if (address.trim()) return email.trim() ? "phone, email and address" : "phone and address";
   return email.trim() ? "phone and email" : "phone number";
 }
 

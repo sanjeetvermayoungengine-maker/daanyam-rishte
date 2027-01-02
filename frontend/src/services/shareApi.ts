@@ -63,8 +63,8 @@ export type ShareAnalyticsSummary = {
 
 /**
  * Returns a copy of the biodata with its photos ready to share: the main photo
- * is the family's square, with its uncropped copy next to it for the gallery.
- * Whole photos are shrunk. The square is small already, and is sent as it is.
+ * is the part the family chose, with its uncropped copy next to it for the gallery.
+ * Whole photos are shrunk. The chosen part is small already, and is sent as it is.
  */
 export async function prepareBioDataForShare(
   bioData: BioDataState,
@@ -76,8 +76,8 @@ export async function prepareBioDataForShare(
     bioData.photos.items.flatMap(({ crop: _crop, croppedUrl, ...photo }) => {
       const shrink = async (id: string, url: string) => ({ ...photo, id, url: await shrinkPhoto(url) });
       if (photo.id !== main?.id || !croppedUrl) return [shrink(photo.id, photo.url)];
-      const square = { ...photo, url: croppedUrl };
-      return hasGallery ? [square, shrink(getWholePhotoId(photo.id), photo.url)] : [square];
+      const cropped = { ...photo, url: croppedUrl };
+      return hasGallery ? [cropped, shrink(getWholePhotoId(photo.id), photo.url)] : [cropped];
     })
   );
   const { primaryPhotoId } = bioData.photos;

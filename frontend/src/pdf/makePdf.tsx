@@ -9,7 +9,7 @@ import tamil700 from "./fonts/noto-tamil-700.ttf?url";
 import { BiodataPdf } from "./BiodataPdf";
 import type { PdfContent } from "./pdfContent";
 import { breakWord } from "./pdfText";
-import { drawSquarePhoto } from "../utils/photoFile";
+import { drawPhoto } from "../utils/photoFile";
 
 /*
  * Loaded only when a family asks for a PDF: the PDF maker is large. The PDF is
@@ -30,7 +30,7 @@ const SCALES = [1.2, 1.1, 1, 0.92, 0.84, 0.76, 0.68, 0.6];
 
 /** One A4 page. Null when the biodata is too long to be readable on one. */
 export async function makePdf(content: PdfContent): Promise<Blob | null> {
-  const photo = content.photoUrl ? (await drawSquarePhoto(content.photoUrl)).toDataURL("image/jpeg", 0.9) : null;
+  const photo = content.photoUrl ? (await drawPhoto(content.photoUrl)).toDataURL("image/jpeg", 0.9) : null;
   for (const scale of SCALES) {
     let pages = 0;
     const blob = await pdf(

@@ -13,7 +13,7 @@ const names: Record<ReadKey, TextKey> = {
   religion: "Religion", caste: "Caste", education: "Education", degree: "Degree and college", profession: "Profession", income: "Income",
   fatherName: "Father's Name", fatherOccupation: "Father's Occupation", motherName: "Mother's Name", motherOccupation: "Mother's Occupation",
   familyType: "Family Type", location: "Location / City", gotra: "Gotra", motherGotra: "Mother's gotra", dadiGotra: "Dadi's gotra", naniGotra: "Nani's gotra",
-  marsDosha: "Mars Dosha", lookingFor: "Looking for", phone: "Phone Number", secondPhone: "Second phone number", email: "Email"
+  marsDosha: "Mars Dosha", lookingFor: "Looking for", phone: "Phone Number", secondPhone: "Second phone number", email: "Email", address: "Residential address"
 };
 const answers: ReadKey[] = ["religion", "maritalStatus", "education", "familyType", "marsDosha", "income"];
 

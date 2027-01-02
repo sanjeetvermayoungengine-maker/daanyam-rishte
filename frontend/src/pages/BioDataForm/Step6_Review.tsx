@@ -84,13 +84,13 @@ export function Step6Review() {
 
         <div className="review-preview">
           {bioData.template === "modern" ? (
-            <TemplateViewModern bioData={bioData} />
+            <TemplateViewModern bioData={bioData} showContact />
           ) : bioData.template === "premium" ? (
-            <TemplateViewPremium bioData={bioData} />
+            <TemplateViewPremium bioData={bioData} showContact />
           ) : bioData.template === "split" ? (
-            <TemplateViewSplit bioData={bioData} />
+            <TemplateViewSplit bioData={bioData} showContact />
           ) : (
-            <TemplateViewTraditional bioData={bioData} />
+            <TemplateViewTraditional bioData={bioData} showContact />
           )}
         </div>
       </div>

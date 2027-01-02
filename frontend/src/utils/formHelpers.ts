@@ -64,7 +64,7 @@ export function getAgeFromDob(value: string) {
   }
 }
 
-/** The main photo as the biodata shows it: the square the family chose, when there is one. */
+/** The main photo as the biodata shows it: the part the family chose, when there is one. */
 export function getPrimaryPhoto(state: BioDataState): BioPhoto | undefined {
   const photo =
     state.photos.items.find((item) => item.id === state.photos.primaryPhotoId) ?? state.photos.items[0];
@@ -110,10 +110,12 @@ export function getIncome({ income, incomeDetails }: PersonalDetails, t: Transla
 }
 
 /** Longer answers, across the page. Empty ones are left out. */
-export const getLongAnswers = ({ lookingFor = "", otherDetails = "" }: PersonalDetails, t: Translate) =>
+/** The address is a contact detail, so it is left out unless a page says it may be shown. */
+export const getLongAnswers = ({ lookingFor = "", otherDetails = "", address = "" }: PersonalDetails, t: Translate, showContact = false) =>
   [
     { id: "lookingFor", label: t("Looking for"), value: lookingFor.trim() },
-    { id: "otherDetails", label: t("Other details"), value: otherDetails.trim() }
+    { id: "otherDetails", label: t("Other details"), value: otherDetails.trim() },
+    { id: "address", label: t("Residential address"), value: showContact ? address.trim() : "" }
   ].filter(({ value }) => value);
 
 export function hasStartedBioData(state: BioDataState) {

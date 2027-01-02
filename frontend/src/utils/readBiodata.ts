@@ -8,7 +8,7 @@ import { readDates, readHeights, readTimes } from "./readBirthDetails";
  */
 
 export type ReadKey =
-  | "fullName" | "dob" | "phone" | "secondPhone" | "email" | "religion" | "caste" | "height" | "maritalStatus"
+  | "fullName" | "dob" | "phone" | "secondPhone" | "email" | "address" | "religion" | "caste" | "height" | "maritalStatus"
   | "profession" | "education" | "degree" | "income" | "lookingFor"
   | "fatherName" | "fatherOccupation" | "motherName" | "motherOccupation" | "familyType" | "location"
   | "birthTime" | "birthPlace" | "gotra" | "motherGotra" | "dadiGotra" | "naniGotra" | "marsDosha";
@@ -38,7 +38,7 @@ const labelWords: Record<Label, string> = {
   birthPlace: "birth place|birthplace|place of birth|pob|p o b|place|janm sthan|janam sthan|जन्म स्थान|जन्मस्थान|जन्म का स्थान",
   birth:
     "birth details|date and time of birth|date time of birth|dob and time|dob time|date time and place of birth|date time place of birth|dob time and place|dob time place|date and place of birth|dob and place|birth date and time|time and place of birth|birth time and place|जन्म विवरण|जन्म तिथि और समय|जन्म तिथि व समय|जन्म तिथि एवं समय",
-  phone: "", secondPhone: "",
+  phone: "", secondPhone: "", address: "",
   contact:
     "contact|contact no|contact number|contact details|contact us|mobile|mobile no|mobile number|mob|mob no|phone|phone no|phone number|second phone number|whatsapp|whatsapp no|whatsapp number|call|father mobile|father mobile no|father contact no|father contact|mother mobile|mo|please call|call me|संपर्क|सम्पर्क|संपर्क सूत्र|फोन|फोन नंबर|दूसरा फोन नंबर|मोबाइल|मोबाइल नंबर|मो|मोबाइल न",
   email: "email|e mail|email id|mail id|mail|ईमेल",
@@ -367,9 +367,9 @@ export const MAX_PASTE_CHARS = 8000;
 const order: ReadKey[] = [
   "fullName", "dob", "birthTime", "birthPlace", "height", "maritalStatus", "religion", "caste", "education", "degree",
   "profession", "income", "fatherName", "fatherOccupation", "motherName", "motherOccupation", "familyType", "location",
-  "gotra", "motherGotra", "dadiGotra", "naniGotra", "marsDosha", "lookingFor", "phone", "secondPhone", "email"
+  "gotra", "motherGotra", "dadiGotra", "naniGotra", "marsDosha", "lookingFor", "phone", "secondPhone", "email", "address"
 ];
-const maxChars: Partial<Record<ReadKey, number>> = { degree: 150, income: 80, lookingFor: 300 };
+const maxChars: Partial<Record<ReadKey, number>> = { degree: 150, income: 80, lookingFor: 300, address: 200 };
 
 /** Labels whose detail may run over several lines when nothing is written beside them. */
 const runsOn = new Set<Label>(["education", "degree", "lookingFor", "location"]);
@@ -505,6 +505,9 @@ export function readBiodata(pasted: string): Reading {
         const answer = marsAnswers.get(known);
         return answer ? add("marsDosha", answer) : leave(name, value);
       }
+      case "location":
+        // A house or street number makes it a home address, which stays hidden with the phone number. A city is shown to everyone.
+        return add(/\d/.test(digits) ? "address" : "location", value);
       default:
         return add(label, value);
     }

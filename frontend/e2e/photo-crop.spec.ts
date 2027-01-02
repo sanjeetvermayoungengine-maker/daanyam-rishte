@@ -1,16 +1,16 @@
 import { expect, test, type Page } from "@playwright/test";
 
-/** A photo in four colours, so the colour at a point of the square says what was cut out. */
+/** A photo in four colours, so the colour at a point of the frame says what was cut out. */
 test.use({ viewport: { width: 390, height: 844 }, hasTouch: true });
 
 const upload = async (page: Page, count = 1) => {
   await page.goto("/biodata/photos");
   const url = await page.evaluate(() => {
-    const canvas = Object.assign(document.createElement("canvas"), { width: 3000, height: 4000 });
+    const canvas = Object.assign(document.createElement("canvas"), { width: 3000, height: 5000 });
     const context = canvas.getContext("2d")!;
     ["#ff0000", "#00ff00", "#0000ff", "#ffff00"].forEach((colour, i) => {
       context.fillStyle = colour;
-      context.fillRect(0, i * 1000, 3000, 1000);
+      context.fillRect(0, i * 1250, 3000, 1250);
     });
     return canvas.toDataURL("image/jpeg", 0.9);
   });
@@ -19,7 +19,7 @@ const upload = async (page: Page, count = 1) => {
     .locator('input[type="file"]')
     .setInputFiles(Array.from({ length: count }, (_, i) => ({ name: `p${i}.jpg`, mimeType: "image/jpeg", buffer })));
   await expect(page.getByRole("dialog")).toBeVisible();
-  await expect(page.locator(".photo-cropper__square")).toBeVisible();
+  await expect(page.locator(".photo-cropper__frame")).toBeVisible();
 };
 
 const saved = (page: Page) =>
@@ -43,18 +43,18 @@ const usePhoto = async (page: Page) => {
   await expect(page.getByRole("dialog")).toHaveCount(0);
 };
 
-test("the first square sits above the centre, and Adjust opens where it was left", async ({ page }) => {
+test("the first frame sits above the centre, and Crop opens where it was left", async ({ page }) => {
   await upload(page);
   await expect(page.getByRole("button", { name: "Use this photo" })).toBeInViewport({ ratio: 1 });
   await usePhoto(page);
   const first = await saved(page);
-  expect(first.size).toEqual([512, 512]);
-  expect(first.crop.y).toBeCloseTo(6.25, 0);
+  expect(first.size).toEqual([600, 800]);
+  expect(first.crop.y).toBeCloseTo(5, 0);
   expect(first.top).toBe("100"); // Red, the top quarter.
 
-  // Drag the photo down, so the square moves up to its edge.
-  await page.getByRole("button", { name: "Adjust" }).click();
-  const box = (await page.locator(".photo-cropper__square").boundingBox())!;
+  // Drag the photo down, so the frame moves up to its edge.
+  await page.getByRole("button", { name: "Crop photo" }).click();
+  const box = (await page.locator(".photo-cropper__frame").boundingBox())!;
   await page.mouse.move(box.x + box.width / 2, box.y + 40);
   await page.mouse.down();
   await page.mouse.move(box.x + box.width / 2, box.y + box.height - 20, { steps: 8 });
@@ -65,8 +65,8 @@ test("the first square sits above the centre, and Adjust opens where it was left
   expect(moved.url).toBe(first.url); // The uncropped photo never changes.
 
   await page.reload();
-  await page.getByRole("button", { name: "Adjust" }).click();
-  await expect(page.locator(".photo-cropper__square")).toBeVisible();
+  await page.getByRole("button", { name: "Crop photo" }).click();
+  await expect(page.locator(".photo-cropper__frame")).toBeVisible();
   await usePhoto(page);
   expect((await saved(page)).crop.y).toBeCloseTo(moved.crop.y, 0);
 });

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { createLocalPhoto, getStartingCrop, dataUrlHasJpegExifMarker } from "./uploadService";
+import { createLocalPhoto, getStartingCrop, toPortraitCrop, dataUrlHasJpegExifMarker } from "./uploadService";
 
 function buildJpegDataUrlWithExif(): string {
   const bytes = new Uint8Array([
@@ -35,12 +35,24 @@ describe("uploadService", () => {
 
 describe("getStartingCrop", () => {
   it("takes the full width of a tall photo, above its centre", () => {
-    // 300 x 400: 100px to spare, 25 above the square and 75 below.
-    expect(getStartingCrop(300, 400)).toEqual({ x: 0, y: 6.25, width: 100, height: 75 });
+    // 300 x 500: 100px to spare, 25 above the frame and 75 below.
+    expect(getStartingCrop(300, 500)).toEqual({ x: 0, y: 5, width: 100, height: 80 });
   });
 
-  it("takes the middle of a wide photo and all of a square one", () => {
-    expect(getStartingCrop(400, 200)).toEqual({ x: 25, y: 0, width: 50, height: 100 });
-    expect(getStartingCrop(500, 500)).toEqual({ x: 0, y: 0, width: 100, height: 100 });
+  it("takes the middle of a wide photo and of a square one, and all of a 3:4 one", () => {
+    expect(getStartingCrop(400, 200)).toEqual({ x: 31.25, y: 0, width: 37.5, height: 100 });
+    expect(getStartingCrop(500, 500)).toEqual({ x: 12.5, y: 0, width: 75, height: 100 });
+    expect(getStartingCrop(300, 400)).toEqual({ x: 0, y: 0, width: 100, height: 100 });
+  });
+});
+
+describe("toPortraitCrop", () => {
+  it("takes the sides off a square saved before photos were portraits", () => {
+    expect(toPortraitCrop({ x: 0, y: 6.25, width: 100, height: 75 }, 300, 400)).toEqual({ x: 12.5, y: 6.25, width: 75, height: 75 });
+  });
+
+  it("leaves a portrait where the family put it", () => {
+    const crop = { x: 10, y: 5, width: 50, height: 50 };
+    expect(toPortraitCrop(crop, 300, 400)).toBe(crop);
   });
 });

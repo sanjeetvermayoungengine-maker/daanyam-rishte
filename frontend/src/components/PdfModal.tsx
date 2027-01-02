@@ -29,7 +29,7 @@ export function PdfModal({ onClose }: PdfModalProps) {
   const [isCopied, setIsCopied] = useState(false);
   const isOpen = useRef(true);
   const isCounted = useRef(false);
-  const contactName = getContactName(bioData.personalDetails.email);
+  const contactName = getContactName(bioData.personalDetails);
 
   useEffect(() => {
     isOpen.current = true;
