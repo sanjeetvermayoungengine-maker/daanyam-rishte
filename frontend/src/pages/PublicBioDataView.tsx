@@ -6,10 +6,7 @@ import { PublicHoroscopeCard } from "../components/PublicHoroscopeCard";
 import { CREATE_BIODATA_URL, SharedBiodataNextSteps } from "../components/SharedBiodataNextSteps";
 import { SharedMatchCheck } from "../components/SharedMatchCheck";
 import { Link, useParams } from "react-router-dom";
-import { TemplateViewModern } from "../components/TemplateView_Modern";
-import { TemplateViewPremium } from "../components/TemplateView_Premium";
-import { TemplateViewSplit } from "../components/TemplateView_Split";
-import { TemplateViewTraditional } from "../components/TemplateView_Traditional";
+import { BiodataView } from "../components/designs/BiodataView";
 import { fetchPublicShareByToken, type PublicShareError, type PublicShareResponse } from "../services/shareApi";
 import { getMissingBirthDetails } from "../utils/matchCheck";
 import { getHoroscopeAccessLevel } from "../utils/sharePermissions";
@@ -98,26 +95,6 @@ export function PublicBioDataView() {
   // A summary-only link hides these details, so there only the server can tell.
   const showsBirthDetails = horoscopeAccess === "detailed" && share.permissions.viewHoroscopeBirthDetails;
 
-  function renderTemplate() {
-    const props = {
-      bioData,
-      showPhotos: share.permissions.viewPhotos,
-      horoscopeAccess,
-      showContact: share.permissions.viewContact,
-    };
-
-    switch (bioData.template) {
-      case "modern":
-        return <TemplateViewModern {...props} />;
-      case "premium":
-        return <TemplateViewPremium {...props} />;
-      case "split":
-        return <TemplateViewSplit {...props} />;
-      default:
-        return <TemplateViewTraditional {...props} publicMode />;
-    }
-  }
-
   return (
     <section className="page-shell">
       <div className="page-toolbar">
@@ -152,7 +129,13 @@ export function PublicBioDataView() {
       {canShowTemplate ? (
         <>
           <div className="preview-frame">
-            {renderTemplate()}
+            <BiodataView
+              bioData={bioData}
+              showPhotos={share.permissions.viewPhotos}
+              horoscopeAccess={horoscopeAccess}
+              showContact={share.permissions.viewContact}
+              publicMode
+            />
           </div>
           {/* Links from before the gallery have no mark: their families never agreed to show every photo. */}
           {share.permissions.viewPhotos && bioData.photos.gallery ? (

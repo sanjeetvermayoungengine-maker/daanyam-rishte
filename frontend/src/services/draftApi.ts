@@ -30,7 +30,7 @@ export async function saveDraftApi(input: {
   bioData: BioDataState;
   withPhotos: boolean;
 }): Promise<SaveResult> {
-  const { personalDetails, family, horoscope, template, headingLanguage, currentStep, submittedAt, photos } = input.bioData;
+  const { personalDetails, family, horoscope, template, headingLanguage, openingLine, currentStep, submittedAt, photos } = input.bioData;
   const { computedKundli } = horoscope;
   const { items, primaryPhotoId } = photos;
 
@@ -56,6 +56,7 @@ export async function saveDraftApi(input: {
       },
       template,
       headingLanguage,
+      openingLine,
       currentStep,
       submittedAt
     },

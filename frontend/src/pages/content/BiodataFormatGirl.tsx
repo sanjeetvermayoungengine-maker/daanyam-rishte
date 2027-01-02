@@ -193,7 +193,7 @@ export function BiodataFormatGirl() {
 
         <h2>Create your biodata in about 15 minutes</h2>
         <p>
-          Rishte's builder walks you through personal details, photos, family and kundli, and lets you choose between four designs. Your phone and email stay hidden unless you turn them on, and for each link you choose whether photos and horoscope details show. Rishte does not have a place for "About me" or partner preferences yet, so share those in your message.
+          Rishte's builder walks you through personal details, photos, family and kundli, and lets you choose between ten designs. Your phone and email stay hidden unless you turn them on, and for each link you choose whether photos and horoscope details show. Rishte does not have a place for "About me" or partner preferences yet, so share those in your message.
         </p>
 
         <FAQSection faqs={FAQS} />

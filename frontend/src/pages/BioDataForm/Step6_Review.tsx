@@ -2,10 +2,7 @@ import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { FormBar } from "../../components/FormBar";
 import { StepIndicator } from "../../components/StepIndicator";
-import { TemplateViewModern } from "../../components/TemplateView_Modern";
-import { TemplateViewPremium } from "../../components/TemplateView_Premium";
-import { TemplateViewSplit } from "../../components/TemplateView_Split";
-import { TemplateViewTraditional } from "../../components/TemplateView_Traditional";
+import { BiodataView } from "../../components/designs/BiodataView";
 import { track } from "../../analytics/analytics";
 import { setCurrentStep, submitBioData } from "../../store/bioDataSlice";
 import { useAppDispatch, useAppSelector } from "../../store/hooks";
@@ -83,15 +80,7 @@ export function Step6Review() {
         </aside>
 
         <div className="review-preview">
-          {bioData.template === "modern" ? (
-            <TemplateViewModern bioData={bioData} showContact />
-          ) : bioData.template === "premium" ? (
-            <TemplateViewPremium bioData={bioData} showContact />
-          ) : bioData.template === "split" ? (
-            <TemplateViewSplit bioData={bioData} showContact />
-          ) : (
-            <TemplateViewTraditional bioData={bioData} showContact />
-          )}
+          <BiodataView bioData={bioData} showContact />
         </div>
       </div>
     </section>

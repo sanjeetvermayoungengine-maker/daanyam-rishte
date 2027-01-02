@@ -1,6 +1,7 @@
 import type { CSSProperties } from "react";
 import type { BioDataState } from "../store/bioDataSlice";
 import { getText } from "../i18n/text";
+import { OpeningLine } from "./designs/OpeningLine";
 import { describeSiblings, formatDisplayDate, getAgeFromDob, getIncome, getLongAnswers, getPrimaryPhoto } from "../utils/formHelpers";
 import { getHoroscopeFieldsForAccess, type HoroscopeAccessLevel } from "../utils/sharePermissions";
 
@@ -136,6 +137,7 @@ export function TemplateViewModern({
           }}
         >
           <div>
+            <OpeningLine id={bioData.openingLine} color="#cceeec" style={{ margin: "0 0 10px" }} />
             <p
               style={{
                 fontSize: "max(9.5px, var(--smallest-text, 0px))",

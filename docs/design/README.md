@@ -59,6 +59,15 @@ Files are in `frontend/public/illustrations/`. Wide pictures are 3:2 and come as
 
 Sign-in, the personal, family and photo forms, template choice, loading and error messages get no picture. Neither does the biodata itself. If someone has no photo, use initials, never a character.
 
+## The ten biodata designs
+
+Six were added in January 2027: Toran, Block print, Big photo, Register, Jaali and Zari border. Their borders are drawn in code, not painted, and sit in `frontend/src/components/designs/ornaments/`.
+
+- A design has a web view (`components/designs/`) and a PDF twin (`src/pdf/`). Change both.
+- The photo is a 3:4 portrait, at least 124px wide on a phone.
+- The family picks the first line (Shri Ganesh, Bismillah, Ik Onkar, Jai Jinendra or none). Never guess it from religion.
+- Daanyam's API refuses a design id it does not know. Add a new id to `lib/rishte/types.ts` in daanyam-webapp, and deploy that first.
+
 The mother wears a bindi in most pictures. On the Muslim and Sikh biodata format pages, use `chairs`.
 
 ## One product, one look
