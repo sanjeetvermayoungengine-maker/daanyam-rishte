@@ -6,10 +6,7 @@ import { MessageModal } from "../components/MessageModal";
 import { PdfModal } from "../components/PdfModal";
 import { PhotoGallery } from "../components/PhotoGallery";
 import { ShareModal } from "../components/ShareModal";
-import { TemplateViewModern } from "../components/TemplateView_Modern";
-import { TemplateViewPremium } from "../components/TemplateView_Premium";
-import { TemplateViewSplit } from "../components/TemplateView_Split";
-import { TemplateViewTraditional } from "../components/TemplateView_Traditional";
+import { BiodataView } from "../components/designs/BiodataView";
 import type { BioDataState } from "../store/bioDataSlice";
 import { useAppSelector } from "../store/hooks";
 import { getGalleryPhotos, hasStartedBioData } from "../utils/formHelpers";
@@ -122,19 +119,6 @@ export function BioDataPreview() {
     }
   }
 
-  function renderTemplate() {
-    switch (previewData.template) {
-      case "modern":
-        return <TemplateViewModern bioData={previewData} showContact />;
-      case "premium":
-        return <TemplateViewPremium bioData={previewData} showContact />;
-      case "split":
-        return <TemplateViewSplit bioData={previewData} showContact />;
-      default:
-        return <TemplateViewTraditional bioData={previewData} showContact />;
-    }
-  }
-
   return (
     <section className="page-shell">
       <div className="page-toolbar">
@@ -170,7 +154,7 @@ export function BioDataPreview() {
       {isSamplePreview ? null : <LinksUpdatePrompt />}
 
       <div className="preview-frame">
-        {renderTemplate()}
+        <BiodataView bioData={previewData} showContact />
       </div>
       <PhotoGallery photos={getGalleryPhotos(previewData.photos)} />
 

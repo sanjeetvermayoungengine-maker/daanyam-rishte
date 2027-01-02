@@ -1144,12 +1144,14 @@ button.segment {
 .template-layout {
   display: grid;
   gap: 24px;
-  grid-template-columns: minmax(260px, 0.9fr) minmax(0, 1.1fr);
+  grid-template-columns: minmax(300px, 0.9fr) minmax(0, 1.1fr);
 }
 
 .template-options {
+  align-content: start;
   display: grid;
   gap: 14px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
 .template-card {
@@ -1400,6 +1402,94 @@ button.segment {
   border: 2px solid rgba(255, 255, 255, 0.3);
 }
 
+/* The designs of January 2027, small, with their real ornaments. */
+.template-mini {
+  align-items: center;
+  background-color: #fffdf7;
+  display: flex;
+  gap: 10px;
+  height: 128px;
+  overflow: hidden;
+  padding: 10px 14px;
+}
+
+.template-mini__photo {
+  aspect-ratio: 3 / 4;
+  background: #d9d3cb;
+  border-radius: 3px;
+  flex: 0 0 auto;
+  width: 42px;
+}
+
+.template-mini__words {
+  display: grid;
+  flex: 1;
+  gap: 7px;
+}
+
+.template-mini--toran {
+  background: #fffdf7 url("./components/designs/ornaments/toran.svg") top center / 260px auto no-repeat;
+  padding-top: 48px;
+}
+
+.template-mini--blockprint::after {
+  border: 20px solid transparent;
+  border-image: url("./components/designs/ornaments/blockprint-border.svg") 58 round;
+  content: "";
+  inset: 0;
+  position: absolute;
+}
+
+.template-mini--blockprint {
+  padding-inline: 30px;
+}
+
+.template-mini--photo {
+  align-items: stretch;
+  background: linear-gradient(#b3124f 46%, #ffffff 46%);
+  padding: 0 14px 0 0;
+}
+
+.template-mini--photo .template-mini__photo {
+  aspect-ratio: auto;
+  border-radius: 0;
+  width: 44%;
+}
+
+.template-mini--photo .template-mini__words {
+  align-content: space-evenly;
+}
+
+.template-mini--photo .template-mini__title {
+  background: #ffffff !important;
+}
+
+.template-mini--register {
+  background: linear-gradient(90deg, transparent 20px, #dd6a72 20px 21px, transparent 21px 23px, #dd6a72 23px 24px, transparent 24px),
+    linear-gradient(transparent 13px, #b9cbe6 13px) 0 0 / 100% 14px, #ffffff;
+  flex-direction: row-reverse;
+  padding-left: 34px;
+}
+
+.template-mini--jaali {
+  background: linear-gradient(transparent 46px, #c9a24a 46px 49px, #ffffff 49px),
+    url("./components/designs/ornaments/jaali.svg") top center / 23px;
+}
+
+.template-mini--jaali .template-mini__words {
+  padding-top: 52px;
+}
+
+.template-mini--jaali .template-mini__photo {
+  border: 2px solid #ffffff;
+}
+
+.template-mini--zari {
+  background: #fffdfa url("./components/designs/ornaments/zari.svg") 0 0 / 46px auto repeat-y;
+  flex-direction: row-reverse;
+  padding-left: 58px;
+}
+
 .birthplace-lookup {
   background: linear-gradient(180deg, rgba(253,248,236,0.9), #ffffff);
   border: 1px solid rgba(184,134,11,0.2);
@@ -1556,9 +1646,13 @@ button.segment {
   background: #f2f5f9;
 }
 
+/* Ten cards are taller than the screen: the biodata stays in view beside them. */
 .template-preview-panel {
-  max-height: 700px;
+  align-self: start;
+  max-height: min(700px, calc(100vh - 190px));
   overflow: auto;
+  position: sticky;
+  top: 92px;
 }
 
 .review-layout {
@@ -2601,8 +2695,26 @@ button.segment {
     scroll-margin-block: 96px;
   }
 
+  /* One row to swipe, so the biodata below it is never far away. */
   .template-options {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-auto-columns: 156px;
+    grid-auto-flow: column;
+    grid-template-columns: none;
+    margin-inline: -4px;
+    overflow-x: auto;
+    padding: 4px 4px 12px;
+    scroll-padding-inline: 4px;
+    scroll-snap-type: x proximity;
+  }
+
+  .template-card {
+    align-content: start;
+    scroll-snap-align: start;
+  }
+
+  .template-preview-panel {
+    max-height: 700px;
+    position: static;
   }
 
   .review-layout {

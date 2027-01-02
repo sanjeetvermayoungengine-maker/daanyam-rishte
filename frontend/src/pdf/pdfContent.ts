@@ -1,4 +1,4 @@
-import type { BioDataState, HoroscopeDetails, SharePermissions, Sibling, TemplateId } from "../store/bioDataSlice";
+import type { BioDataState, HoroscopeDetails, OpeningLineId, SharePermissions, Sibling, TemplateId } from "../store/bioDataSlice";
 import { describeSiblings, formatDisplayDate, formatLongDate, getAgeFromDob, getIncome, getLongAnswers, getPrimaryPhoto } from "../utils/formHelpers";
 import { getHoroscopeAccessLevel, getHoroscopeFieldsForAccess, getHoroscopeSectionTitle, normalizeSharePermissions } from "../utils/sharePermissions";
 import { findUnprintable } from "./pdfText";
@@ -10,6 +10,7 @@ export type PdfField = Line & {
   /** How the same detail is written in a WhatsApp message, where that differs. */
   message?: Line[];
 };
+export type PdfFact = { label: string; value: string };
 export type PdfSection = { title: string; fields: PdfField[] };
 
 /** Everything that will be printed, and nothing else. */
@@ -19,8 +20,11 @@ export type PdfContent = {
   language: TextLanguage;
   isKundliOnly: boolean;
   title: string;
+  openingLine: OpeningLineId | null;
   name: string;
   subtitle: string;
+  /** The same details as a short list, for a design that shows them large. */
+  facts: PdfFact[];
   photoUrl: string | null;
   personal: PdfSection | null;
   family: PdfSection | null;
@@ -86,8 +90,18 @@ export function getPdfContent(bioData: BioDataState, input: SharePermissions): P
     language: t.language,
     isKundliOnly: !showsBasic,
     title: showsBasic ? t("Vivah Biodata") : t("Kundli"),
+    // It tells the family's faith, so it is hidden with the religion.
+    openingLine: (showsBasic && bioData.openingLine) || null,
     name: showsBasic ? person.fullName.trim() : "",
     subtitle: showsBasic ? [age ? t("{age} years", { age }) : "", person.profession].filter(Boolean).join(" · ") : "",
+    facts: showsBasic
+      ? [
+          { label: t("Age"), value: age ? t("{age} years", { age }) : "" },
+          { label: t("Height"), value: person.height },
+          { label: t("Location"), value: family.location },
+          { label: t("Profession"), value: person.profession }
+        ].filter(({ value }) => value.trim())
+      : [],
     photoUrl: (permissions.viewPhotos && getPrimaryPhoto(bioData)?.url) || null,
     personal: showsBasic
       ? section(t("Personal"), [
@@ -121,7 +135,7 @@ export function getPdfContent(bioData: BioDataState, input: SharePermissions): P
           },
           { label: t("Siblings"), value: describeSiblings(family.siblings, t), message: listSiblings(family.siblings, t) },
           { label: t("Family Type"), value: t.answer(family.familyType) },
-          { label: t("Location"), value: family.location }
+          { id: "location", label: t("Location"), value: family.location }
         ])
       : null,
     more: showsBasic ? section("", getLongAnswers(person, t)) : null,

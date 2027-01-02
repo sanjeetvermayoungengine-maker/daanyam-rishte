@@ -1,6 +1,7 @@
 import type { CSSProperties } from "react";
 import type { BioDataState } from "../store/bioDataSlice";
 import { getText } from "../i18n/text";
+import { OpeningLine } from "./designs/OpeningLine";
 import { describeSiblings, formatDisplayDate, getAgeFromDob, getIncome, getLongAnswers, getPrimaryPhoto } from "../utils/formHelpers";
 import { getHoroscopeFieldsForAccess, getHoroscopeSectionTitle, type HoroscopeAccessLevel } from "../utils/sharePermissions";
 
@@ -186,6 +187,7 @@ export function TemplateViewSplit({
             gap: 8,
           }}
         >
+          <OpeningLine id={bioData.openingLine} color="#fbe4e1" />
           <span
             style={{
               fontSize: "max(8px, var(--smallest-text, 0px))",

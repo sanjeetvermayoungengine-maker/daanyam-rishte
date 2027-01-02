@@ -21,10 +21,7 @@ import { Header } from "../components/Header";
 import { MessageModal } from "../components/MessageModal";
 import { PdfModal } from "../components/PdfModal";
 import { ShareModal } from "../components/ShareModal";
-import { TemplateViewModern } from "../components/TemplateView_Modern";
-import { TemplateViewPremium } from "../components/TemplateView_Premium";
-import { TemplateViewSplit } from "../components/TemplateView_Split";
-import { TemplateViewTraditional } from "../components/TemplateView_Traditional";
+import { biodataViews } from "../components/designs/BiodataView";
 import { getPdfContent } from "../pdf/pdfContent";
 import { getSharePresetPermissions } from "../services/shareService";
 import { store } from "../store";
@@ -203,7 +200,7 @@ describe("in Hindi, no English is left on", () => {
 });
 
 describe("the biodata's own headings", () => {
-  const templates = [TemplateViewTraditional, TemplateViewModern, TemplateViewPremium, TemplateViewSplit];
+  const templates = Object.values(biodataViews);
 
   it("follow the biodata, not the person reading", () => {
     store.dispatch(setLanguage("english"));
@@ -362,7 +359,7 @@ describe("the headings of a new biodata", () => {
 describe("Prefer not to say", () => {
   const withIncome = (income: string): BioDataState => ({ ...filled, personalDetails: { ...filled.personalDetails, income } });
 
-  it.each([TemplateViewTraditional, TemplateViewModern, TemplateViewPremium, TemplateViewSplit])(
+  it.each(Object.values(biodataViews))(
     "leaves income out of the design, and any other answer stays (%#)",
     (Template) => {
       const { container, rerender } = render(<Template bioData={withIncome("Prefer not to say")} />);
@@ -395,7 +392,7 @@ it.each([
 });
 
 describe("the details families add in their own words", () => {
-  const designs = [TemplateViewTraditional, TemplateViewModern, TemplateViewPremium, TemplateViewSplit];
+  const designs = Object.values(biodataViews);
   const added = ["जीवनसाथी का देहांत हो चुका है", "बी.एड, नमूना कॉलेज", "अच्छा परिवार", "वज़न: 55 किलो\nसंगीत का शौक"];
 
   it.each(designs)("are in every design, as plain text, and absent when empty (%#)", (Design) => {

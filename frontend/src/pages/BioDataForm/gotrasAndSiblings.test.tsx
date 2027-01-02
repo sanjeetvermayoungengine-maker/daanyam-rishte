@@ -4,10 +4,7 @@ import { Provider } from "react-redux";
 import { MemoryRouter } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { PublicHoroscopeCard } from "../../components/PublicHoroscopeCard";
-import { TemplateViewModern } from "../../components/TemplateView_Modern";
-import { TemplateViewPremium } from "../../components/TemplateView_Premium";
-import { TemplateViewSplit } from "../../components/TemplateView_Split";
-import { TemplateViewTraditional } from "../../components/TemplateView_Traditional";
+import { biodataViews } from "../../components/designs/BiodataView";
 import { getSharePresetPermissions } from "../../services/shareService";
 import { store } from "../../store";
 import { defaultBioDataState, resetBioData, type BioDataState, type Sibling } from "../../store/bioDataSlice";
@@ -23,12 +20,7 @@ beforeEach(() => {
 });
 afterEach(cleanup);
 
-const templates = [
-  ["traditional", TemplateViewTraditional],
-  ["modern", TemplateViewModern],
-  ["premium", TemplateViewPremium],
-  ["split", TemplateViewSplit]
-] as const;
+const templates = Object.entries(biodataViews);
 
 const gotras = { gotra: "Kashyap", motherGotra: "Bharadwaj", dadiGotra: "Vashishtha", naniGotra: "Kaushik" };
 const kundli = { status: "ready", error: null, result: { rashi: "Kanya" } } as never;

@@ -2,6 +2,7 @@ import path from "node:path";
 import { Font, renderToBuffer } from "@react-pdf/renderer";
 import { openSync, type Font as FontFile } from "fontkit";
 import { expect, it } from "vitest";
+import { biodataViews } from "../components/designs/BiodataView";
 import { getSharePresetPermissions } from "../services/shareService";
 import { defaultBioDataState, type BioDataState, type TemplateId } from "../store/bioDataSlice";
 import { BiodataPdf } from "./BiodataPdf";
@@ -106,8 +107,13 @@ it("fits one page in every design, with the fonts inside and only the homepage a
   add("Devanagari", "noto-devanagari-400", "noto-devanagari-700");
   add("Tamil", "noto-tamil-400", "noto-tamil-700");
   add("LatinSerif", "noto-latin-serif-700", "noto-latin-serif-700");
+  add("Laila", "laila-700", "laila-700");
+  add("Eczar", "eczar-400", "eczar-700");
+  add("CormorantGaramond", "cormorant-garamond-600", "cormorant-garamond-600");
+  add("Marcellus", "marcellus-400", "marcellus-400");
+  add("RozhaOne", "rozha-one-400", "rozha-one-400");
 
-  for (const template of ["traditional", "modern", "premium", "split"] as TemplateId[]) {
+  for (const template of Object.keys(biodataViews) as TemplateId[]) {
     let pages = 0;
     const content = getPdfContent({ ...bioData, template }, getSharePresetPermissions("family"));
     const file = await renderToBuffer(

@@ -1,7 +1,19 @@
 import { createSlice, type PayloadAction } from "@reduxjs/toolkit";
 import type { TextLanguage } from "../i18n/text";
 
-export type TemplateId = "traditional" | "modern" | "premium" | "split";
+/** Daanyam's API refuses a design it does not know (daanyam-webapp, lib/rishte/types.ts): add it there first. */
+export type TemplateId =
+  | "traditional"
+  | "modern"
+  | "premium"
+  | "split"
+  | "toran"
+  | "blockprint"
+  | "photo"
+  | "register"
+  | "jaali"
+  | "zari";
+export type OpeningLineId = "ganesh" | "bismillah" | "ikonkar" | "jinendra";
 export type MarsDosha = "" | "yes" | "no" | "unknown";
 export type KundliComputationStatus = "idle" | "loading" | "ready" | "error";
 
@@ -175,6 +187,8 @@ export interface BioDataState {
   template: TemplateId;
   /** The language of the biodata's own headings, whatever the form is in. Missing means English. */
   headingLanguage?: TextLanguage;
+  /** Printed above the biodata. Missing means none: the family picks it, and we never guess it from religion. */
+  openingLine?: OpeningLineId;
   currentStep: number;
   shares: ShareRecord[];
   submittedAt: string | null;
@@ -433,6 +447,9 @@ const bioDataSlice = createSlice({
     setHeadingLanguage(state, action: PayloadAction<TextLanguage>) {
       state.headingLanguage = action.payload;
     },
+    setOpeningLine(state, action: PayloadAction<OpeningLineId | undefined>) {
+      state.openingLine = action.payload;
+    },
     setCurrentStep(state, action: PayloadAction<number>) {
       state.currentStep = action.payload;
     },
@@ -515,6 +532,7 @@ export const {
   resetForm,
   revokeShare,
   setHeadingLanguage,
+  setOpeningLine,
   setCurrentStep,
   setError,
   setHoroscopeComputationError,

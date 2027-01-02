@@ -1,54 +1,24 @@
-import { Document, Image, Link, Page, Text, View } from "@react-pdf/renderer";
-import type { Style } from "@react-pdf/types";
+import { Document, Link, Page, Text, View } from "@react-pdf/renderer";
 import type { TemplateId } from "../store/bioDataSlice";
 import type { PdfContent, PdfSection } from "./pdfContent";
-import { splitByFont } from "./pdfText";
+import { BigPhotoPdf, BlockPrintPdf, JaaliPdf, RegisterPdf, ToranPdf, ZariPdf } from "./OrnamentPdfs";
+import { Label, PdfOpeningLine, Photo, Rule, Typed, type Kit, type PdfDesignProps, type Theme } from "./pdfParts";
 import { getText } from "../i18n/text";
 
-/** The four designs of the site, on A4. `scale` shrinks everything until it fits one page. */
-type Theme = {
-  page: string;
-  text: string;
-  label: string;
-  heading: string;
-  name: string;
-  subtitle: string;
-  line: string;
-};
+/** The designs of the site, on A4. `scale` shrinks everything until it fits one page. */
 
 const themes: Record<TemplateId, Theme> = {
   traditional: { page: "#fdf5e4", text: "#2a1608", label: "#8a6030", heading: "#b42318", name: "#1a0a04", subtitle: "#7a5c3a", line: "#dcb768" },
   modern: { page: "#ffffff", text: "#172033", label: "#526071", heading: "#0f766e", name: "#ffffff", subtitle: "#cceeec", line: "#d5dee8" },
   premium: { page: "#0c1220", text: "#dde4f4", label: "#8494ba", heading: "#d4a827", name: "#f2d688", subtitle: "#9fb0d4", line: "#5a4b20" },
-  split: { page: "#ffffff", text: "#172033", label: "#526071", heading: "#b42318", name: "#ffffff", subtitle: "#f6cfcb", line: "#e2e8f0" }
+  split: { page: "#ffffff", text: "#172033", label: "#526071", heading: "#b42318", name: "#ffffff", subtitle: "#f6cfcb", line: "#e2e8f0" },
+  toran: { page: "#fffdf7", text: "#22281c", label: "#5c5a45", heading: "#a3341a", name: "#2c5a2e", subtitle: "#5c5a45", line: "#e3a13a" },
+  blockprint: { page: "#fffefb", text: "#1d2542", label: "#a83324", heading: "#26335c", name: "#26335c", subtitle: "#1d2542", line: "#26335c" },
+  photo: { page: "#ffffff", text: "#211a1d", label: "#6d6469", heading: "#b3124f", name: "#ffffff", subtitle: "#ffe3ec", line: "#ecd5de" },
+  register: { page: "#ffffff", text: "#1d3f9b", label: "#3c3c3c", heading: "#b3202a", name: "#1d3f9b", subtitle: "#3c3c3c", line: "#b9cbe6" },
+  jaali: { page: "#ffffff", text: "#14211d", label: "#4d6a62", heading: "#0f4f43", name: "#0f4f43", subtitle: "#33453f", line: "#c9a24a" },
+  zari: { page: "#fffdfa", text: "#24121a", label: "#6d4a57", heading: "#0f5f4e", name: "#6a1238", subtitle: "#24121a", line: "#d9a93a" }
 };
-
-type Kit = { theme: Theme; s: (size: number) => number };
-type PdfDesignProps = { content: PdfContent; photo: string | null; kit: Kit };
-
-/** Text a family typed, in any script. */
-function Typed({ text, style, isName = false }: { text: string; style: Style; isName?: boolean }) {
-  return (
-    <Text style={style}>
-      {splitByFont(text).map((run, index) => (
-        <Text key={index} style={{ fontFamily: isName && run.font === "Latin" ? "LatinSerif" : run.font }}>
-          {run.text}
-        </Text>
-      ))}
-    </Text>
-  );
-}
-
-/** A heading of ours. Hindi letters are joined along the top, so they are a little larger instead of spaced out. */
-function Label({ text, style }: { text: string; style: Style & { fontSize: number } }) {
-  const isHindi = /[\u0900-\u097f]/.test(text);
-  return (
-    <Typed
-      text={text.toUpperCase()}
-      style={isHindi ? { ...style, letterSpacing: 0, fontSize: style.fontSize * 1.2, lineHeight: 1.4 } : style}
-    />
-  );
-}
 
 function Heading({ children, kit }: { children: string; kit: Kit }) {
   return (
@@ -81,9 +51,6 @@ function Fields({ section, columns = 1, kit }: { section: PdfSection; columns?: 
   );
 }
 
-const Rule = ({ kit }: { kit: Kit }) => (
-  <View style={{ height: 0.8, backgroundColor: kit.theme.line, marginTop: kit.s(6), marginBottom: kit.s(14) }} />
-);
 
 /** Personal beside family, then the horoscope and contact across the page. */
 function Body({ content, kit }: { content: PdfContent; kit: Kit }) {
@@ -113,15 +80,6 @@ function Body({ content, kit }: { content: PdfContent; kit: Kit }) {
   );
 }
 
-/** A 3:4 portrait, as families know it from printed biodatas. */
-function Photo({ src, width, border }: { src: string; width: number; border: string }) {
-  const height = (width * 4) / 3;
-  return (
-    <View style={{ width, height, borderRadius: 8, backgroundColor: border, padding: 2 }}>
-      <Image src={src} style={{ width: width - 4, height: height - 4, borderRadius: 6, objectFit: "cover" }} />
-    </View>
-  );
-}
 
 function Frame({ inset, color, width }: { inset: number; color: string; width: number }) {
   return (
@@ -136,6 +94,7 @@ function TraditionalPdf({ content, photo, kit }: PdfDesignProps) {
   const { theme, s } = kit;
   return (
     <View style={{ padding: "44 46 0 46" }}>
+      <PdfOpeningLine id={content.openingLine} color={theme.heading} size={s(15)} style={{ alignSelf: "center", marginBottom: s(8) }} />
       <Label
         text={content.title}
         style={{ textAlign: "center", color: theme.heading, fontSize: s(11), fontWeight: 700, letterSpacing: 2.4, marginBottom: s(10) }}
@@ -177,6 +136,7 @@ function ModernPdf({ content, photo, kit }: PdfDesignProps) {
         }}
       >
         <View style={{ flex: 1, paddingRight: 20 }}>
+          <PdfOpeningLine id={content.openingLine} color="#cceeec" size={s(15)} style={{ marginBottom: s(8) }} />
           <Label
             text={content.title}
             style={{ color: "#99dcd8", fontSize: s(9.5), fontWeight: 700, letterSpacing: 1.6, marginBottom: s(8) }}
@@ -200,6 +160,7 @@ function PremiumPdf({ content, photo, kit }: PdfDesignProps) {
   return (
     <View style={{ padding: "46 48 0 48" }}>
       <View style={{ alignItems: "center", marginBottom: s(12) }}>
+        <PdfOpeningLine id={content.openingLine} color={theme.heading} size={s(15)} style={{ marginBottom: s(8) }} />
         <Label
           text={content.title}
           style={{ color: theme.heading, fontSize: s(9.5), fontWeight: 700, letterSpacing: 2.4, marginBottom: s(16) }}
@@ -229,6 +190,7 @@ function SplitPdf({ content, photo, kit }: PdfDesignProps) {
   return (
     <View style={{ flexDirection: "row" }}>
       <View style={{ width: 185, padding: "36 20 0 20" }}>
+        <PdfOpeningLine id={content.openingLine} color={theme.subtitle} size={Math.min(s(15), 19)} style={{ alignSelf: "center", marginBottom: s(8) }} />
         <Label
           text={content.title}
           style={{ color: theme.subtitle, fontSize: s(9), fontWeight: 700, letterSpacing: 1.6, textAlign: "center", marginBottom: s(14) }}
@@ -282,27 +244,48 @@ const frames: Partial<Record<TemplateId, string[]>> = {
   premium: ["#80681f", "#3a3322"]
 };
 
-const designs = { traditional: TraditionalPdf, modern: ModernPdf, premium: PremiumPdf, split: SplitPdf };
+const designs = {
+  traditional: TraditionalPdf,
+  modern: ModernPdf,
+  premium: PremiumPdf,
+  split: SplitPdf,
+  toran: ToranPdf,
+  blockprint: BlockPrintPdf,
+  photo: BigPhotoPdf,
+  register: RegisterPdf,
+  jaali: JaaliPdf,
+  zari: ZariPdf
+};
+
+/** Room for the line at the bottom of the page, where a border needs more of it. */
+const footers: Partial<Record<TemplateId, { bottom: number; left?: number }>> = {
+  blockprint: { bottom: 78 },
+  jaali: { bottom: 58 },
+  register: { bottom: 20 },
+  zari: { bottom: 26, left: 105 }
+};
 
 type BiodataPdfProps = {
   content: PdfContent;
   photo: string | null;
+  art?: string | null;
   scale: number;
   onPageCount: (pages: number) => void;
 };
 
-export function BiodataPdf({ content, photo, scale, onPageCount }: BiodataPdfProps) {
+export function BiodataPdf({ content, photo, art = null, scale, onPageCount }: BiodataPdfProps) {
   const theme = themes[content.template] ?? themes.traditional;
   const Design = designs[content.template] ?? TraditionalPdf;
   const isSplit = Design === SplitPdf;
+  const footer = { bottom: 32, left: isSplit ? 185 : 0, ...footers[content.template] };
 
   return (
     <Document title={content.title} creator="Rishte" producer="Rishte" language={content.language === "hindi" ? "hi-IN" : "en-IN"}>
-      <Page size="A4" style={{ backgroundColor: theme.page, fontFamily: "Latin", paddingBottom: 54 }}>
+      <Page size="A4" style={{ backgroundColor: theme.page, fontFamily: "Latin", paddingBottom: footer.bottom + 22 }}>
         {frames[content.template]?.map((color, index) => <Frame key={color} inset={18 + index * 6} color={color} width={index ? 0.6 : 1.2} />)}
         {isSplit ? <View fixed style={{ position: "absolute", top: 0, bottom: 0, left: 0, width: 185, backgroundColor: "#98211a" }} /> : null}
-        <Design content={content} photo={photo} kit={{ theme, s: (size) => size * scale }} />
-        <View fixed style={{ position: "absolute", bottom: 32, left: isSplit ? 185 : 0, right: 0, flexDirection: "row", justifyContent: "center" }}>
+        <Design content={content} photo={photo} art={art} facts={content.facts} kit={{ theme, s: (size) => size * scale }} />
+        <View fixed style={{ position: "absolute", bottom: footer.bottom, left: footer.left, right: 0, flexDirection: "row", justifyContent: "center" }}>
           <Typed text={`${getText(content.language)("Made free on Rishte")} ·`} style={{ color: theme.label, fontSize: 8 }} />
           {/* Only ever the homepage: a private link in a PDF could be passed on with it. */}
           <Link src="https://rishte.daanyam.in" style={{ color: theme.label, fontSize: 8, textDecoration: "none", marginLeft: 3 }}>

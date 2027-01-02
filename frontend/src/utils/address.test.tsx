@@ -1,10 +1,7 @@
 // @vitest-environment jsdom
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
-import { TemplateViewModern } from "../components/TemplateView_Modern";
-import { TemplateViewPremium } from "../components/TemplateView_Premium";
-import { TemplateViewSplit } from "../components/TemplateView_Split";
-import { TemplateViewTraditional } from "../components/TemplateView_Traditional";
+import { biodataViews } from "../components/designs/BiodataView";
 import { getPdfContent } from "../pdf/pdfContent";
 import { getContactName, getSharePresetPermissions } from "../services/shareService";
 import { defaultBioDataState, type BioDataState } from "../store/bioDataSlice";
@@ -22,7 +19,7 @@ const permissions = getSharePresetPermissions("family");
 afterEach(cleanup);
 
 describe("the home address", () => {
-  it.each([TemplateViewTraditional, TemplateViewModern, TemplateViewPremium, TemplateViewSplit])(
+  it.each(Object.values(biodataViews))(
     "is on a design only when contact details may be shown",
     (Design) => {
       const { rerender } = render(<Design bioData={bioData} />);

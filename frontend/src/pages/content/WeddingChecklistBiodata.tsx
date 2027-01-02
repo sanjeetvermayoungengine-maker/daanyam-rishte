@@ -57,10 +57,10 @@ export function WeddingChecklistBiodata() {
 
         <h2>Step 2: Pick a format (5 minutes)</h2>
         <p>
-          Choose a template that matches your family's style — traditional (gold ornaments, warm tones), modern (white with a teal header), premium (dark navy with gold), or split (a crimson side panel with the photo).
+          Choose a template that matches your family's style — traditional (gold ornaments, warm tones), modern (white with a teal header), premium (dark navy with gold), split (a crimson side panel with the photo), or one with a border, such as marigolds, block print or zari.
         </p>
         <p>
-          Rishte ships with all four. Don't agonise over this — the content matters more than the design.
+          Rishte has ten designs to choose from, these included. Don't agonise over this — the content matters more than the design.
         </p>
 
         <h2>Step 3: Write the sections (15 minutes)</h2>

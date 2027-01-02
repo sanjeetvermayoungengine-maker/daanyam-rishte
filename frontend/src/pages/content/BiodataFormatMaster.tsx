@@ -141,7 +141,7 @@ export function BiodataFormatMaster() {
 
         <h2>Format and visual style</h2>
         <p>
-          A biodata isn't a resume. Choose a format that feels warm — most families respond well to a single-page design with a tasteful header (your name and photo), section dividers, and a serif font. Rishte ships four templates by default: a traditional one with gold ornaments, a modern one with a teal header, a premium one in dark navy and gold, and a split one with a crimson side panel. All are mobile-friendly because the reality is most biodatas are first viewed on WhatsApp.
+          A biodata isn't a resume. Choose a format that feels warm — most families respond well to a single-page design with a tasteful header (your name and photo), section dividers, and a serif font. Rishte has ten designs. Some are traditional, such as gold ornaments, a marigold toran or a block-print border. Others are modern, such as a teal header or a large photo. All are mobile-friendly because the reality is most biodatas are first viewed on WhatsApp.
         </p>
 
         <h2>Dos and don'ts</h2>

@@ -336,7 +336,7 @@ export function LandingPage() {
                   num: "०२",
                   hindi: "सजाएं",
                   title: "Choose your style",
-                  desc: "Pick from 4 beautifully designed templates — Traditional, Modern, Premium, and Split layout.",
+                  desc: "Pick from 10 designs, from gold ornaments and a marigold toran to one with a large photo.",
                   icon: (
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--color-accent)" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
                       <rect x="3" y="3" width="7" height="7" /><rect x="14" y="3" width="7" height="7" />
@@ -536,7 +536,7 @@ export function LandingPage() {
                 <li><CheckIcon /> One biodata, with up to {MAX_PHOTOS} photos</li>
                 <li><CheckIcon /> Private links, and you choose what each one shows</li>
                 <li><CheckIcon /> See when a link is opened, and end it any time</li>
-                <li><CheckIcon /> All 4 designs</li>
+                <li><CheckIcon /> All 10 designs</li>
                 <li><CheckIcon /> PDF download, one A4 page to print or send</li>
                 <li><CheckIcon /> Kundli from the birth details, and gotra</li>
               </ul>

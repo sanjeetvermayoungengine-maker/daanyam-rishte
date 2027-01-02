@@ -1,14 +1,13 @@
+import { useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import { FormBar } from "../../components/FormBar";
 import { StepIndicator } from "../../components/StepIndicator";
 import { TemplateCard } from "../../components/TemplateCard";
-import { TemplateViewModern } from "../../components/TemplateView_Modern";
-import { TemplateViewPremium } from "../../components/TemplateView_Premium";
-import { TemplateViewSplit } from "../../components/TemplateView_Split";
-import { TemplateViewTraditional } from "../../components/TemplateView_Traditional";
+import { BiodataView } from "../../components/designs/BiodataView";
 import { setCurrentStep, setTemplate, type TemplateId } from "../../store/bioDataSlice";
 import { useAppDispatch, useAppSelector } from "../../store/hooks";
 import { HeadingLanguageField } from "../../components/HeadingLanguageField";
+import { OpeningLineField } from "../../components/OpeningLineField";
 import type { TextKey } from "../../i18n/text";
 import { useText } from "../../i18n/useText";
 
@@ -41,6 +40,42 @@ const templates: Array<{
     name: "Split",
     description: "Bold crimson sidebar paired with a clean white layout.",
     accent: "#b42318"
+  },
+  {
+    id: "toran",
+    name: "Toran",
+    description: "Marigolds and mango leaves across the top.",
+    accent: "#e3a13a"
+  },
+  {
+    id: "blockprint",
+    name: "Block print",
+    description: "A hand-stamped flower border in blue and red.",
+    accent: "#2b3a67"
+  },
+  {
+    id: "photo",
+    name: "Big photo",
+    description: "A large photo, with the main facts beside it.",
+    accent: "#b3124f"
+  },
+  {
+    id: "register",
+    name: "Register",
+    description: "Ruled lines, like a page from a school notebook.",
+    accent: "#5c7fc0"
+  },
+  {
+    id: "jaali",
+    name: "Jaali",
+    description: "A green lattice above and below, with two columns.",
+    accent: "#0f4f43"
+  },
+  {
+    id: "zari",
+    name: "Zari border",
+    description: "The gold and maroon edge of a silk sari.",
+    accent: "#6a1238"
   }
 ];
 
@@ -50,24 +85,18 @@ export function Step5ChooseTemplate() {
   const navigate = useNavigate();
   const bioData = useAppSelector((state) => state.bioData);
 
+  const options = useRef<HTMLDivElement>(null);
+
+  // On a phone the designs are one row to swipe, and the chosen one may be far along it.
+  useEffect(() => {
+    const row = options.current;
+    const chosen = row?.querySelector<HTMLElement>("[aria-pressed=true]");
+    if (row && chosen) row.scrollLeft = chosen.offsetLeft - row.offsetLeft;
+  }, []);
+
   const selectTemplate = (template: TemplateId) => {
     dispatch(setTemplate(template));
   };
-
-  function renderPreview() {
-    switch (bioData.template) {
-      case "traditional":
-        return <TemplateViewTraditional bioData={bioData} showContact />;
-      case "modern":
-        return <TemplateViewModern bioData={bioData} showContact />;
-      case "premium":
-        return <TemplateViewPremium bioData={bioData} showContact />;
-      case "split":
-        return <TemplateViewSplit bioData={bioData} showContact />;
-      default:
-        return <TemplateViewTraditional bioData={bioData} showContact />;
-    }
-  }
 
   return (
     <section className="page-shell page-shell--steps">
@@ -80,9 +109,10 @@ export function Step5ChooseTemplate() {
         </div>
 
         <HeadingLanguageField />
+        <OpeningLineField />
 
         <div className="template-layout">
-          <div className="template-options">
+          <div className="template-options" ref={options}>
             {templates.map((template) => (
               <TemplateCard
                 key={template.id}
@@ -96,7 +126,7 @@ export function Step5ChooseTemplate() {
           </div>
 
           <div className="template-preview-panel">
-            {renderPreview()}
+            <BiodataView bioData={bioData} showContact />
           </div>
         </div>
 

@@ -178,7 +178,7 @@ export function BiodataFormatBoy() {
 
         <h2>Create your biodata in about 15 minutes</h2>
         <p>
-          Rishte has a step-by-step biodata builder for Indian families. You enter your details, pick from four templates (traditional, modern, premium, split-photo), and share it by private link. Your phone and email stay hidden unless you turn them on, and for each link you choose whether photos and horoscope details show. Rishte does not have a place for "About me" or partner preferences yet, so share those in your message.
+          Rishte has a step-by-step biodata builder for Indian families. You enter your details, pick from ten designs, from a traditional page with gold ornaments to one with a large photo, and share it by private link. Your phone and email stay hidden unless you turn them on, and for each link you choose whether photos and horoscope details show. Rishte does not have a place for "About me" or partner preferences yet, so share those in your message.
         </p>
 
         <FAQSection faqs={FAQS} />

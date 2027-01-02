@@ -67,6 +67,20 @@ function TemplatePreview({ id, accent }: { id: TemplateId; accent: string }) {
     );
   }
 
+  if (id !== "split") {
+    return (
+      <span className={`template-card__preview template-mini template-mini--${id}`} style={{ borderColor: accent }}>
+        <span className="template-mini__photo" />
+        <span className="template-mini__words">
+          <span className="template-mini__title" style={{ background: accent }} />
+          <span className="template-mini__line" />
+          <span className="template-mini__line template-mini__line--short" />
+          <span className="template-mini__line" />
+        </span>
+      </span>
+    );
+  }
+
   return (
     <span className="template-card__preview template-card__preview--split" style={{ borderColor: accent }}>
       <span className="template-mini__split-left">

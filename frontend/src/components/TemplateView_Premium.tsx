@@ -1,6 +1,7 @@
 import type { CSSProperties } from "react";
 import type { BioDataState } from "../store/bioDataSlice";
 import { getText } from "../i18n/text";
+import { OpeningLine } from "./designs/OpeningLine";
 import { describeSiblings, formatDisplayDate, getAgeFromDob, getIncome, getLongAnswers, getPrimaryPhoto } from "../utils/formHelpers";
 import { getHoroscopeFieldsForAccess, getHoroscopeSectionTitle, type HoroscopeAccessLevel } from "../utils/sharePermissions";
 
@@ -153,6 +154,8 @@ export function TemplateViewPremium({
       <CornerOrnament position="tr" />
       <CornerOrnament position="bl" />
       <CornerOrnament position="br" />
+
+      <OpeningLine id={bioData.openingLine} color="#d4a827" style={{ marginBottom: 14 }} />
 
       {/* Top ornament row */}
       <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 20 }}>

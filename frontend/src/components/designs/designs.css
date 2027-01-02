@@ -1,0 +1,594 @@
+/* The designs of January 2027. Each fits any width from a small phone to a desktop, and any length. */
+.bd {
+  background: #ffffff;
+  box-sizing: border-box;
+  color: #211a1d;
+  container-type: inline-size;
+  font-family: "Noto Sans", "Noto Sans Devanagari", var(--font-ui);
+  font-size: 15px;
+  line-height: 1.5;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  position: relative;
+  text-align: left;
+  width: 100%;
+}
+
+.bd *,
+.bd *::before {
+  box-sizing: border-box;
+}
+
+.bd :is(h2, h3, p, dl, dt, dd) {
+  color: inherit;
+  font-family: inherit;
+  letter-spacing: normal;
+  margin: 0;
+  max-width: none;
+}
+
+.bd dd,
+.bd section p {
+  white-space: pre-line;
+}
+
+.bd h2 {
+  font-size: clamp(28px, 6vw, 42px);
+  /* --name-room is how much of the sheet the name may take across. Older phones keep the size above. */
+  font-size: clamp(16px, var(--name-room, 84cqw) / var(--name-width, 1), min(42px, max(28px, 6cqw)));
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+/* Hindi letters have marks above and below the line. */
+.bd:lang(hi) h2 {
+  line-height: 1.4;
+}
+
+.bd h3 {
+  font-size: 19px;
+  font-weight: 700;
+  line-height: 1.4;
+  margin-bottom: 6px;
+}
+
+/* A 3:4 portrait, as on a printed biodata, so the face is easy to see. */
+.bd-portrait {
+  aspect-ratio: 3 / 4;
+  display: block;
+  flex: 0 0 auto;
+  height: auto;
+  object-fit: cover;
+  width: clamp(124px, 32%, 200px);
+}
+
+.bd-rows > div {
+  display: grid;
+  gap: 0 12px;
+  grid-template-columns: minmax(0, 38fr) minmax(0, 62fr);
+  padding: 3px 0;
+}
+
+.bd-stacks {
+  display: grid;
+  gap: 11px;
+}
+
+.bd-stacks dt {
+  font-size: 13px;
+}
+
+.bd-grid {
+  column-gap: 20px;
+  grid-template-columns: repeat(auto-fill, minmax(125px, 1fr));
+}
+
+.bd-columns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px 36px;
+}
+
+.bd-columns > * {
+  flex: 1 1 240px;
+  min-width: 0;
+}
+
+.bd-footer {
+  font-size: 12px;
+  text-align: center;
+}
+
+/* Toran: marigolds and mango leaves over the door */
+.bd-toran {
+  background: #fffdf7 url("./ornaments/toran.svg") top center / max(100%, 560px) auto no-repeat;
+  color: #22281c;
+  display: grid;
+  gap: 24px;
+  padding: max(18%, 100px) clamp(20px, 7%, 64px) 24px;
+}
+
+.bd-toran header {
+  color: #5c5a45;
+  text-align: center;
+}
+
+.bd-toran .bd-title {
+  font-size: 14px;
+  margin-top: 8px;
+}
+
+.bd-toran :is(h2, h3) {
+  font-family: Laila, "Noto Sans Devanagari", serif;
+}
+
+.bd-toran h2 {
+  color: #2c5a2e;
+}
+
+.bd-toran h3 {
+  color: #a3341a;
+}
+
+.bd-toran dt,
+.bd-toran .bd-footer {
+  color: #5c5a45;
+}
+
+/* When there is no room for both, the photo goes above. */
+.bd-beside-photo {
+  align-items: flex-end;
+  display: flex;
+  flex-wrap: wrap-reverse;
+  gap: 22px 32px;
+}
+
+.bd-beside-photo > section {
+  flex: 1 1 270px;
+  min-width: 0;
+}
+
+.bd-beside-photo > .bd-portrait {
+  border-radius: 4px;
+  margin: 0 auto;
+  width: clamp(168px, 32%, 236px);
+}
+
+.bd-toran .bd-ruled {
+  border-top: 1px solid #e3a13a;
+  padding-top: 20px;
+}
+
+/* Block print: a border stamped in indigo and madder */
+.bd-blockprint {
+  --name-room: 56cqw;
+  background: #fffefb;
+  border: clamp(28px, 7.5vw, 58px) solid #fffefb;
+  border-image: url("./ornaments/blockprint-border.svg") 58 round;
+  color: #1d2542;
+  font-family: Eczar, "Noto Sans Devanagari", serif;
+}
+
+.bd-blockprint .bd-inner {
+  border: 1px solid #2b3a67;
+  margin: 9px;
+  outline: 3px dotted #b5382a;
+  outline-offset: 3px;
+  padding: clamp(16px, 5%, 30px) clamp(10px, 5%, 32px) 14px;
+}
+
+.bd-blockprint header {
+  align-items: center;
+  border-bottom: 2px solid #26335c;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px 26px;
+  justify-content: center;
+  padding-bottom: 18px;
+}
+
+.bd-blockprint svg + header {
+  margin-top: 16px;
+}
+
+.bd-blockprint header > div {
+  flex: 1 1 150px;
+}
+
+.bd-blockprint .bd-portrait {
+  border: 2px solid #26335c;
+  box-shadow: 0 0 0 4px #fffefb, 0 0 0 6px #a83324;
+  margin: 6px;
+}
+
+.bd-blockprint :is(h2, h3) {
+  color: #26335c;
+}
+
+.bd-blockprint h3 {
+  margin: 14px 0 2px;
+  text-align: center;
+}
+
+.bd-blockprint .bd-title,
+.bd-blockprint dt {
+  color: #a83324;
+  font-weight: 600;
+}
+
+.bd-blockprint .bd-untitled {
+  margin-top: 14px;
+}
+
+.bd-blockprint .bd-rows > div {
+  gap: 0;
+}
+
+.bd-blockprint dt {
+  text-align: right;
+}
+
+.bd-blockprint dd {
+  padding-left: 24px;
+  position: relative;
+}
+
+.bd-blockprint dd::before {
+  color: #a83324;
+  content: ":";
+  left: 10px;
+  position: absolute;
+}
+
+.bd-blockprint .bd-footer {
+  color: #26335c;
+  margin-top: 18px;
+}
+
+/* Big photo: the face first, with the main facts beside it */
+.bd-bigphoto {
+  --name-room: 50cqw;
+  font-family: "DM Sans", "Noto Sans Devanagari", var(--font-ui);
+}
+
+/* On a phone the photo fills the width and the facts go below it. */
+.bd-bigphoto header {
+  background: #b3124f;
+  display: flex;
+  flex-wrap: wrap;
+}
+
+.bd-bigphoto .bd-portrait {
+  flex: 1 1 270px;
+  min-width: 0;
+  width: auto;
+}
+
+.bd-bigphoto .bd-panel {
+  align-self: center;
+  color: #ffffff;
+  flex: 1.3 1 270px;
+  min-width: 0;
+  padding: 26px clamp(20px, 5%, 40px);
+}
+
+.bd-bigphoto .bd-title {
+  color: #ffe3ec;
+  font-size: 14px;
+  margin: 8px 0 4px;
+}
+
+.bd-bigphoto h2 {
+  font-family: "Cormorant Garamond", "Noto Serif Devanagari", serif;
+  font-size: clamp(36px, 7vw, 54px);
+  font-size: clamp(16px, var(--name-room) / var(--name-width, 1), min(54px, max(36px, 6cqw)));
+  font-weight: 600;
+  line-height: 1.1;
+}
+
+.bd-facts {
+  display: grid;
+  gap: 14px 22px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.bd-bigphoto .bd-facts {
+  margin-top: 20px;
+}
+
+.bd-facts dt {
+  color: #ffe3ec;
+  font-size: 13px;
+}
+
+.bd-facts dd {
+  font-size: 18px;
+  line-height: 1.35;
+}
+
+.bd-bigphoto .bd-columns {
+  margin: 26px clamp(20px, 5%, 52px) 0;
+}
+
+.bd-bigphoto .bd-columns > * {
+  flex-basis: 190px;
+}
+
+.bd-bigphoto .bd-ruled {
+  border-top: 1px solid #ecd5de;
+  padding-top: 20px;
+}
+
+.bd-bigphoto h3 {
+  color: #b3124f;
+  font-size: 17px;
+}
+
+.bd-bigphoto .bd-stacks dt,
+.bd-bigphoto .bd-footer {
+  color: #6d6469;
+}
+
+.bd-bigphoto .bd-footer {
+  padding: 30px 20px 18px;
+}
+
+/* Register: a page from a ruled notebook. Everything below the name sits on a 33px line. */
+.bd-register {
+  --name-room: 52cqw;
+  --margin: clamp(26px, 9%, 92px);
+  background: linear-gradient(90deg, #dd6a72 1.5px, transparent 1.5px 4.5px, #dd6a72 4.5px 6px, transparent 6px) var(--margin) 0 / 100% 100%
+    no-repeat #ffffff;
+  color: #3c3c3c;
+}
+
+.bd-register header {
+  align-items: flex-start;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px;
+  justify-content: space-between;
+  padding: 26px clamp(16px, 6%, 52px) 20px calc(var(--margin) + 20px);
+}
+
+/* The photo moves below the name when a long one would have to be smaller than 20px. */
+.bd-register header > div {
+  flex: 1 1 calc(var(--name-width, 1) * 20px);
+  min-width: 0;
+}
+
+.bd-register .bd-title {
+  font-size: 14px;
+}
+
+.bd-register h2 {
+  color: #1d3f9b;
+  font-size: clamp(20px, var(--name-room) / var(--name-width, 1), min(42px, max(28px, 6cqw)));
+}
+
+.bd-register .bd-portrait {
+  background: #ffffff;
+  border: 1px solid #9a9a9a;
+  padding: 6px;
+}
+
+.bd-lines {
+  background: linear-gradient(transparent 32px, #b9cbe6 32px) 0 0 / 100% 33px;
+  font-size: 16px;
+  line-height: 33px;
+  padding: 33px 16px 66px calc(var(--margin) + 20px);
+}
+
+/* The letters stand just above the line, as they are written. */
+.bd-lines :is(h3, dt, dd) {
+  position: relative;
+  top: 5px;
+}
+
+.bd-lines section + section {
+  margin-top: 33px;
+}
+
+.bd-lines h3 {
+  color: #b3202a;
+  font-size: 18px;
+  line-height: 33px;
+  margin: 0;
+}
+
+.bd-lines .bd-rows > div {
+  padding: 0;
+}
+
+.bd-lines dd {
+  color: #1d3f9b;
+  font-weight: 600;
+}
+
+.bd-register .bd-footer {
+  padding: 14px 16px 16px calc(var(--margin) + 20px);
+}
+
+/* Jaali: a carved stone screen above and below */
+.bd-jaali {
+  --name-room: 49cqw;
+  color: #14211d;
+}
+
+.bd-band {
+  background: #0f4f43 url("./ornaments/jaali.svg") top center / 56px;
+  border-bottom: 5px solid #c9a24a;
+}
+
+.bd-band--end {
+  border-bottom: 0;
+  border-top: 5px solid #c9a24a;
+  height: 61px;
+}
+
+.bd-jaali header {
+  column-gap: clamp(16px, 5%, 44px);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto auto;
+  padding: 0 clamp(16px, 7vw, 64px);
+}
+
+.bd-jaali header .bd-band {
+  grid-column: 1 / -1;
+  grid-row: 1;
+  margin: 0 calc(-1 * clamp(16px, 7vw, 64px)) 0;
+}
+
+.bd-jaali .bd-with-photo {
+  grid-template-columns: clamp(132px, 34%, 224px) minmax(0, 1fr);
+  grid-template-rows: auto 1fr;
+}
+
+.bd-jaali .bd-portrait {
+  border: 6px solid #ffffff;
+  grid-column: 1;
+  grid-row: 1 / 3;
+  margin-top: 32px;
+  width: 100%;
+}
+
+.bd-plaque {
+  align-self: center;
+  background: #0f4f43;
+  border: 1.5px solid #a9cdbf;
+  grid-column: 1;
+  grid-row: 1;
+  margin: 40px auto;
+  max-width: 100%;
+  outline: 6px solid #0f4f43;
+  padding: 14px clamp(10px, 8%, 26px);
+  text-align: center;
+}
+
+.bd-with-photo .bd-plaque,
+.bd-with-photo .bd-name {
+  grid-column: 2;
+}
+
+.bd-plaque .bd-title {
+  color: #e4f1ec;
+}
+
+.bd-name {
+  color: #33453f;
+  grid-column: 1;
+  grid-row: 2;
+  padding-top: 16px;
+  text-align: center;
+}
+
+.bd-with-photo .bd-name {
+  text-align: left;
+}
+
+.bd-jaali :is(h2, h3) {
+  color: #0f4f43;
+  font-family: Marcellus, "Noto Sans Devanagari", serif;
+  font-weight: 400;
+}
+
+.bd-jaali h3 {
+  border-bottom: 1.5px solid #0f4f43;
+  font-size: 20px;
+  margin-bottom: 12px;
+  padding-bottom: 5px;
+}
+
+.bd-jaali > :is(.bd-columns, .bd-wide) {
+  margin: 28px clamp(16px, 7vw, 64px) 0;
+}
+
+.bd-jaali .bd-stacks dt,
+.bd-jaali .bd-footer {
+  color: #4d6a62;
+}
+
+.bd-jaali .bd-footer {
+  padding: 30px 16px 16px;
+}
+
+/* Zari border: the edge of a Kanjivaram sari */
+.bd-zari {
+  --name-room: 56cqw;
+  --border: clamp(46px, 13vw, 140px);
+  background: url("./ornaments/zari.svg") 0 0 / var(--border) auto repeat-y #fffdfa;
+  color: #24121a;
+  padding: clamp(24px, 6%, 52px) clamp(16px, 6%, 56px) 20px calc(var(--border) + clamp(10px, 4%, 40px));
+}
+
+.bd-zari header {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px 26px;
+}
+
+.bd-zari header > div:first-child {
+  flex: 1 1 170px;
+  min-width: 0;
+}
+
+.bd-zari :is(h2, h3, .bd-initials) {
+  font-family: "Rozha One", "Noto Serif Devanagari", serif;
+  font-weight: 400;
+}
+
+.bd-zari h2 {
+  color: #6a1238;
+}
+
+.bd-zari h3 {
+  color: #0f5f4e;
+  font-size: 21px;
+  margin: 22px 0 4px;
+}
+
+.bd-zari :is(.bd-title, dt, .bd-footer) {
+  color: #6d4a57;
+}
+
+.bd-zari .bd-portrait {
+  border: 5px double #d9a93a;
+}
+
+.bd-initials {
+  align-items: center;
+  aspect-ratio: 3 / 4;
+  background: #6a1238;
+  border: 5px double #d9a93a;
+  color: #f0cd74;
+  display: flex;
+  font-size: 46px;
+  justify-content: center;
+  width: 124px;
+}
+
+.bd-zari .bd-footer {
+  margin-top: 28px;
+  text-align: left;
+}
+
+/* On a phone some of these stand above each other, so the name has other room. */
+@container (max-width: 560px) {
+  .bd-blockprint h2 {
+    --name-room: 62cqw;
+  }
+
+  .bd-bigphoto h2 {
+    --name-room: 86cqw;
+  }
+
+  .bd-register h2 {
+    --name-room: 32cqw;
+  }
+
+  .bd-zari h2 {
+    --name-room: 72cqw;
+  }
+}

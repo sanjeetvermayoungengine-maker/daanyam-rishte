@@ -1,6 +1,7 @@
 import type { CSSProperties } from "react";
 import type { BioDataState } from "../store/bioDataSlice";
 import { getText } from "../i18n/text";
+import { OpeningLine } from "./designs/OpeningLine";
 import { describeSiblings, formatDisplayDate, getAgeFromDob, getIncome, getLongAnswers, getPrimaryPhoto } from "../utils/formHelpers";
 import { getHoroscopeFieldsForAccess, getHoroscopeSectionTitle, type HoroscopeAccessLevel } from "../utils/sharePermissions";
 
@@ -161,6 +162,8 @@ export function TemplateViewTraditional({
           pointerEvents: "none",
         }}
       />
+
+      <OpeningLine id={bioData.openingLine} color="#b42318" style={{ marginBottom: 10 }} />
 
       {/* Eyebrow */}
       <p

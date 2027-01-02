@@ -36,7 +36,7 @@ export const SEO_ROUTES: SeoRoute[] = [
     path: "/",
     title: "Free Marriage Biodata Maker — Private Link & PDF | Rishte by Daanyam",
     description:
-      "Make a marriage biodata free in Hindi or English. Kundli from the birth details, four designs, a one-page PDF, and private links you can end at any time.",
+      "Make a marriage biodata free in Hindi or English. Kundli from the birth details, ten designs, a one-page PDF, and private links you can end at any time.",
     priority: 1.0,
     changefreq: "weekly",
     lastmod: "2026-12-27",
